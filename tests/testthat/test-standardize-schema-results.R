@@ -42,7 +42,7 @@ test_that(".standardize_schema_results normalizes units before comparison", {
 
   expect_equal(
     out$.analysis_unit,
-    "ug/l"
+    "ug/L"
   )
 })
 
@@ -74,7 +74,7 @@ test_that(".standardize_schema_results converts values for matching conversion g
 
   expect_equal(
     unique(out$.analysis_unit),
-    "ug/l"
+    "ug/L"
   )
 })
 
@@ -107,8 +107,8 @@ test_that(".standardize_schema_results leaves rows with missing standard units u
   expect_equal(
     out$.analysis_unit,
     c(
-      "ug/l",
-      "mg/l"
+      "ug/L",
+      "mg/L"
     )
   )
 })
@@ -161,7 +161,7 @@ test_that(".standardize_schema_results uses the standard unit when source unit i
 
   expect_equal(
     out$.analysis_unit,
-    "mg/l"
+    "mg/L"
   )
 })
 
@@ -178,7 +178,7 @@ test_that("STD source units use the analyte standard unit", {
   )
 
   expect_equal(out$.analysis_result, 7)
-  expect_equal(out$.analysis_unit, "ph")
+  expect_equal(out$.analysis_unit, "pH")
 })
 
 test_that("STD normalizes to a missing unit", {

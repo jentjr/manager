@@ -480,7 +480,7 @@ test_that("derive_decision respects grouping", {
     out$censoring_class,
     c(
       "low_censoring",
-      "extreme_censoring"
+      "all_nondetect"
     )
   )
 })

@@ -80,8 +80,13 @@ test_that("compute_group_trends returns one fitted series per group", {
 })
 
 test_that("compute_group_trends adds trend metadata columns", {
+  gw_detect <- gw |>
+    dplyr::mutate(
+      .censored = FALSE
+    )
+
   out <- manager:::.compute_group_trends(
-    gw,
+    gw_detect,
     method = "lm"
   )
 
@@ -98,8 +103,13 @@ test_that("compute_group_trends adds trend metadata columns", {
 })
 
 test_that("lm group trends return confidence limits", {
+  gw_detect <- gw |>
+    dplyr::mutate(
+      .censored = FALSE
+    )
+
   out <- manager:::.compute_group_trends(
-    gw,
+    gw_detect,
     method = "lm"
   )
 
@@ -203,6 +213,9 @@ test_that("groups with insufficient observations are dropped", {
 
 test_that("compute_group_trends uses active grouping variables", {
   x <- gw |>
+    dplyr::mutate(
+      .censored = FALSE
+    ) |>
     dplyr::group_by(location_id)
 
   out <- manager:::.compute_group_trends(
@@ -264,5 +277,15 @@ test_that("compute_group_trends computes separate analyte trends", {
   expect_equal(
     nrow(slopes),
     2
+  )
+})
+
+test_that("lm trends are rejected for censored data", {
+  expect_error(
+    manager:::.compute_group_trends(
+      gw,
+      method = "lm"
+    ),
+    "not supported for censored data"
   )
 })

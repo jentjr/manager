@@ -7,7 +7,7 @@ test_that("censoring classification uses guidance boundaries", {
 
   expect_identical(
     .classify_censoring(
-      c(0, 14.9, 15, 49.9, 50, 89.9, 90, 100, NA_real_),
+      c(0, 14.9, 15, 49.9, 50, 89.9, 90, 95, 100, NA_real_),
       profile
     ),
     c(
@@ -19,6 +19,7 @@ test_that("censoring classification uses guidance boundaries", {
       "high_censoring",
       "extreme_censoring",
       "extreme_censoring",
+      "all_nondetect",
       NA_character_
     )
   )

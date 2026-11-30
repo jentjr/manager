@@ -35,7 +35,7 @@ test_that(".get_meq_conversion_factors normalizes units", {
 
   expect_equal(
     result$std_unit,
-    "mg/l"
+    "mg/L"
   )
 })
 

@@ -1,3 +1,4 @@
+#' @keywords internal
 handle_distribution <- function(
   data,
   plan,
@@ -37,7 +38,7 @@ handle_distribution <- function(
   )
 }
 
-
+#' @keywords internal
 handle_descriptive_only <- function(
   data,
   plan,
@@ -60,7 +61,7 @@ handle_descriptive_only <- function(
   )
 }
 
-
+#' @keywords internal
 `%||%` <- function(x, y) {
   if (is.null(x)) y else x
 }

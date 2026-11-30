@@ -45,7 +45,8 @@ The returned object contains:
     `"low_censoring"`,
     `"moderate_censoring"`,
     `"high_censoring"`,
-    or `"extreme_censoring"`.
+    `"extreme_censoring"`,
+    or `"all_nondetect"`.
   }
 
   \item{distribution_method}{
@@ -117,12 +118,16 @@ n_used < 4 \tab insufficient_data \tab no distribution fit \cr
 low censoring \tab parametric \tab normal/lognormal evaluation \cr
 moderate censoring \tab ros_censored \tab censored distribution fitting \cr
 high censoring \tab nonparametric \tab nonparametric methods \cr
-extreme censoring \tab descriptive_only \tab descriptive summaries only
+extreme censoring \tab descriptive_only \tab descriptive summaries only \cr
+all nondetects \tab descriptive_only \tab descriptive summaries only
 }
 
-Trend recommendations always use a Mann-Kendall framework,
-although interpretation guidance may recommend screening-level
-evaluation when censoring is extensive.
+Trend recommendations are based on Kendall-family methods.
+Standard Mann-Kendall testing is recommended when sufficient
+data are available. Screening-level interpretation may be
+recommended for heavily censored datasets, and formal trend
+testing is not recommended for datasets with complete
+nondetection or insufficient observations.
 }
 \examples{
 statistical_decision(

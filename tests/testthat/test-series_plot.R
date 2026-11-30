@@ -134,10 +134,15 @@ test_that("background shading is supported", {
   )
 })
 
-test_that("lm trend is supported", {
+test_that("lm trend is supported for uncensored data", {
+  gw_detect <- gw |>
+    dplyr::mutate(
+      .censored = FALSE
+    )
+
   expect_no_error(
     series_plot(
-      gw,
+      gw_detect,
       trend = "lm"
     )
   )
