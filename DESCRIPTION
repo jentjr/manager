@@ -60,6 +60,6 @@ VignetteBuilder:
     knitr
 Remotes: 
     jentjr/EnvStats
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
 Encoding: UTF-8
 LazyData: true

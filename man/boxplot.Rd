@@ -151,6 +151,7 @@ data(gw_data)
 plots <- boxplot(
   gw_data,
   location = location_id,
+  sample_date = sample_date,
   analyte = param_name,
   result = analysis_result
 )

@@ -1,5 +1,9 @@
 utils::globalVariables(
   c(
+    "distribution_method",
+    "comparison_method",
+    "decision",
+    "non_detect",
     ".data",
     ".analysis_result",
     ".analysis_unit",
@@ -23,6 +27,16 @@ utils::globalVariables(
     "n",
     "fit",
     "label",
+    "label_x",
+    "label_y",
+    "lwr",
+    "upr",
+    "stiff_x",
+    "stiff_y",
+    "scale_value",
+    "ion",
+    "vertex",
+    "schoeller_axis",
     "x",
     "y"
   )

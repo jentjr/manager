@@ -3532,6 +3532,14 @@ compare_groups.env_schema <- function(
         list(data, comparison_method),
         function(data, selected_method) {
           if (
+            identical(
+              selected_method,
+              "insufficient_data"
+            )
+          ) {
+            return(NULL)
+          }
+          if (
             selected_method %in%
               c(
                 "cenanova",
@@ -3588,20 +3596,29 @@ compare_groups.env_schema <- function(
   switch(
     method,
 
-    anova = stats::aov(
-      frm,
-      data = df
+    anova = tryCatch(
+      stats::aov(
+        frm,
+        data = df
+      ),
+      error = function(e) NULL
     ),
 
-    welch = stats::oneway.test(
-      frm,
-      data = df,
-      var.equal = FALSE
+    welch = tryCatch(
+      stats::oneway.test(
+        frm,
+        data = df,
+        var.equal = FALSE
+      ),
+      error = function(e) NULL
     ),
 
-    kruskal = stats::kruskal.test(
-      frm,
-      data = df
+    kruskal = tryCatch(
+      stats::kruskal.test(
+        frm,
+        data = df
+      ),
+      error = function(e) NULL
     ),
 
     rlang::abort(
@@ -4125,7 +4142,8 @@ levene_test.env_schema <- function(
   df,
   result_col = NULL,
   group_col = NULL,
-  center = "median"
+  center = "median",
+  alpha = 0.05
 ) {
   columns <- .resolve_levene_columns(
     df = df,
@@ -4147,7 +4165,8 @@ levene_test.grouped_env_schema <- function(
   df,
   result_col = NULL,
   group_col = NULL,
-  center = "median"
+  center = "median",
+  alpha = 0.05
 ) {
   levene_test.env_schema(
     df = df,

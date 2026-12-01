@@ -179,7 +179,7 @@
   x <- stringr::str_replace_all(
     x,
     stringr::regex(
-      "^(?:°\\s*c|deg\\s*c|degrees?\\s+(?:c|celsius)|celsius)$",
+      "^(?:\\u00B0\\s*c|deg\\s*c|degrees?\\s+(?:c|celsius)|celsius)$",
       ignore_case = TRUE
     ),
     "degC"

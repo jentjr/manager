@@ -332,6 +332,34 @@ test_that("compare_groups returns insufficient_data recommendation", {
   )
 })
 
+test_that("compare_groups gracefully handles insufficient data", {
+  x <- tibble::tibble(
+    location = c("A", "B"),
+    analyte = "Arsenic",
+    sample_date = as.Date(c(
+      "2020-01-01",
+      "2020-02-01"
+    )),
+    result = c(1, 2)
+  )
+
+  x <- env_schema(
+    x,
+    location = location,
+    sample_date = sample_date,
+    analyte = analyte,
+    result = result
+  )
+
+  out <- compare_groups(
+    x,
+    compare = "location"
+  )
+
+  expect_true(all(is.na(out$statistic)))
+  expect_true(all(is.na(out$p_value)))
+})
+
 # -------------------------------------------------------------------------
 # single comparison level
 # -------------------------------------------------------------------------
