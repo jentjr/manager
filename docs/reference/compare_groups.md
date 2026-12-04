@@ -294,17 +294,46 @@ compare_groups(
   compare = "location_id"
 )
 
-#> Error in dplyr::mutate(nested, decision = purrr::map(data, derive_decision,     result_col = result_col, censored_col = censored_col), comparison_method = if (identical(method,     "auto")) {    purrr::map_chr(decision, ~.x$comparison_method[[1L]])} else {    rep(method, dplyr::n())}, test = purrr::pmap(list(data, comparison_method), function(data,     selected_method) {    if (selected_method %in% c("cenanova", "cenperm2", "censored_nonparametric")) {        .run_censored_comparison_test(df = data, method = selected_method,             compare = compare, result_col = result_col, censored_col = censored_col)    }    else {        .run_comparison_test(df = data, method = selected_method,             compare = compare, result_col = result_col)    }})): ℹ In argument: `test = purrr::pmap(...)`.
-#> ℹ In group 3: `param_name = "Antimony, dissolved"`, `.analysis_unit = "ug/l"`.
-#> Caused by error in `purrr::pmap()`:
-#> ℹ In index: 1.
-#> Caused by error in `.run_comparison_test()` at manager/R/stats.R:3550:13:
-#> ! Unsupported comparison method: `insufficient_data`.
+
+
+
+
+
+
+
+
+
+
+
+
+#> Warning: There were 7 warnings in `dplyr::mutate()`.
+#> The first warning was:
+#> ℹ In argument: `test = purrr::pmap(...)`.
+#> ℹ In group 13: `param_name = "Cobalt, Dis"`, `.analysis_unit = "ug/l"`.
+#> Caused by warning in `RET$pfunction()`:
+#> ! Completion with error > abseps
+#> ℹ Run dplyr::last_dplyr_warnings() to see the 6 remaining warnings.
+#> # A tibble: 49 × 5
+#>    param_name           .analysis_unit comparison_method     statistic   p_value
+#>    <chr>                <chr>          <chr>                     <dbl>     <dbl>
+#>  1 Magnesium, dissolved mg/l           anova                      19.8  2.71e-18
+#>  2 Sodium, dissolved    mg/l           anova                      45.5  4.70e-33
+#>  3 Potassium, dissolved mg/l           anova                      58.2  2.21e-38
+#>  4 Chloride, total      mg/l           anova                      45.2  5.25e-33
+#>  5 Sulfate, total       mg/l           anova                     145.   5.47e-61
+#>  6 Fluoride, total      mg/l           censored_nonparametr…      41.9  5.43e- 7
+#>  7 Arsenic, dissolved   ug/l           censored_nonparametr…     276.   6.73e-56
+#>  8 Barium, dissolved    ug/l           anova                      82.8  1.28e-46
+#>  9 Beryllium, dissolved ug/l           insufficient_data          NA   NA       
+#> 10 Boron, dissolved     ug/l           anova                     119.   9.03e-56
+#> # ℹ 39 more rows
 
 anova_test(
   gw,
   compare = "location_id"
 )
+#> Warning: essentially perfect fit for '1': summary may be unreliable
+#> Warning: essentially perfect fit for '1': summary may be unreliable
 #> # A tibble: 49 × 5
 #>    param_name           .analysis_unit comparison_method statistic   p_value
 #>    <chr>                <chr>          <chr>                 <dbl>     <dbl>
@@ -324,12 +353,20 @@ welch_test(
   gw,
   compare = "location_id"
 )
-#> Error in dplyr::mutate(nested, decision = purrr::map(data, derive_decision,     result_col = result_col, censored_col = censored_col), comparison_method = if (identical(method,     "auto")) {    purrr::map_chr(decision, ~.x$comparison_method[[1L]])} else {    rep(method, dplyr::n())}, test = purrr::pmap(list(data, comparison_method), function(data,     selected_method) {    if (selected_method %in% c("cenanova", "cenperm2", "censored_nonparametric")) {        .run_censored_comparison_test(df = data, method = selected_method,             compare = compare, result_col = result_col, censored_col = censored_col)    }    else {        .run_comparison_test(df = data, method = selected_method,             compare = compare, result_col = result_col)    }})): ℹ In argument: `test = purrr::pmap(...)`.
-#> ℹ In group 15: `param_name = "Dissolved Oxygen"`, `.analysis_unit = "mg/l"`.
-#> Caused by error in `purrr::pmap()`:
-#> ℹ In index: 1.
-#> Caused by error in `stats::oneway.test()`:
-#> ! not enough observations
+#> # A tibble: 49 × 5
+#>    param_name           .analysis_unit comparison_method statistic   p_value
+#>    <chr>                <chr>          <chr>                 <dbl>     <dbl>
+#>  1 Magnesium, dissolved mg/l           welch              88.5     1.63 e-28
+#>  2 Sodium, dissolved    mg/l           welch             211.      4.41 e-39
+#>  3 Potassium, dissolved mg/l           welch             143.      3.89 e-33
+#>  4 Chloride, total      mg/l           welch             144.      1.32 e-34
+#>  5 Sulfate, total       mg/l           welch             660.      1.69 e-52
+#>  6 Fluoride, total      mg/l           welch               0.803   5.88 e- 1
+#>  7 Arsenic, dissolved   ug/l           welch              21.8     2.91 e-14
+#>  8 Barium, dissolved    ug/l           welch             223.      4.85 e-38
+#>  9 Beryllium, dissolved ug/l           welch               0.00545 1.000e+ 0
+#> 10 Boron, dissolved     ug/l           welch             275.      1.17 e-39
+#> # ℹ 39 more rows
 
 kruskal_test(
   gw,
@@ -355,12 +392,40 @@ gw |>
   compare_groups(
     compare = "location_id"
   )
-#> Error in dplyr::mutate(nested, decision = purrr::map(data, derive_decision,     result_col = result_col, censored_col = censored_col), comparison_method = if (identical(method,     "auto")) {    purrr::map_chr(decision, ~.x$comparison_method[[1L]])} else {    rep(method, dplyr::n())}, test = purrr::pmap(list(data, comparison_method), function(data,     selected_method) {    if (selected_method %in% c("cenanova", "cenperm2", "censored_nonparametric")) {        .run_censored_comparison_test(df = data, method = selected_method,             compare = compare, result_col = result_col, censored_col = censored_col)    }    else {        .run_comparison_test(df = data, method = selected_method,             compare = compare, result_col = result_col)    }})): ℹ In argument: `test = purrr::pmap(...)`.
-#> ℹ In group 3: `param_name = "Antimony, dissolved"`.
-#> Caused by error in `purrr::pmap()`:
-#> ℹ In index: 1.
-#> Caused by error in `.run_comparison_test()` at manager/R/stats.R:3550:13:
-#> ! Unsupported comparison method: `insufficient_data`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+#> Warning: There were 10 warnings in `dplyr::mutate()`.
+#> The first warning was:
+#> ℹ In argument: `test = purrr::pmap(...)`.
+#> ℹ In group 4: `param_name = "Arsenic, dissolved"`.
+#> Caused by warning in `RET$pfunction()`:
+#> ! Completion with error > abseps
+#> ℹ Run dplyr::last_dplyr_warnings() to see the 9 remaining warnings.
+#> # A tibble: 49 × 4
+#>    param_name           comparison_method      statistic   p_value
+#>    <chr>                <chr>                      <dbl>     <dbl>
+#>  1 Magnesium, dissolved anova                       19.8  2.71e-18
+#>  2 Sodium, dissolved    anova                       45.5  4.70e-33
+#>  3 Potassium, dissolved anova                       58.2  2.21e-38
+#>  4 Chloride, total      anova                       45.2  5.25e-33
+#>  5 Sulfate, total       anova                      145.   5.47e-61
+#>  6 Fluoride, total      censored_nonparametric      41.9  5.43e- 7
+#>  7 Arsenic, dissolved   censored_nonparametric     276.   6.73e-56
+#>  8 Barium, dissolved    anova                       82.8  1.28e-46
+#>  9 Beryllium, dissolved insufficient_data           NA   NA       
+#> 10 Boron, dissolved     anova                      119.   9.03e-56
+#> # ℹ 39 more rows
 
 gw |>
   dplyr::group_by(well_class) |>

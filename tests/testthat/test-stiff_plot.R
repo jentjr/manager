@@ -52,7 +52,7 @@ test_that("returns one plot per location", {
   )
 })
 
-test_that("returns one plot per sample date", {
+test_that("returns one plot per valid sample date", {
   schema <- build_stiff_schema()
 
   plots <- suppressWarnings(
@@ -62,10 +62,36 @@ test_that("returns one plot per sample date", {
     )
   )
 
-  expect_length(
-    plots,
+  expect_gt(
+    length(plots),
+    0
+  )
+
+  expect_lte(
+    length(plots),
     dplyr::n_distinct(
       schema[[sample_date_var(schema)]]
+    )
+  )
+})
+
+test_that("all returned sample-date plots are ggplot objects", {
+  schema <- build_stiff_schema()
+
+  plots <- suppressWarnings(
+    stiff_plot(
+      schema,
+      group_var = sample_date_var(schema)
+    )
+  )
+
+  expect_true(
+    all(
+      purrr::map_lgl(
+        plots,
+        inherits,
+        "ggplot"
+      )
     )
   )
 })

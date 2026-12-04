@@ -274,9 +274,11 @@ test_that("piper transformation returns coordinate columns", {
 })
 
 test_that("strict matching produces valid Piper coordinates", {
-  out <- piper_data(
-    gw,
-    analyte_matching = "strict"
+  out <- suppressWarnings(
+    piper_data(
+      gw,
+      analyte_matching = "strict"
+    )
   )
 
   expect_gt(
@@ -299,9 +301,11 @@ test_that("strict matching produces valid Piper coordinates", {
 })
 
 test_that("normalized matching produces valid Piper coordinates", {
-  out <- piper_data(
-    gw,
-    analyte_matching = "normalized"
+  out <- suppressWarnings(
+    piper_data(
+      gw,
+      analyte_matching = "normalized"
+    )
   )
 
   expect_gt(
@@ -324,14 +328,18 @@ test_that("normalized matching produces valid Piper coordinates", {
 })
 
 test_that("strict and normalized matching give equivalent Piper coordinates", {
-  strict <- piper_data(
-    gw,
-    analyte_matching = "strict"
+  strict <- suppressWarnings(
+    piper_data(
+      gw,
+      analyte_matching = "strict"
+    )
   )
 
-  normalized <- piper_data(
-    gw,
-    analyte_matching = "normalized"
+  normalized <- suppressWarnings(
+    piper_data(
+      gw,
+      analyte_matching = "normalized"
+    )
   )
 
   expect_equal(
@@ -407,10 +415,12 @@ test_that("normalized matching aggregates through analyte_id", {
 })
 
 test_that("piper_data supports custom analyte selections", {
-  out <- piper_data(
-    gw,
-    analyte_matching = "strict",
-    x_anion = "Chloride, total"
+  out <- suppressWarnings(
+    piper_data(
+      gw,
+      analyte_matching = "strict",
+      x_anion = "Chloride, total"
+    )
   )
 
   expect_gt(
@@ -420,12 +430,14 @@ test_that("piper_data supports custom analyte selections", {
 })
 
 test_that("custom analytes are included during Piper preparation", {
-  out <- piper_data(
-    gw,
-    analyte_matching = "strict",
-    x_anion = c(
-      "Chloride, total",
-      "Fluoride, total"
+  out <- suppressWarnings(
+    piper_data(
+      gw,
+      analyte_matching = "strict",
+      x_anion = c(
+        "Chloride, total",
+        "Fluoride, total"
+      )
     )
   )
 
@@ -467,5 +479,12 @@ test_that("strict matching produces non-missing Piper components", {
   expect_gt(
     sum(!is.na(components$alkalinity)),
     0
+  )
+})
+
+test_that("piper_data warns when chemistry is incomplete", {
+  expect_warning(
+    piper_data(gw),
+    "insufficient major-ion chemistry"
   )
 })

@@ -125,7 +125,7 @@ grubbs_test(gw_data)
 #> The first warning was:
 #> ℹ In argument: `grubbs = purrr::map(...)`.
 #> ℹ In group 6: `location_id = "MW-1"`, `param_name = "Beryllium, dissolved"`,
-#>   `.analysis_unit = "ug/l"`.
+#>   `.analysis_unit = "ug/L"`.
 #> Caused by warning in `sqrt()`:
 #> ! NaNs produced
 #> ℹ Run dplyr::last_dplyr_warnings() to see the 10 remaining warnings.
@@ -133,15 +133,15 @@ grubbs_test(gw_data)
 #> # Groups:   location_id, param_name, .analysis_unit [387]
 #>    location_id param_name           .analysis_unit alternative           p_value
 #>    <chr>       <chr>                <chr>          <chr>                   <dbl>
-#>  1 MW-2        Magnesium, dissolved mg/l           lowest value 26.7 is… 0.335  
-#>  2 MW-2        Sodium, dissolved    mg/l           highest value 27.4 i… 0.00724
-#>  3 MW-2        Potassium, dissolved mg/l           highest value 0.8 is… 0.154  
-#>  4 MW-2        Chloride, total      mg/l           highest value 31.6 i… 1      
-#>  5 MW-2        Sulfate, total       mg/l           highest value 200 is… 0.00876
-#>  6 MW-2        Fluoride, total      mg/l           highest value 1 is a… 0.00857
-#>  7 MW-2        Arsenic, dissolved   ug/l           highest value 10 is … 0.425  
-#>  8 MW-2        Barium, dissolved    ug/l           highest value 134 is… 0.0440 
-#>  9 MW-2        Beryllium, dissolved ug/l           highest value 1 is a… 0      
-#> 10 MW-2        Boron, dissolved     ug/l           lowest value 1200 is… 0.125  
+#>  1 MW-2        Magnesium, dissolved mg/L           lowest value 26.7 is… 0.335  
+#>  2 MW-2        Sodium, dissolved    mg/L           highest value 27.4 i… 0.00724
+#>  3 MW-2        Potassium, dissolved mg/L           highest value 0.8 is… 0.154  
+#>  4 MW-2        Chloride, total      mg/L           highest value 31.6 i… 1      
+#>  5 MW-2        Sulfate, total       mg/L           highest value 200 is… 0.00876
+#>  6 MW-2        Fluoride, total      mg/L           highest value 1 is a… 0.00857
+#>  7 MW-2        Arsenic, dissolved   ug/L           highest value 10 is … 0.425  
+#>  8 MW-2        Barium, dissolved    ug/L           highest value 134 is… 0.0440 
+#>  9 MW-2        Beryllium, dissolved ug/L           highest value 1 is a… 0      
+#> 10 MW-2        Boron, dissolved     ug/L           lowest value 1200 is… 0.125  
 #> # ℹ 377 more rows
 ```

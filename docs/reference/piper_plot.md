@@ -218,23 +218,27 @@ Input data are validated for:
 data(gw)
 
 piper_plot(gw)
+#> Warning: 2 sample(s) contained insufficient major-ion chemistry.
 
 
 piper_plot(
   gw,
   analyte_matching = "normalized"
 )
+#> Warning: 2 sample(s) contained insufficient major-ion chemistry.
 
 
 piper_plot(
   gw,
   scale_analyte = "Total Dissolved Solids"
 )
+#> Warning: 2 sample(s) contained insufficient major-ion chemistry.
 
 
 piper_plot(
   gw,
   x_cation_label = "Ca~phantom()^+2"
 )
+#> Warning: 2 sample(s) contained insufficient major-ion chemistry.
 
 ```

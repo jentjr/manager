@@ -12,13 +12,7 @@ corr_plot(df, ...)
 corr_plot(df, location, analyte, result, unit, sample_date, ...)
 
 # S3 method for class 'env_schema'
-corr_plot(
-  df,
-  constituents = NULL,
-  sample_locations = NULL,
-  viridis_option = "D",
-  ...
-)
+corr_plot(df, constituents = NULL, sample_locations = NULL, ...)
 ```
 
 ## Arguments
@@ -60,10 +54,6 @@ corr_plot(
 
   Character vector of locations to include. Defaults to all locations in
   the data.
-
-- viridis_option:
-
-  Viridis palette option. One of \`"A"\` through \`"H"\`.
 
 ## Value
 

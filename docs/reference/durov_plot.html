@@ -126,6 +126,10 @@ and geochemical evolution.</p>
 <p>Major-ion concentrations are converted to milliequivalents
 per liter (meq/L), normalized to ionic percentages, and
 transformed into Durov coordinates before plotting.</p>
+<p>The central Durov projection field uses sodium-plus-potassium
+percentage of total cations on the horizontal axis and
+bicarbonate-plus-sulfate percentage of total anions on the
+vertical axis.</p>
 <p>The central Durov field may be used to evaluate:</p>
 <ul><li><p>groundwater recharge processes;</p></li>
 <li><p>mixing between water types;</p></li>
@@ -164,6 +168,11 @@ mappings.</p>
 <p>The Durov projection field is divided into nine regions
 representing characteristic hydrochemical facies and
 geochemical processes.</p>
+<p>The upper portion of the projection field represents
+bicarbonate-sulfate dominated waters, whereas the lower
+portion represents chloride-dominated waters. The left
+side represents calcium-dominated waters and the right
+side represents sodium-potassium dominated waters.</p>
 <p>These fields should be interpreted as general hydrochemical
 indicators and evaluated alongside site-specific geological,
 hydrological, and geochemical information.</p>
@@ -186,24 +195,21 @@ hydrological, and geochemical information.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">gw</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">durov_plot</span><span class="op">(</span><span class="va">gw</span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>2 sample(s) were omitted because insufficient major-ion chemistry was</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> available.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>2 sample(s) contained insufficient major-ion chemistry.</span>
 <span class="r-plt img"><img src="durov_plot-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">durov_plot</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">gw</span>,</span></span>
 <span class="r-in"><span>  analyte_matching <span class="op">=</span> <span class="st">"normalized"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>2 sample(s) were omitted because insufficient major-ion chemistry was</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> available.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>2 sample(s) contained insufficient major-ion chemistry.</span>
 <span class="r-plt img"><img src="durov_plot-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">durov_plot</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">gw</span>,</span></span>
 <span class="r-in"><span>  title <span class="op">=</span> <span class="st">"Hydrochemical Facies"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>2 sample(s) were omitted because insufficient major-ion chemistry was</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> available.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>2 sample(s) contained insufficient major-ion chemistry.</span>
 <span class="r-plt img"><img src="durov_plot-3.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

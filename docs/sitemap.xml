@@ -42,6 +42,7 @@
 <url><loc>https://jentjr.github.io/manager/reference/display_threshold.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/display_threshold_type.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/dixon_test.html</loc></url>
+<url><loc>https://jentjr.github.io/manager/reference/dot-add_animation.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/dot-add_fraction_aliases.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/dot-attach_analyte_metadata.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/dot-build_alias_lookup.html</loc></url>
@@ -115,6 +116,7 @@
 <url><loc>https://jentjr.github.io/manager/reference/new_env_schema.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/nth_date.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/ohio_data.html</loc></url>
+<url><loc>https://jentjr.github.io/manager/reference/piper_animate.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/piper_data.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/piper_plot.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/piper_time_html.html</loc></url>
@@ -136,6 +138,7 @@
 <url><loc>https://jentjr.github.io/manager/reference/run_analysis.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/sample_date.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/sample_id.html</loc></url>
+<url><loc>https://jentjr.github.io/manager/reference/save_animation.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/schema_accessors.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/schema_created.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/schema_mapping.html</loc></url>

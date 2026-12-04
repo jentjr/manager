@@ -83,6 +83,10 @@ Major-ion concentrations are converted to milliequivalents per liter
 (meq/L), normalized to ionic percentages, and transformed into Durov
 coordinates before plotting.
 
+The central Durov projection field uses sodium-plus-potassium percentage
+of total cations on the horizontal axis and bicarbonate-plus-sulfate
+percentage of total anions on the vertical axis.
+
 The central Durov field may be used to evaluate:
 
 - groundwater recharge processes;
@@ -119,6 +123,11 @@ location fields are obtained directly from schema mappings.
 The Durov projection field is divided into nine regions representing
 characteristic hydrochemical facies and geochemical processes.
 
+The upper portion of the projection field represents bicarbonate-sulfate
+dominated waters, whereas the lower portion represents
+chloride-dominated waters. The left side represents calcium-dominated
+waters and the right side represents sodium-potassium dominated waters.
+
 These fields should be interpreted as general hydrochemical indicators
 and evaluated alongside site-specific geological, hydrological, and
 geochemical information.
@@ -143,23 +152,20 @@ Input data are validated for:
 data(gw)
 
 durov_plot(gw)
-#> Warning: 2 sample(s) were omitted because insufficient major-ion chemistry was
-#> available.
+#> Warning: 2 sample(s) contained insufficient major-ion chemistry.
 
 
 durov_plot(
   gw,
   analyte_matching = "normalized"
 )
-#> Warning: 2 sample(s) were omitted because insufficient major-ion chemistry was
-#> available.
+#> Warning: 2 sample(s) contained insufficient major-ion chemistry.
 
 
 durov_plot(
   gw,
   title = "Hydrochemical Facies"
 )
-#> Warning: 2 sample(s) were omitted because insufficient major-ion chemistry was
-#> available.
+#> Warning: 2 sample(s) contained insufficient major-ion chemistry.
 
 ```

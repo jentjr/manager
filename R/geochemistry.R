@@ -1523,6 +1523,32 @@ stiff_data.env_schema <- function(
   )
 }
 
+#' @keywords internal
+#' @noRd
+.count_incomplete_major_chemistry <- function(
+  chemistry_df
+) {
+  components <- .create_geochemical_components(
+    chemistry_df,
+    .major_ion_components()
+  )
+
+  sum(
+    !stats::complete.cases(
+      components[,
+        c(
+          "calcium",
+          "magnesium",
+          "sodium_potassium",
+          "chloride",
+          "sulfate",
+          "alkalinity"
+        )
+      ]
+    )
+  )
+}
+
 #' Resolve geochemical analyte names
 #'
 #' Resolves user-specified analyte names according to the selected
@@ -1655,6 +1681,19 @@ stiff_data.env_schema <- function(
     analytes = requested_analytes,
     analyte_matching = analyte_matching
   )
+
+  n_missing <- .count_incomplete_major_chemistry(
+    chemistry_df
+  )
+
+  if (n_missing > 0) {
+    cli::cli_warn(
+      paste0(
+        n_missing,
+        " sample(s) contained insufficient major-ion chemistry."
+      )
+    )
+  }
 
   analyte_col <- analyte_var(
     chemistry_df
@@ -2125,6 +2164,19 @@ stiff_data.env_schema <- function(
     .major_ion_components()
   )
 
+  n_missing <- .count_incomplete_major_chemistry(
+    chemistry_df
+  )
+
+  if (n_missing > 0) {
+    cli::cli_warn(
+      paste0(
+        n_missing,
+        " sample(s) contained insufficient major-ion chemistry."
+      )
+    )
+  }
+
   cations <- .calculate_cation_triangle(
     left = components$calcium,
     top = components$magnesium,
@@ -2140,41 +2192,14 @@ stiff_data.env_schema <- function(
   h <- sqrt(3) / 2 * 100
 
   square <- tibble::tibble(
-    durov_x = cations$cation_right_pct +
-      cations$cation_top_pct / 2,
+    durov_x = cations$cation_right_pct,
 
-    durov_y = anions$anion_right_pct +
-      anions$anion_top_pct / 2,
+    durov_y = 100 - anions$anion_right_pct,
 
-    durov_x_plot = 60 +
-      cations$cation_right_pct +
-      cations$cation_top_pct / 2,
+    durov_x_plot = 60 + cations$cation_right_pct,
 
-    durov_y_plot = h +
-      anions$anion_right_pct +
-      anions$anion_top_pct / 2
+    durov_y_plot = h + (100 - anions$anion_right_pct)
   )
-
-  invalid_samples <- sum(
-    !stats::complete.cases(
-      square[,
-        c(
-          "durov_x_plot",
-          "durov_y_plot"
-        )
-      ]
-    )
-  )
-
-  if (invalid_samples > 0) {
-    cli::cli_warn(
-      paste(
-        invalid_samples,
-        "sample(s) were omitted because insufficient",
-        "major-ion chemistry was available."
-      )
-    )
-  }
 
   result <- dplyr::bind_cols(
     components,

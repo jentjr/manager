@@ -332,10 +332,7 @@ series_plot(
   gw,
   trend = "lm"
 )
-#> Error in map2(.x, vec_index(.x), .f, ...): ℹ In index: 2.
-#> ℹ With name: Aluminum, dissolved.
-#> Caused by error in `.compute_trend()` at manager/R/stats.R:1988:9:
-#> ! `method = "lm"` is not supported for censored data.
+#> Error in .compute_trend(df = .x, sample_date_col = sample_date_col, result_col = result_col,     censored_col = censored_col, method = method, censored_method = censored_method,     conf.level = conf.level): `method = "lm"` is not supported for censored data.
 #> ℹ Use `method = "mann_kendall"` with `censored_method = "cenken"`.
 
 series_plot(

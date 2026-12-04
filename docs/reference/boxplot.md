@@ -216,6 +216,7 @@ data(gw_data)
 plots <- boxplot(
   gw_data,
   location = location_id,
+  sample_date = sample_date,
   analyte = param_name,
   result = analysis_result
 )
@@ -224,5 +225,4 @@ plots <- boxplot(
 #> ,
 #> ℹ 5851 analytical result value(s) have no source unit.
 #> ℹ The analyte lookup standard unit will be assumed.
-#> Error in .validate_schema_mapping(mapping): Missing mapping entries: sample_date
 ```

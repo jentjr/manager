@@ -24,6 +24,7 @@ stiff_plot(
   alkalinity = "Alkalinity, total (lab)",
   scale_analyte = NULL,
   group_var = NULL,
+  group_filter = NULL,
   facet_var = NULL,
   stiff_limit = NULL,
   stiff_breaks = 1,
@@ -363,9 +364,6 @@ stiff_plot(
 #> 
 #> $`2012-08-22`
 
-#> 
-#> $`2012-10-01`
-#> NULL
 #> 
 #> $`2012-10-03`
 

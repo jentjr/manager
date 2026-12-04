@@ -490,3 +490,33 @@ set_proposed_background <- function(
 
   out
 }
+
+#' @keywords internal
+#' @noRd
+.scale_color_env <- function(...) {
+  viridis::scale_colour_viridis(
+    discrete = TRUE,
+    option = "D",
+    ...
+  )
+}
+
+#' @keywords internal
+#' @noRd
+.scale_fill_env <- function(...) {
+  viridis::scale_fill_viridis(
+    discrete = TRUE,
+    option = "D",
+    ...
+  )
+}
+
+#' @keywords internal
+#' @noRd
+.scale_fill_env_c <- function(...) {
+  viridis::scale_fill_viridis(
+    discrete = FALSE,
+    option = "D",
+    ...
+  )
+}

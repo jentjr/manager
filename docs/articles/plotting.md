@@ -600,10 +600,10 @@ The package includes shared animation helpers for geochemical plotting.
 
 Animated workflows:
 
-- [`piper_time_plot()`](https://jentjr.github.io/manager/reference/piper_time_plot.md)
-- [`piper_time_html()`](https://jentjr.github.io/manager/reference/piper_time_html.md)
-- [`stiff_time_plot()`](https://jentjr.github.io/manager/reference/stiff_time_plot.md)
-- [`stiff_time_html()`](https://jentjr.github.io/manager/reference/stiff_time_html.md)
+- `piper_time_plot()`
+- `piper_time_html()`
+- `stiff_time_plot()`
+- `stiff_time_html()`
 
 All animation utilities automatically determine the mapped date field
 from the schema metadata.
@@ -683,7 +683,7 @@ datasets.
 ``` r
 
 sessionInfo()
-#> R version 4.6.1 (2026-06-24 ucrt)
+#> R version 4.6.2 (2026-10-29 ucrt)
 #> Platform: x86_64-w64-mingw32/x64
 #> Running under: Windows 11 x64 (build 26100)
 #> 
@@ -707,22 +707,22 @@ sessionInfo()
 #> [1] manager_0.5.0.9000 dplyr_1.2.1       
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] gtable_0.3.6       beeswarm_0.4.0     xfun_0.62          bslib_0.12.0      
-#>  [5] ggplot2_4.0.4      htmlwidgets_1.6.4  vctrs_0.7.3        tools_4.6.1       
+#>  [1] gtable_0.3.6       beeswarm_0.4.0     xfun_0.63          bslib_0.12.0      
+#>  [5] ggplot2_4.0.4      htmlwidgets_1.6.4  vctrs_0.7.3        tools_4.6.2       
 #>  [9] generics_0.1.4     tibble_3.3.1       cluster_2.1.8.3    pkgconfig_2.0.3   
 #> [13] data.table_1.18.99 checkmate_2.3.4    RColorBrewer_1.1-3 S7_1.0.0          
-#> [17] desc_1.4.3         lifecycle_1.0.5    compiler_4.6.1     farver_2.1.2      
-#> [21] stringr_1.6.0      textshaping_1.0.5  vipor_0.4.7        htmltools_0.5.9   
-#> [25] sass_0.4.10        yaml_2.3.12        htmlTable_2.5.0    Formula_1.2-6     
+#> [17] desc_1.4.3         lifecycle_1.0.5    compiler_4.6.2     farver_2.1.2      
+#> [21] stringr_1.6.0      textshaping_1.1.0  vipor_0.4.7        htmltools_0.5.9   
+#> [25] sass_0.5.0         yaml_2.3.12        htmlTable_2.5.0    Formula_1.2-6     
 #> [29] pillar_1.11.1      pkgdown_2.2.1      jquerylib_0.1.4    cachem_1.1.0      
 #> [33] Hmisc_5.3-1        viridis_0.6.5      rpart_4.1.27       tidyselect_1.2.1  
 #> [37] digest_0.6.39      stringi_1.8.9      purrr_1.2.2        labeling_0.4.3    
-#> [41] cowplot_1.2.0      fastmap_1.2.0      grid_4.6.1         colorspace_2.1-4  
+#> [41] cowplot_1.2.0      fastmap_1.2.0      grid_4.6.2         colorspace_2.1-4  
 #> [45] cli_3.6.6          magrittr_2.0.5     base64enc_0.1-6    utf8_1.2.6        
 #> [49] foreign_0.8-92     withr_3.0.3        scales_1.4.0       backports_1.5.1   
 #> [53] ggbeeswarm_0.7.3   rmarkdown_2.32     otel_0.3.0         nnet_7.3-21       
 #> [57] gridExtra_2.3.1    ragg_1.5.2         evaluate_1.0.5     knitr_1.52        
-#> [61] EnvStats_3.1.0     viridisLite_0.4.3  rlang_1.3.0        Rcpp_1.1.2        
+#> [61] EnvStats_4.0.0     viridisLite_0.4.3  rlang_1.3.0        Rcpp_1.1.2        
 #> [65] glue_1.8.1         rstudioapi_0.19.0  jsonlite_2.0.0     R6_2.6.1          
-#> [69] systemfonts_1.3.3  fs_2.1.0           units_1.0-1.7
+#> [69] systemfonts_1.3.4  fs_2.1.0           units_1.0-1
 ```

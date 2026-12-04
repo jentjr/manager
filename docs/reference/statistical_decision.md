@@ -54,7 +54,7 @@ The returned object contains:
 - censoring_class:
 
   Censoring category: \`"low_censoring"\`, \`"moderate_censoring"\`,
-  \`"high_censoring"\`, or \`"extreme_censoring"\`.
+  \`"high_censoring"\`, \`"extreme_censoring"\`, or \`"all_nondetect"\`.
 
 - distribution_method:
 
@@ -124,10 +124,13 @@ Distribution recommendations are assigned as follows:
 | moderate censoring | ros_censored      | censored distribution fitting |
 | high censoring     | nonparametric     | nonparametric methods         |
 | extreme censoring  | descriptive_only  | descriptive summaries only    |
+| all nondetects     | descriptive_only  | descriptive summaries only    |
 
-Trend recommendations always use a Mann-Kendall framework, although
-interpretation guidance may recommend screening-level evaluation when
-censoring is extensive.
+Trend recommendations are based on Kendall-family methods. Standard
+Mann-Kendall testing is recommended when sufficient data are available.
+Screening-level interpretation may be recommended for heavily censored
+datasets, and formal trend testing is not recommended for datasets with
+complete nondetection or insufficient observations.
 
 ## See also
 

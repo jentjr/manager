@@ -98,7 +98,8 @@ statistical evaluation.</p></dd>
     `"low_censoring"`,
     `"moderate_censoring"`,
     `"high_censoring"`,
-    or `"extreme_censoring"`.</p></dd>
+    `"extreme_censoring"`,
+    or `"all_nondetect"`.</p></dd>
 
 
   <dt>distribution_method</dt>
@@ -154,9 +155,12 @@ statistics (ROS) is preferred for moderate censoring, and
 nonparametric methods are preferred when censoring becomes extensive.</p>
 
 <p>Distribution recommendations are assigned as follows:</p>
-<table class="table table"><tr><td>Condition</td><td>Recommendation</td><td>Method</td></tr><tr><td>n_used &lt; 4</td><td>insufficient_data</td><td>no distribution fit</td></tr><tr><td>low censoring</td><td>parametric</td><td>normal/lognormal evaluation</td></tr><tr><td>moderate censoring</td><td>ros_censored</td><td>censored distribution fitting</td></tr><tr><td>high censoring</td><td>nonparametric</td><td>nonparametric methods</td></tr><tr><td>extreme censoring</td><td>descriptive_only</td><td>descriptive summaries only</td></tr></table><p>Trend recommendations always use a Mann-Kendall framework,
-although interpretation guidance may recommend screening-level
-evaluation when censoring is extensive.</p>
+<table class="table table"><tr><td>Condition</td><td>Recommendation</td><td>Method</td></tr><tr><td>n_used &lt; 4</td><td>insufficient_data</td><td>no distribution fit</td></tr><tr><td>low censoring</td><td>parametric</td><td>normal/lognormal evaluation</td></tr><tr><td>moderate censoring</td><td>ros_censored</td><td>censored distribution fitting</td></tr><tr><td>high censoring</td><td>nonparametric</td><td>nonparametric methods</td></tr><tr><td>extreme censoring</td><td>descriptive_only</td><td>descriptive summaries only</td></tr><tr><td>all nondetects</td><td>descriptive_only</td><td>descriptive summaries only</td></tr></table><p>Trend recommendations are based on Kendall-family methods.
+Standard Mann-Kendall testing is recommended when sufficient
+data are available. Screening-level interpretation may be
+recommended for heavily censored datasets, and formal trend
+testing is not recommended for datasets with complete
+nondetection or insufficient observations.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

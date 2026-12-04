@@ -235,6 +235,8 @@ manager::manager()
   : Return display-ready analytical threshold type
 - [`dixon_test()`](https://jentjr.github.io/manager/reference/dixon_test.md)
   : Dixon Test
+- [`.add_animation()`](https://jentjr.github.io/manager/reference/dot-add_animation.md)
+  : Animate plots by date
 - [`durov_data()`](https://jentjr.github.io/manager/reference/durov_data.md)
   : Durov Diagram Coordinates
 - [`durov_plot()`](https://jentjr.github.io/manager/reference/durov_plot.md)
@@ -277,14 +279,12 @@ manager::manager()
   : Function to find the date for next n samples
 - [`ohio_data`](https://jentjr.github.io/manager/reference/ohio_data.md)
   : Groundwater quality data for the state of Ohio
+- [`piper_animate()`](https://jentjr.github.io/manager/reference/piper_animate.md)
+  : Animate Piper Diagrams
 - [`piper_data()`](https://jentjr.github.io/manager/reference/piper_data.md)
   : Piper Diagram Coordinates
 - [`piper_plot()`](https://jentjr.github.io/manager/reference/piper_plot.md)
   : Piper Diagram
-- [`piper_time_html()`](https://jentjr.github.io/manager/reference/piper_time_html.md)
-  : Save Animated Piper Diagram
-- [`piper_time_plot()`](https://jentjr.github.io/manager/reference/piper_time_plot.md)
-  : Animate Piper Diagrams
 - [`pred_int()`](https://jentjr.github.io/manager/reference/pred_int.md)
   : Calculate prediction intervals
 - [`pred_int_sim()`](https://jentjr.github.io/manager/reference/pred_int_sim.md)
@@ -317,6 +317,8 @@ manager::manager()
   : Return sample dates
 - [`sample_id()`](https://jentjr.github.io/manager/reference/sample_id.md)
   : Return sample identifiers
+- [`save_animation()`](https://jentjr.github.io/manager/reference/save_animation.md)
+  : Save animated plots to HTML
 - [`schema_created()`](https://jentjr.github.io/manager/reference/schema_created.md)
   : Return schema creation timestamp
 - [`schema_mapping()`](https://jentjr.github.io/manager/reference/schema_mapping.md)
@@ -363,10 +365,6 @@ manager::manager()
   : Stiff Diagram Coordinates
 - [`stiff_plot()`](https://jentjr.github.io/manager/reference/stiff_plot.md)
   : Stiff Diagram
-- [`stiff_time_html()`](https://jentjr.github.io/manager/reference/stiff_time_html.md)
-  : Save animated Stiff Diagram to HTML
-- [`stiff_time_plot()`](https://jentjr.github.io/manager/reference/stiff_time_plot.md)
-  : Animate Stiff Diagrams
 - [`threshold_metadata()`](https://jentjr.github.io/manager/reference/threshold_metadata.md)
   : Return threshold metadata
 - [`tol_int()`](https://jentjr.github.io/manager/reference/tol_int.md) :

@@ -261,6 +261,7 @@ the original source column names used by the underlying dataset.</p>
 <span class="r-in"><span><span class="va">plots</span> <span class="op">&lt;-</span> <span class="fu">boxplot</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">gw_data</span>,</span></span>
 <span class="r-in"><span>  location <span class="op">=</span> <span class="va">location_id</span>,</span></span>
+<span class="r-in"><span>  sample_date <span class="op">=</span> <span class="va">sample_date</span>,</span></span>
 <span class="r-in"><span>  analyte <span class="op">=</span> <span class="va">param_name</span>,</span></span>
 <span class="r-in"><span>  result <span class="op">=</span> <span class="va">analysis_result</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
@@ -269,7 +270,6 @@ the original source column names used by the underlying dataset.</p>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> ,</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 5851 analytical result value(s) have no source unit.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> The analyte lookup standard unit will be assumed.</span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in .validate_schema_mapping(mapping):</span> Missing mapping entries: sample_date</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

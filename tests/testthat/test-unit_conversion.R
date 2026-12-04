@@ -429,7 +429,7 @@ test_that("piper_data handles incomplete chemistry", {
     )
   )
 
-  expect_no_error(
+  expect_warning(
     piper_data(schema)
   )
 })

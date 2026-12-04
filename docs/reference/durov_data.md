@@ -85,8 +85,7 @@ Returned data include:
 data(gw)
 
 durov_data(gw)
-#> Warning: 2 sample(s) were omitted because insufficient major-ion chemistry was
-#> available.
+#> Warning: 2 sample(s) contained insufficient major-ion chemistry.
 #> # A tibble: 150 × 24
 #>    location_id sample_date         calcium magnesium sodium potassium
 #>  * <chr>       <dttm>                <dbl>     <dbl>  <dbl>     <dbl>

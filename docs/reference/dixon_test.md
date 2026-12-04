@@ -143,16 +143,16 @@ dixon_test(gw_data)
 #> # Groups:   location_id, param_name, .analysis_unit [387]
 #>    location_id param_name           .analysis_unit alternative           p_value
 #>    <chr>       <chr>                <chr>          <chr>                   <dbl>
-#>  1 MW-2        Magnesium, dissolved mg/l           lowest value 26.7 is…  0.876 
-#>  2 MW-2        Sodium, dissolved    mg/l           highest value 27.4 i…  0.0276
-#>  3 MW-2        Potassium, dissolved mg/l           highest value 0.8 is…  0.351 
-#>  4 MW-2        Chloride, total      mg/l           highest value 31.6 i…  0.861 
-#>  5 MW-2        Sulfate, total       mg/l           highest value 200 is…  0.0635
-#>  6 MW-2        Fluoride, total      mg/l           highest value 1 is a…  0     
-#>  7 MW-2        Arsenic, dissolved   ug/l           highest value 10 is …  0     
-#>  8 MW-2        Barium, dissolved    ug/l           highest value 134 is…  0.0648
-#>  9 MW-2        Beryllium, dissolved ug/l           NA                    NA     
-#> 10 MW-2        Boron, dissolved     ug/l           lowest value 1200 is…  0.936 
+#>  1 MW-2        Magnesium, dissolved mg/L           lowest value 26.7 is…  0.876 
+#>  2 MW-2        Sodium, dissolved    mg/L           highest value 27.4 i…  0.0276
+#>  3 MW-2        Potassium, dissolved mg/L           highest value 0.8 is…  0.351 
+#>  4 MW-2        Chloride, total      mg/L           highest value 31.6 i…  0.861 
+#>  5 MW-2        Sulfate, total       mg/L           highest value 200 is…  0.0635
+#>  6 MW-2        Fluoride, total      mg/L           highest value 1 is a…  0     
+#>  7 MW-2        Arsenic, dissolved   ug/L           highest value 10 is …  0     
+#>  8 MW-2        Barium, dissolved    ug/L           highest value 134 is…  0.0648
+#>  9 MW-2        Beryllium, dissolved ug/L           NA                    NA     
+#> 10 MW-2        Boron, dissolved     ug/L           lowest value 1200 is…  0.936 
 #> # ℹ 377 more rows
 
 schema <- env_schema(
@@ -174,16 +174,16 @@ dixon_test(schema)
 #> # Groups:   location_id, param_name, .analysis_unit [387]
 #>    location_id param_name           .analysis_unit alternative           p_value
 #>    <chr>       <chr>                <chr>          <chr>                   <dbl>
-#>  1 MW-2        Magnesium, dissolved mg/l           lowest value 26.7 is…  0.876 
-#>  2 MW-2        Sodium, dissolved    mg/l           highest value 27.4 i…  0.0276
-#>  3 MW-2        Potassium, dissolved mg/l           highest value 0.8 is…  0.351 
-#>  4 MW-2        Chloride, total      mg/l           highest value 31.6 i…  0.861 
-#>  5 MW-2        Sulfate, total       mg/l           highest value 200 is…  0.0635
-#>  6 MW-2        Fluoride, total      mg/l           highest value 1 is a…  0     
-#>  7 MW-2        Arsenic, dissolved   ug/l           highest value 10 is …  0     
-#>  8 MW-2        Barium, dissolved    ug/l           highest value 134 is…  0.0648
-#>  9 MW-2        Beryllium, dissolved ug/l           NA                    NA     
-#> 10 MW-2        Boron, dissolved     ug/l           lowest value 1200 is…  0.936 
+#>  1 MW-2        Magnesium, dissolved mg/L           lowest value 26.7 is…  0.876 
+#>  2 MW-2        Sodium, dissolved    mg/L           highest value 27.4 i…  0.0276
+#>  3 MW-2        Potassium, dissolved mg/L           highest value 0.8 is…  0.351 
+#>  4 MW-2        Chloride, total      mg/L           highest value 31.6 i…  0.861 
+#>  5 MW-2        Sulfate, total       mg/L           highest value 200 is…  0.0635
+#>  6 MW-2        Fluoride, total      mg/L           highest value 1 is a…  0     
+#>  7 MW-2        Arsenic, dissolved   ug/L           highest value 10 is …  0     
+#>  8 MW-2        Barium, dissolved    ug/L           highest value 134 is…  0.0648
+#>  9 MW-2        Beryllium, dissolved ug/L           NA                    NA     
+#> 10 MW-2        Boron, dissolved     ug/L           lowest value 1200 is…  0.936 
 #> # ℹ 377 more rows
 
 schema |>

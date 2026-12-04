@@ -375,10 +375,7 @@ original source column names.</p>
 <span class="r-in"><span>  <span class="va">gw</span>,</span></span>
 <span class="r-in"><span>  trend <span class="op">=</span> <span class="st">"lm"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in map2(.x, vec_index(.x), .f, ...):</span> <span style="color: #00BBBB;">ℹ</span> In index: 2.</span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> With name: Aluminum, dissolved.</span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Caused by error in `.compute_trend()` at </span><a href="file://C:\Users\s225642\Documents\GitHub\manager\R\stats.R"><span style="font-weight: bold;">manager/R/stats.R:1988:9</span></a><span style="font-weight: bold;">:</span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">!</span> `method = "lm"` is not supported for censored data.</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in .compute_trend(df = .x, sample_date_col = sample_date_col, result_col = result_col,     censored_col = censored_col, method = method, censored_method = censored_method,     conf.level = conf.level):</span> `method = "lm"` is not supported for censored data.</span>
 <span class="r-err co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">ℹ</span> Use `method = "mann_kendall"` with `censored_method = "cenken"`.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">series_plot</span><span class="op">(</span></span></span>

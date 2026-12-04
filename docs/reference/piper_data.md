@@ -126,6 +126,7 @@ combination.
 data(gw)
 
 piper_data(gw)
+#> Warning: 2 sample(s) contained insufficient major-ion chemistry.
 #> # A tibble: 150 × 8
 #>    location_id sample_date         cation_x cation_y anion_x anion_y diamond_x
 #>  * <chr>       <dttm>                 <dbl>    <dbl>   <dbl>   <dbl>     <dbl>

@@ -10,13 +10,7 @@ corr_plot(df, ...)
 
 \method{corr_plot}{data.frame}(df, location, analyte, result, unit, sample_date, ...)
 
-\method{corr_plot}{env_schema}(
-  df,
-  constituents = NULL,
-  sample_locations = NULL,
-  viridis_option = "D",
-  ...
-)
+\method{corr_plot}{env_schema}(df, constituents = NULL, sample_locations = NULL, ...)
 }
 \arguments{
 \item{df}{A data frame or `env_schema` object.}
@@ -38,8 +32,6 @@ all analytes in the data.}
 
 \item{sample_locations}{Character vector of locations to include. Defaults
 to all locations in the data.}
-
-\item{viridis_option}{Viridis palette option. One of `"A"` through `"H"`.}
 }
 \value{
 A `GGally::ggpairs` correlation plot.

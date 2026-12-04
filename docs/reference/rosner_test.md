@@ -151,16 +151,16 @@ rosner_test(schema)
 #> # Groups:   location_id, param_name, .analysis_unit [347]
 #>    location_id param_name           .analysis_unit Value Outlier
 #>    <chr>       <chr>                <chr>          <dbl> <lgl>  
-#>  1 MW-2        Magnesium, dissolved mg/l            26.7 FALSE  
-#>  2 MW-2        Magnesium, dissolved mg/l            27.3 FALSE  
-#>  3 MW-2        Magnesium, dissolved mg/l            28.7 FALSE  
-#>  4 MW-2        Sodium, dissolved    mg/l            27.4 TRUE   
-#>  5 MW-2        Sodium, dissolved    mg/l            24.1 FALSE  
-#>  6 MW-2        Sodium, dissolved    mg/l            16.2 FALSE  
-#>  7 MW-2        Potassium, dissolved mg/l             0.8 FALSE  
-#>  8 MW-2        Potassium, dissolved mg/l             0.4 FALSE  
-#>  9 MW-2        Potassium, dissolved mg/l             0.4 FALSE  
-#> 10 MW-2        Chloride, total      mg/l            31.6 FALSE  
+#>  1 MW-2        Magnesium, dissolved mg/L            26.7 FALSE  
+#>  2 MW-2        Magnesium, dissolved mg/L            27.3 FALSE  
+#>  3 MW-2        Magnesium, dissolved mg/L            28.7 FALSE  
+#>  4 MW-2        Sodium, dissolved    mg/L            27.4 TRUE   
+#>  5 MW-2        Sodium, dissolved    mg/L            24.1 FALSE  
+#>  6 MW-2        Sodium, dissolved    mg/L            16.2 FALSE  
+#>  7 MW-2        Potassium, dissolved mg/L             0.8 FALSE  
+#>  8 MW-2        Potassium, dissolved mg/L             0.4 FALSE  
+#>  9 MW-2        Potassium, dissolved mg/L             0.4 FALSE  
+#> 10 MW-2        Chloride, total      mg/L            31.6 FALSE  
 #> # ℹ 1,005 more rows
 
 schema |>

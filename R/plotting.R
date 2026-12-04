@@ -295,10 +295,6 @@ series_plot.env_schema <- function(
     )
   }
 
-  sample_date_col <- sample_date_var(df)
-
-  location_col <- location_var(df)
-
   analyte_col <- analyte_var(df)
 
   plot_type <- match.arg(plot_type)
@@ -344,36 +340,59 @@ series_plot.env_schema <- function(
 
   .validate_choice(trend, valid_trends, "trend")
 
+  plot_df <- .prepare_series_data(df)
+
+  trend_data <- .prepare_trend_plot_data(
+    df = plot_df,
+    result_col = result_col,
+    trend = trend,
+    trend_label = trend_label,
+    trend_label_sig_only = trend_label_sig_only,
+    trend_conf_level = trend_conf_level
+  )
+
   if (plot_type == "split") {
     return(
       split(
-        df,
-        df[[analyte_col]]
+        plot_df,
+        plot_df[[analyte_col]]
       ) |>
         purrr::imap(
-          ~ .series_plot(
-            .x,
-            result_col = result_col,
-            scale = scale,
-            scale_y_trans = scale_y_trans,
-            trend = trend,
-            trend_ci = trend_ci,
-            trend_conf_level = trend_conf_level,
-            trend_label = trend_label,
-            trend_label_sig_only = trend_label_sig_only,
-            background = background,
-            standards = standards,
-            short_name = short_name,
-            pnt = pnt,
-            ncol = ncol,
-            plot_type = plot_type
-          )
+          ~ {
+            trend_data <- .prepare_trend_plot_data(
+              df = .x,
+              result_col = result_col,
+              trend = trend,
+              trend_label = trend_label,
+              trend_label_sig_only = trend_label_sig_only,
+              trend_conf_level = trend_conf_level
+            )
+
+            .build_series_base(
+              .x,
+              result_col = result_col,
+              scale = scale,
+              scale_y_trans = scale_y_trans,
+              trend = trend,
+              trend_ci = trend_ci,
+              trend_conf_level = trend_conf_level,
+              trend_label = trend_label,
+              trend_label_sig_only = trend_label_sig_only,
+              background = background,
+              standards = standards,
+              short_name = short_name,
+              pnt = pnt,
+              ncol = ncol,
+              plot_type = plot_type,
+              trend_data = trend_data
+            )
+          }
         )
     )
   }
 
-  .series_plot(
-    df = df,
+  .build_series_base(
+    df = plot_df,
     result_col = result_col,
     scale = scale,
     scale_y_trans = scale_y_trans,
@@ -387,14 +406,15 @@ series_plot.env_schema <- function(
     short_name = short_name,
     pnt = pnt,
     ncol = ncol,
-    plot_type = plot_type
+    plot_type = plot_type,
+    trend_data = trend_data
   )
 }
 
 #' Helper function for plotting time series
 #'
 #' @noRd
-.series_plot <- function(
+.build_series_base <- function(
   df,
   result_col = analysis_result_var(df),
   scale = "free",
@@ -413,7 +433,8 @@ series_plot.env_schema <- function(
   short_name = FALSE,
   pnt = 3,
   ncol = NULL,
-  plot_type = "split"
+  plot_type = "split",
+  trend_data = NULL
 ) {
   sample_date_col <- sample_date_var(df)
 
@@ -426,27 +447,6 @@ series_plot.env_schema <- function(
   if (plot_type == "combined") {
     standards <- FALSE
   }
-
-  df <- df |>
-    dplyr::arrange(.data[[sample_date_col]]) |>
-    dplyr::mutate(
-      non_detect = factor(
-        dplyr::if_else(
-          .censored %in% TRUE,
-          "Non-detect",
-          "Detected"
-        ),
-        levels = c(
-          "Detected",
-          "Non-detect"
-        )
-      ),
-      .trend_group = interaction(
-        .data[[location_col]],
-        .data[[analyte_col]],
-        drop = TRUE
-      )
-    )
 
   units <- unique(
     stats::na.omit(
@@ -553,9 +553,7 @@ series_plot.env_schema <- function(
 
   if (plot_type == "combined") {
     p <- p +
-      viridis::scale_colour_viridis(
-        discrete = TRUE
-      ) +
+      .scale_color_env() +
       ggplot2::guides(
         colour = ggplot2::guide_legend(
           title = "Analyte"
@@ -580,13 +578,11 @@ series_plot.env_schema <- function(
 
   p <- .add_trend(
     p = p,
-    df = df,
-    result_col = result_col,
-    trend = trend,
+    trend_data = trend_data,
+    sample_date_col = sample_date_col,
+    location_col = location_col,
+    analyte_col = analyte_col,
     trend_ci = trend_ci,
-    trend_conf_level = trend_conf_level,
-    trend_label = trend_label,
-    trend_label_sig_only = trend_label_sig_only,
     plot_type = plot_type
   )
 
@@ -656,6 +652,240 @@ series_plot.env_schema <- function(
     df = df,
     standards = standards
   )
+
+  p
+}
+
+#' @keywords internal
+#' @noRd
+.prepare_series_data <- function(df) {
+  sample_date_col <- sample_date_var(df)
+
+  location_col <- location_var(df)
+
+  analyte_col <- analyte_var(df)
+
+  df |>
+
+    dplyr::arrange(
+      .data[[sample_date_col]]
+    ) |>
+
+    dplyr::mutate(
+      non_detect = factor(
+        dplyr::if_else(
+          .censored %in% TRUE,
+          "Non-detect",
+          "Detected"
+        ),
+        levels = c(
+          "Detected",
+          "Non-detect"
+        )
+      ),
+
+      .trend_group = interaction(
+        .data[[location_col]],
+        .data[[analyte_col]],
+        drop = TRUE
+      )
+    )
+}
+
+#' Prepare Trend Data for Plots
+#'
+#' @noRd
+.prepare_trend_plot_data <- function(
+  df,
+  result_col,
+  trend,
+  trend_label,
+  trend_label_sig_only,
+  trend_conf_level,
+  censored_method = "cenken"
+) {
+  if (identical(trend, "none")) {
+    return(NULL)
+  }
+
+  trend_df <- .compute_group_trends(
+    df = df,
+    result_col = result_col,
+    method = trend,
+    censored_method = censored_method,
+    conf.level = trend_conf_level
+  )
+
+  if (nrow(trend_df) == 0) {
+    return(NULL)
+  }
+
+  labels <- NULL
+
+  if (trend_label != "none") {
+    labels <- .compute_group_labels(
+      trend_df = trend_df,
+      trend = trend,
+      trend_label = trend_label,
+      sample_date_col = sample_date_var(df),
+      location_col = location_var(df),
+      analyte_col = analyte_var(df)
+    )
+
+    if (
+      trend_label_sig_only &&
+        trend == "mann_kendall"
+    ) {
+      alpha <- 1 - trend_conf_level
+
+      labels <- labels |>
+        dplyr::filter(
+          !is.na(.trend_p_value),
+          .trend_p_value <= alpha
+        )
+    }
+  }
+
+  list(
+    trend_df = trend_df,
+    labels = labels
+  )
+}
+
+#' Add Trend Layer to Plots
+#'
+#' @noRd
+.add_trend <- function(
+  p,
+  trend_data,
+  sample_date_col,
+  location_col,
+  analyte_col,
+  trend_ci = FALSE,
+  plot_type = "split"
+) {
+  if (is.null(trend_data)) {
+    return(p)
+  }
+
+  trend_df <- trend_data$trend_df
+  labels <- trend_data$labels
+
+  if (plot_type == "split") {
+    if (
+      trend_ci &&
+        all(c("lwr", "upr") %in% names(trend_df))
+    ) {
+      p <- p +
+        ggplot2::geom_ribbon(
+          data = trend_df,
+          ggplot2::aes(
+            x = .data[[sample_date_col]],
+            group = .data[[location_col]],
+            ymin = lwr,
+            ymax = upr
+          ),
+          fill = "red",
+          alpha = 0.15,
+          inherit.aes = FALSE
+        )
+    }
+
+    p <- p +
+      ggplot2::geom_line(
+        data = trend_df,
+        ggplot2::aes(
+          x = .data[[sample_date_col]],
+          y = fit,
+          group = .data[[location_col]]
+        ),
+        colour = "red",
+        linewidth = 1,
+        inherit.aes = FALSE
+      )
+
+    if (
+      !is.null(labels) &&
+        nrow(labels) > 0
+    ) {
+      p <- p +
+        ggplot2::geom_text(
+          data = labels,
+          ggplot2::aes(
+            x = label_x,
+            y = label_y,
+            label = label
+          ),
+          colour = "red",
+          size = 3,
+          hjust = -0.05,
+          inherit.aes = FALSE,
+          show.legend = FALSE
+        )
+    }
+
+    return(p)
+  }
+
+  if (
+    trend_ci &&
+      all(c("lwr", "upr") %in% names(trend_df))
+  ) {
+    p <- p +
+      ggplot2::geom_ribbon(
+        data = trend_df,
+        ggplot2::aes(
+          x = .data[[sample_date_col]],
+          ymin = lwr,
+          ymax = upr,
+          group = interaction(
+            .data[[location_col]],
+            .data[[analyte_col]]
+          ),
+          fill = .data[[analyte_col]]
+        ),
+        alpha = 0.15,
+        colour = NA,
+        inherit.aes = FALSE,
+        show.legend = FALSE
+      )
+  }
+
+  p <- p +
+    ggplot2::geom_line(
+      data = trend_df,
+      ggplot2::aes(
+        x = .data[[sample_date_col]],
+        y = fit,
+        group = interaction(
+          .data[[location_col]],
+          .data[[analyte_col]]
+        ),
+        colour = .data[[analyte_col]]
+      ),
+      linewidth = 1,
+      inherit.aes = FALSE
+    )
+
+  if (
+    !is.null(labels) &&
+      nrow(labels) > 0
+  ) {
+    p <- p +
+      ggplot2::geom_text(
+        data = labels,
+        ggplot2::aes(
+          x = label_x,
+          y = label_y,
+          label = label,
+          colour = .data[[analyte_col]]
+        ),
+        size = 3,
+        hjust = -0.05,
+        inherit.aes = FALSE,
+        show.legend = FALSE
+      )
+  }
 
   p
 }
@@ -830,13 +1060,9 @@ boxplot.data.frame <- function(
     standards = standards
   )
 
-  if (
-    !is.null(fill) &&
-      requireNamespace("viridis", quietly = TRUE)
-  ) {
+  if (!is.null(fill)) {
     p <- p +
-      viridis::scale_fill_viridis(
-        discrete = TRUE,
+      .scale_fill_env(
         name = legend_title
       )
   }
@@ -1707,14 +1933,12 @@ corr_plot.data.frame <- function(
 #'   all analytes in the data.
 #' @param sample_locations Character vector of locations to include. Defaults
 #'   to all locations in the data.
-#' @param viridis_option Viridis palette option. One of `"A"` through `"H"`.
 #'
 #' @export
 corr_plot.env_schema <- function(
   df,
   constituents = NULL,
   sample_locations = NULL,
-  viridis_option = "D",
   ...
 ) {
   validate_env_schema(df)
@@ -1753,23 +1977,10 @@ corr_plot.env_schema <- function(
     mapping = ggplot2::aes(
       colour = !!rlang::sym(location_col)
     )
-  )
-
-  if (requireNamespace("viridis", quietly = TRUE)) {
-    plot <- plot +
-      viridis::scale_colour_viridis(
-        discrete = TRUE,
-        option = viridis_option,
-        begin = 0.05,
-        end = 0.95,
-        name = location_col
-      )
-  } else {
-    plot <- plot +
-      ggplot2::scale_colour_discrete(
-        name = location_col
-      )
-  }
+  ) +
+    .scale_color_env(
+      name = location_col
+    )
 
   plot
 }
@@ -2074,7 +2285,7 @@ piper_plot.env_schema <- function(
   }
 
   piper_df <- df |>
-    .transform_piper_data(
+    piper_data(
       analyte_matching = analyte_matching,
       x_cation = x_cation,
       y_cation = y_cation,
@@ -2194,13 +2405,8 @@ piper_plot.env_schema <- function(
       )
   }
 
-  if (requireNamespace("viridis", quietly = TRUE)) {
-    piper <- piper +
-      viridis::scale_colour_viridis(discrete = TRUE)
-  } else {
-    piper <- piper +
-      ggplot2::scale_colour_discrete()
-  }
+  piper <- piper +
+    .scale_color_env()
 
   guide_args <- list(
     colour = ggplot2::guide_legend(
@@ -2221,6 +2427,98 @@ piper_plot.env_schema <- function(
     ggplot2::theme(
       plot.title = ggplot2::element_text(hjust = 0.5)
     )
+}
+
+#' Build Piper base layer
+#'
+#' @noRd
+.build_piper_base <- function(
+  piper_df,
+  location_col,
+  group_col = NULL,
+  scale_col = NULL,
+  transparency = 0.7,
+  pnt_size = 3,
+  label_size = 3,
+  x_cation_label = "Ca",
+  y_cation_label = "Mg",
+  z_cation_label = "Na + K",
+  x_anion_label = "Cl + F",
+  y_anion_label = "HCO[3] + CO[3]",
+  z_anion_label = "SO4",
+  x_z_anion_label = "SO4 + Cl + F",
+  x_y_cation_label = "Ca + Mg",
+  title = NULL
+) {
+  cation_df <- piper_df |>
+    dplyr::filter(
+      !is.na(cation_x),
+      !is.na(cation_y)
+    )
+
+  anion_df <- piper_df |>
+    dplyr::filter(
+      !is.na(anion_x),
+      !is.na(anion_y)
+    )
+
+  diamond_df <- piper_df |>
+    dplyr::filter(
+      !is.na(diamond_x),
+      !is.na(diamond_y)
+    )
+
+  p <- .ggplot_piper()
+
+  p <- .add_piper_points(
+    p,
+    cation_df,
+    "cation_x",
+    "cation_y",
+    location_col,
+    group_col,
+    point_size = pnt_size,
+    alpha = transparency
+  )
+
+  p <- .add_piper_points(
+    p,
+    anion_df,
+    "anion_x",
+    "anion_y",
+    location_col,
+    group_col,
+    point_size = pnt_size,
+    alpha = transparency
+  )
+
+  p <- .add_piper_points(
+    p,
+    diamond_df,
+    "diamond_x",
+    "diamond_y",
+    location_col,
+    group_col,
+    scale_col = scale_col,
+    point_size = pnt_size,
+    alpha = transparency
+  )
+
+  p <- .add_piper_labels(
+    p,
+    label_size,
+    x_cation_label,
+    y_cation_label,
+    z_cation_label,
+    x_anion_label,
+    y_anion_label,
+    z_anion_label,
+    x_z_anion_label,
+    x_y_cation_label
+  )
+
+  p +
+    ggplot2::ggtitle(title)
 }
 
 #' Add a Piper point layer
@@ -2334,69 +2632,31 @@ piper_plot.env_schema <- function(
 #'
 #' @inheritDotParams piper_plot
 #'
-#' @return Invisibly returns `NULL`.
-#'
 #' @export
-piper_time_plot <- function(df, ...) {
-  if (!requireNamespace("animation", quietly = TRUE)) {
-    stop(
-      "animation package needed for this function to work. Please install it.",
-      call. = FALSE
-    )
-  }
-
+piper_animate <- function(
+  df,
+  ...
+) {
   sample_date_col <- sample_date_var(df)
 
-  iter <- unique(df[[sample_date_col]])
-
-  for (i in seq_along(iter)) {
-    piper_plot(
-      df[df[[sample_date_col]] == iter[i], ],
-      title = paste(iter[i]),
-      ...
-    )
-
-    animation::ani.pause()
-  }
-}
-
-#' Save Animated Piper Diagram
-#'
-#' Creates a Piper diagram animation through time and saves the
-#' animation as an HTML file.
-#'
-#' @param df An `env_schema` object.
-#'
-#' @inheritDotParams piper_plot
-#'
-#' @return Invisibly returns the output HTML filename.
-#'
-#' @export
-piper_time_html <- function(df, ...) {
-  if (!requireNamespace("animation", quietly = TRUE)) {
-    stop(
-      "animation package needed for this function to work. Please install it.",
-      call. = FALSE
-    )
-  }
-
-  sample_date_col <- sample_date_var(df)
-
-  animation::saveHTML(
-    {
-      animation::ani.options(
-        nmax = length(unique(df[[sample_date_col]])),
-        outdir = getwd()
-      )
-
-      piper_time_plot(df, ...)
-    },
-
-    img.name = "PiperPlot",
-    htmlfile = "Piper_plot.html",
-    autobrowse = TRUE,
-    title = "Piper Plot"
+  piper_df <- piper_data(
+    df,
+    ...
   )
+
+  p <- .build_piper_base(
+    piper_df = piper_df,
+    location_col = location_var(df),
+    ...
+  )
+
+  p +
+    gganimate::transition_states(
+      states = !!rlang::sym(sample_date_col)
+    ) +
+    labs(
+      subtitle = "Sample Date: {closest_state}"
+    )
 }
 
 #' Function to create base Piper plot
@@ -2880,98 +3140,116 @@ schoeller_plot.env_schema <- function(
       )
     )
   }
-  chemistry_df <- .prepare_major_ion_chemistry(
-    df = df,
-    analytes = c(
-      calcium,
-      magnesium,
-      sodium,
-      potassium,
-      chloride,
-      sulfate,
-      alkalinity
-    ),
-    analyte_matching = analyte_matching
+
+  df_plot <- df |>
+    schoeller_data(
+      analyte_matching = analyte_matching
+    )
+
+  p <- .build_schoeller_base(
+    df_plot = df_plot,
+    location_col = location_col,
+    sample_date_col = sample_date_col,
+    facet_var = facet_var,
+    title = title,
+    lwt = lwt
   )
 
-  df_plot <- .transform_schoeller_data(
-    chemistry_df = chemistry_df
+  p
+}
+
+#' @export
+schoeller_animate <- function(
+  df,
+  facet_var = NULL,
+  ...
+) {
+  location_col <- location_var(df)
+
+  sample_date_col <- sample_date_var(df)
+
+  if (is.null(facet_var)) {
+    facet_var <- location_col
+  }
+
+  plot_data <- schoeller_data(
+    df,
+    ...
   )
 
-  p <- ggplot2::ggplot(
+  .build_schoeller_base(
+    df_plot = plot_data,
+    location_col = location_col,
+    sample_date_col = sample_date_col,
+    facet_var = facet_var
+  ) +
+
+    gganimate::transition_states(
+      states = !!rlang::sym(sample_date_col)
+    ) +
+
+    labs(
+      subtitle = "{closest_state}"
+    )
+}
+
+#' Build Schoeller base plot
+#'
+#' @noRd
+.build_schoeller_base <- function(
+  df_plot,
+  location_col,
+  sample_date_col,
+  facet_var,
+  title = NULL,
+  lwt = 1
+) {
+  group_col <- if (
+    identical(
+      facet_var,
+      location_col
+    )
+  ) {
+    sample_date_col
+  } else {
+    location_col
+  }
+
+  ggplot2::ggplot(
     df_plot,
     ggplot2::aes(
       x = schoeller_axis,
-      y = analysis_result
+      y = analysis_result,
+      group = .data[[group_col]],
+      colour = factor(
+        .data[[group_col]]
+      )
     )
   ) +
+
+    ggplot2::geom_line(
+      linewidth = lwt
+    ) +
+
     ggplot2::scale_y_log10(
       labels = scales::label_number()
     ) +
+
+    ggplot2::facet_wrap(
+      stats::reformulate(
+        facet_var
+      )
+    ) +
+
     ggplot2::theme_bw() +
+
     ggplot2::labs(
       title = title,
       x = NULL,
       y = "Concentration (meq/L)",
       colour = NULL
     ) +
-    ggplot2::theme(
-      axis.title.x = ggplot2::element_blank(),
-      plot.title = ggplot2::element_text(
-        hjust = 0.5
-      )
-    )
-
-  p <- .add_schoeller_lines(
-    p = p,
-    location_col = location_col,
-    sample_date_col = sample_date_col,
-    facet_var = facet_var,
-    lwt = lwt
-  )
-
-  if (
-    requireNamespace(
-      "viridis",
-      quietly = TRUE
-    )
-  ) {
-    p <- p +
-      viridis::scale_colour_viridis(
-        discrete = TRUE
-      )
-  }
-
-  p
-}
-
-#' Add Schoeller lines
-#'
-#' @noRd
-.add_schoeller_lines <- function(
-  p,
-  location_col,
-  sample_date_col,
-  facet_var,
-  lwt
-) {
-  group_col <- if (identical(facet_var, location_col)) {
-    sample_date_col
-  } else {
-    location_col
-  }
-
-  p +
-    ggplot2::geom_line(
-      ggplot2::aes(
-        group = .data[[group_col]],
-        colour = factor(.data[[group_col]])
-      ),
-      linewidth = lwt
-    ) +
-    ggplot2::facet_wrap(
-      ggplot2::vars(!!rlang::sym(facet_var))
-    ) +
+    .scale_color_env() +
     ggplot2::guides(
       colour = ggplot2::guide_legend(
         title = tools::toTitleCase(
@@ -3187,6 +3465,7 @@ stiff_plot.env_schema <- function(
   alkalinity = "Alkalinity, total (lab)",
   scale_analyte = NULL,
   group_var = NULL,
+  group_filter = NULL,
   facet_var = NULL,
   stiff_limit = NULL,
   stiff_breaks = 1,
@@ -3244,7 +3523,30 @@ stiff_plot.env_schema <- function(
     )
   }
 
-  split(df, df[[group_var]]) |>
+  if (
+    !is.null(group_filter) &&
+      length(group_filter) > 0
+  ) {
+    df <- df |>
+
+      dplyr::filter(
+        .data[[group_var]] %in%
+          group_filter
+      )
+  }
+
+  if (nrow(df) == 0) {
+    cli::cli_warn(
+      "No records available after filtering."
+    )
+
+    return(NULL)
+  }
+
+  plots <- split(
+    df,
+    df[[group_var]]
+  ) |>
     purrr::imap(
       ~ .stiff_plot(
         df = .x,
@@ -3268,6 +3570,19 @@ stiff_plot.env_schema <- function(
         title = title
       )
     )
+  plots <- purrr::compact(
+    plots
+  )
+  if (length(plots) == 0) {
+    return(NULL)
+  }
+  if (length(plots) == 1) {
+    return(
+      plots[[1]]
+    )
+  }
+
+  plots
 }
 
 #' Helper function for Stiff Diagrams
@@ -3294,20 +3609,6 @@ stiff_plot.env_schema <- function(
   stiff_breaks,
   title
 ) {
-  chemistry_df <- .prepare_major_ion_chemistry(
-    df = df,
-    analytes = c(
-      calcium,
-      magnesium,
-      sodium,
-      potassium,
-      chloride,
-      sulfate,
-      alkalinity
-    ),
-    analyte_matching = analyte_matching
-  )
-
   scale_df <- NULL
 
   if (!is.null(scale_analyte)) {
@@ -3317,11 +3618,19 @@ stiff_plot.env_schema <- function(
     )
   }
 
-  stiff_data <- .transform_stiff_data(
-    chemistry_df = chemistry_df,
-    scale_df = scale_df,
-    scale_analyte = scale_analyte
-  )
+  stiff_data <- df |>
+    stiff_data(
+      analyte_matching = analyte_matching,
+      calcium = calcium,
+      magnesium = magnesium,
+      sodium = sodium,
+      potassium = potassium,
+      chloride = chloride,
+      sulfate = sulfate,
+      alkalinity = alkalinity,
+      scale_df = scale_df,
+      scale_analyte = scale_analyte
+    )
 
   if (nrow(stiff_data) == 0) {
     cli::cli_warn(
@@ -3417,8 +3726,8 @@ stiff_plot.env_schema <- function(
         ),
         colour = "black"
       ) +
-      ggplot2::scale_fill_viridis_c(
-        name = paste(scale_analyte)
+      .scale_fill_env_c(
+        name = scale_analyte
       )
   } else {
     p <- p +
@@ -3541,59 +3850,6 @@ stiff_plot.env_schema <- function(
   )
 }
 
-#' Animate Stiff Diagrams
-#'
-#' @param df Data frame of water quality data.
-#' @param sample_date Sample date column.
-#' @param pause Delay between frames in seconds.
-#' @param ...
-#' Additional arguments passed to `stiff_plot()`.
-#'
-#' @export
-
-stiff_time_plot <- function(
-  df,
-  pause = 1,
-  ...
-) {
-  .animate_geochemical_plots(
-    df = df,
-    plot_fn = stiff_plot,
-    pause = pause,
-    ...
-  )
-}
-
-#' Save animated Stiff Diagram to HTML
-#'
-#' @param df Data frame of water quality data.
-#' @param sample_date Sample date column.
-#' @param htmlfile Output HTML file.
-#' @param pause Delay between frames in seconds.
-#' @param ...
-#' Additional arguments passed to `stiff_plot()`.
-#'
-#' @return Invisibly returns htmlfile.
-#'
-#' @export
-
-stiff_time_html <- function(
-  df,
-  htmlfile = "Stiff_plot.html",
-  pause = 1,
-  ...
-) {
-  .save_geochemical_animation(
-    df = df,
-    plot_fn = stiff_plot,
-    htmlfile = htmlfile,
-    title = "Stiff Diagram",
-    img.name = "StiffPlot",
-    pause = pause,
-    ...
-  )
-}
-
 #' Durov Diagram
 #'
 #' Creates a Durov diagram for interpretation of hydrochemical
@@ -3671,6 +3927,11 @@ durov_plot.data.frame <- function(
 #' per liter (meq/L), normalized to ionic percentages, and
 #' transformed into Durov coordinates before plotting.
 #'
+#' The central Durov projection field uses sodium-plus-potassium
+#' percentage of total cations on the horizontal axis and
+#' bicarbonate-plus-sulfate percentage of total anions on the
+#' vertical axis.
+#'
 #' The central Durov field may be used to evaluate:
 #'
 #' \itemize{
@@ -3709,6 +3970,12 @@ durov_plot.data.frame <- function(
 #' The Durov projection field is divided into nine regions
 #' representing characteristic hydrochemical facies and
 #' geochemical processes.
+#'
+#' The upper portion of the projection field represents
+#' bicarbonate-sulfate dominated waters, whereas the lower
+#' portion represents chloride-dominated waters. The left
+#' side represents calcium-dominated waters and the right
+#' side represents sodium-potassium dominated waters.
 #'
 #' These fields should be interpreted as general hydrochemical
 #' indicators and evaluated alongside site-specific geological,
@@ -3760,14 +4027,10 @@ durov_plot.env_schema <- function(
     analyte_matching
   )
 
-  chemistry_df <- .prepare_major_ion_chemistry(
-    df = df,
-    analyte_matching = analyte_matching
-  )
-
-  plot_df <- .transform_durov_data(
-    chemistry_df
-  )
+  plot_df <- df |>
+    durov_data(
+      analyte_matching = analyte_matching
+    )
 
   plot_df <- plot_df |>
     dplyr::filter(
@@ -3946,7 +4209,9 @@ durov_plot.env_schema <- function(
       "text",
       x = 50,
       y = 150,
-      label = "Cl (% of anions)",
+      label = expression(
+        HCO[3] + SO[4]
+      ),
       angle = 90
     ) +
 
@@ -3980,7 +4245,8 @@ durov_plot.env_schema <- function(
         label = label
       ),
       size = 3
-    )
+    ) +
+    .scale_color_env()
 }
 
 #' Durov framework
@@ -4109,104 +4375,51 @@ durov_plot.env_schema <- function(
     )
 }
 
-#' Animate geochemical plots by date
-#'
-#' @param df Data frame.
-#' @param plot_fn Plotting function.
-#' @param sample_date Sample date column.
-#' @param pause Delay between frames in seconds.
-#' @param ...
-#' Additional arguments passed to `plot_fn`.
-#'
-#' @return Invisibly returns NULL.
-#'
-#' @noRd
-.animate_geochemical_plots <- function(
-  df,
-  plot_fn,
-  pause = 1,
-  ...
+#' Animate plots by date
+#' @export
+.add_animation <- function(
+  plot,
+  state_var,
+  state_length = 1,
+  transition_length = 1
 ) {
-  sample_date_col <- sample_date_var(df)
+  plot +
 
-  dates <- sort(unique(df[[sample_date_col]]))
+    gganimate::transition_states(
+      states = !!rlang::sym(
+        state_var
+      ),
 
-  plots <- purrr::map(
-    dates,
-    function(date) {
-      plot_fn(
-        dplyr::filter(
-          df,
-          .data[[sample_date_col]] == date
-        ),
-        ...
-      )
-    }
-  )
+      state_length = state_length,
 
-  plots <- unlist(
-    plots,
-    recursive = FALSE
-  )
+      transition_length = transition_length,
 
-  for (i in seq_along(plots)) {
-    print(plots[[i]])
+      wrap = FALSE
+    ) +
 
-    readline(
-      paste(
-        "Frame",
-        i,
-        "of",
-        length(plots),
-        "- press Enter"
-      )
+    gganimate::ease_aes(
+      "cubic-in-out"
     )
-  }
-
-  invisible(plots)
 }
 
-#' Save animated geochemical plots to HTML
-#'
-#' @param df Data frame.
-#' @param plot_fn Plotting function.
-#' @param sample_date Sample date column.
-#' @param htmlfile Output HTML file.
-#' @param title Animation title.
-#' @param pause Delay between frames in seconds.
-#' @param img.name Base image name.
-#' @param ...
-#' Additional arguments passed to `plot_fn`.
-#'
-#' @return Invisibly returns htmlfile.
-#'
-#' @noRd
 
-.save_geochemical_animation <- function(
-  df,
-  plot_fn,
-  htmlfile,
-  title,
-  pause = 1,
-  img.name = "Animation",
-  ...
+#' Save animated plots to HTML
+#' @export
+save_animation <- function(
+  animation,
+  filename,
+  fps = 2,
+  width = 1200,
+  height = 800
 ) {
-  animation::saveHTML(
-    expr = {
-      .animate_geochemical_plots(
-        df = df,
-        plot_fn = plot_fn,
-        pause = pause,
-        ...
-      )
-    },
-    img.name = img.name,
-    htmlfile = htmlfile,
-    autobrowse = TRUE,
-    title = title
+  gganimate::anim_save(
+    filename,
+    animation = animation,
+    fps = fps,
+    width = width,
+    height = height,
+    renderer = gifski::gifski_renderer()
   )
-
-  invisible(htmlfile)
 }
 
 #' Spatial Plot

@@ -22,6 +22,7 @@ stiff_plot(df, ...)
   alkalinity = "Alkalinity, total (lab)",
   scale_analyte = NULL,
   group_var = NULL,
+  group_filter = NULL,
   facet_var = NULL,
   stiff_limit = NULL,
   stiff_breaks = 1,
