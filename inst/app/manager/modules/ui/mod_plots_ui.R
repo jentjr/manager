@@ -35,13 +35,14 @@ plotsUI <- function(id) {
           h4("Time Series Options"),
 
           selectInput(
-            ns("plot_type"),
+            ns("layout"),
             "Layout",
             choices = c(
-              "Split" = "split",
+               "Analyte" = "analyte",
+              "Location" = "location",
               "Combined" = "combined"
             ),
-            selected = "split"
+            selected = "analyte"
           ),
 
           selectInput(
@@ -85,6 +86,26 @@ plotsUI <- function(id) {
           checkboxInput(
             ns("trend_ci"),
             "Trend Confidence Interval",
+            FALSE
+          ),
+
+          numericInput(
+            ns("trend_conf_level"),
+            "Trend Confidence Level",
+            value = 0.95
+            min = 0,
+            max = 1
+        ),
+
+          checkboxInput(
+            ns("trend_label_sig_only"),
+            "Label Only Significant Trends",
+            TRUE
+          ),
+
+          checkboxInput(
+            ns("short_name"),
+            "Abbreviate Analyte Name",
             FALSE
           ),
 
