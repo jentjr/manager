@@ -218,12 +218,19 @@ plotServer <- function(id, data) {
       tryCatch(
         series_plot(
           ts_data(),
-          plot_type = input$plot_type,
+          layout = input$layout,
           scale = input$scale,
           scale_y_trans = input$scale_y_trans,
           trend = input$trend,
           trend_ci = input$trend_ci,
-          ncol = input$ncol
+          trend_conf_level = input$trend_conf_level,
+          trend_label = input$trend_label,
+          trend_label_sig_only = input$trend_label_sig_only,
+          background = input$background,
+          standards = input$ts_standards,
+          short_name = input$ts_short_name,
+          pnt = input$ts_pnt
+          ncol = input$ts_ncol
         ),
 
         error = function(e) {
@@ -267,12 +274,15 @@ plotServer <- function(id, data) {
           box_data(),
           coef = input$box_coef,
           scale_y_trans = input$box_scale,
+          fill = input$box_fill,
           show_points = input$box_points,
           notch = input$box_notch,
           plot_ci = input$box_ci,
           standards = input$box_standards,
           pnt = input$box_pnt,
-          coord_flip = input$box_flip
+          coord_flip = input$box_flip,
+          legend_title = input$box_legend_title,
+          add_explantion = input$box_add_explanation
         ),
 
         error = function(e) {
