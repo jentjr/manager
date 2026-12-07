@@ -36,7 +36,7 @@ series_plot(df, ...)
   short_name = FALSE,
   pnt = 3,
   ncol = NULL,
-  plot_type = c("split", "combined"),
+  by = c("combined", "analyte", "location"),
   ...
 )
 }
@@ -99,7 +99,7 @@ short analyte labels when available.}
 
 \item{ncol}{Number of facet columns.}
 
-\item{plot_type}{Plot layout. One of `"split"` or `"combined"`.}
+\item{by}{Plot layout. One of `"combined"`, `"analyte"`, or `"location"`.}
 }
 \value{
 If `plot_type = "split"`, a named list of ggplot objects,
@@ -127,9 +127,8 @@ environmental analytical results.
 Data are grouped by analyte and location and displayed as
 chronological sampling records.
 
-In `"split"` mode, a separate plot is created for each analyte.
 In `"combined"` mode, all analytes are displayed on a single plot
-using colour to distinguish analytes.
+using color to distinguish analytes.
 
 Non-detect observations are automatically distinguished from
 detected observations using symbol shape.
@@ -146,13 +145,17 @@ fields.
 
 
 \describe{
-  \item{split}{
+  \item{analyte}{
   Produces a separate plot for each analyte.
+  }
+
+  \item{location}{
+  Produces a separate plot for each location.
   }
 
   \item{combined}{
   Produces a single plot containing all analytes with
-  analytes distinguished by colour.
+  analytes distinguished by color.
   }
 }
 }
@@ -256,7 +259,7 @@ series_plot(
 
 series_plot(
   gw,
-  plot_type = "combined"
+  by = "combined"
 )
 
 series_plot(

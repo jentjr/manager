@@ -1,7 +1,7 @@
 test_that("combined mode returns ggplot", {
   p <- series_plot(
     gw,
-    plot_type = "combined"
+    layout = "combined"
   )
 
   expect_s3_class(
@@ -62,7 +62,7 @@ test_that("combined plot works with raw data", {
       sample_date = sample_date,
       analyte = param_name,
       result = analysis_result,
-      plot_type = "combined"
+      layout = "combined"
     )
   )
 
@@ -111,11 +111,11 @@ test_that("invalid trend_label throws error", {
   )
 })
 
-test_that("invalid plot_type throws error", {
+test_that("invalid layout throws error", {
   expect_error(
     series_plot(
       gw,
-      plot_type = "bad"
+      layout = "bad"
     )
   )
 })
@@ -185,7 +185,7 @@ test_that("non-detect values are handled", {
   expect_no_error(
     series_plot(
       df,
-      plot_type = "combined",
+      layout = "combined",
       standards = FALSE
     )
   )

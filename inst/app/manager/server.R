@@ -6,6 +6,24 @@ server <- function(input, output, session) {
   analysis_data <- dataPageServer(
     "data_page"
   )
+  #---------------------------------------------------------------------------
+  # Visualization Pages
+  #---------------------------------------------------------------------------
+
+  plotServer(
+    "plots",
+    analysis_data
+  )
+
+  geochemServer(
+    "geochem",
+    analysis_data
+  )
+
+  piperServer(
+    "piper",
+    analysis_data
+  )
 
   #---------------------------------------------------------------------------
   # Analysis Pages
@@ -28,25 +46,6 @@ server <- function(input, output, session) {
 
   outlierServer(
     "outliers",
-    analysis_data
-  )
-
-  #---------------------------------------------------------------------------
-  # Visualization Pages
-  #---------------------------------------------------------------------------
-
-  plotServer(
-    "plots",
-    analysis_data
-  )
-
-  geochemServer(
-    "geochem",
-    analysis_data
-  )
-
-  piperServer(
-    "piper",
     analysis_data
   )
 }

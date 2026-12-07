@@ -1,34 +1,18 @@
 dataUI <- function(id) {
   ns <- NS(id)
 
-  fluidPage(
-    fluidRow(
-      column(
-        12,
-        align = "right",
+  bslib::card_body(
+    padding = 0,
 
-        downloadButton(
-          ns("data_download"),
-          "Download Data"
-        )
-      )
-    ),
-
-    br(),
-
-    tabsetPanel(
-      tabPanel(
+    bslib::navset_pill(
+      bslib::nav_panel(
         "Long Format",
-        DTOutput(
-          ns("data_table")
-        )
+        DTOutput(ns("data_table"))
       ),
 
-      tabPanel(
+      bslib::nav_panel(
         "Wide Format",
-        DTOutput(
-          ns("wide_table")
-        )
+        DTOutput(ns("wide_table"))
       )
     )
   )

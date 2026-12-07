@@ -12,10 +12,13 @@
 #' @param ... Additional arguments passed to methods.
 #'
 #' @return
-#' If `plot_type = "split"`, a named list of ggplot objects,
+#' If `layout = "analyte"`, a named list of ggplot objects,
 #' one per analyte.
 #'
-#' If `plot_type = "combined"`, a single ggplot object.
+#' If `layout = "location"`, a named list of ggplot objects,
+#' one per location.
+#'
+#' If `layout = "combined"`, a single ggplot object.
 #'
 #' @examples
 #' data(gw)
@@ -105,8 +108,9 @@ series_plot.data.frame <- function(
 #' @param trend_label_sig_only Logical. If `TRUE`, trend labels
 #' are displayed only for statistically significant trends.
 #'
-#' @param background Optional vector containing a start date and
-#' end date used to shade a background monitoring period.
+#' @param background Optional length-two Date vector
+#' (start date and end date) defining the background
+#' monitoring period to be shaded on the plot.
 #'
 #' @param standards Logical. If `TRUE`, applicable analytical
 #' standards are displayed.
@@ -118,7 +122,7 @@ series_plot.data.frame <- function(
 #'
 #' @param ncol Number of facet columns.
 #'
-#' @param plot_type Plot layout. One of `"split"` or `"combined"`.
+#' @param layout Plot layout. One of `"combined"`, `"analyte"`, or `"location"`.
 #'
 #' @details
 #' `series_plot()` produces time-series visualizations of
@@ -127,9 +131,8 @@ series_plot.data.frame <- function(
 #' Data are grouped by analyte and location and displayed as
 #' chronological sampling records.
 #'
-#' In `"split"` mode, a separate plot is created for each analyte.
 #' In `"combined"` mode, all analytes are displayed on a single plot
-#' using colour to distinguish analytes.
+#' using color to distinguish analytes.
 #'
 #' Non-detect observations are automatically distinguished from
 #' detected observations using symbol shape.
@@ -142,16 +145,20 @@ series_plot.data.frame <- function(
 #' directly from schema mappings and standardized analytical
 #' fields.
 #'
-#' @section Plot Types:
+#' @section Plot Layout Types:
 #'
 #' \describe{
-#'   \item{split}{
+#'   \item{analyte}{
 #'   Produces a separate plot for each analyte.
+#'   }
+#'
+#'   \item{location}{
+#'   Produces a separate plot for each location.
 #'   }
 #'
 #'   \item{combined}{
 #'   Produces a single plot containing all analytes with
-#'   analytes distinguished by colour.
+#'   analytes distinguished by color.
 #'   }
 #' }
 #'
@@ -238,7 +245,7 @@ series_plot.data.frame <- function(
 #'
 #' series_plot(
 #'   gw,
-#'   plot_type = "combined"
+#'   layout = "location"
 #' )
 #'
 #' series_plot(
@@ -281,8 +288,9 @@ series_plot.env_schema <- function(
   short_name = FALSE,
   pnt = 3,
   ncol = NULL,
-  plot_type = c(
-    "split",
+  layout = c(
+    "analyte",
+    "location",
     "combined"
   ),
   ...
@@ -295,9 +303,24 @@ series_plot.env_schema <- function(
     )
   }
 
+  location_col <- location_var(df)
   analyte_col <- analyte_var(df)
 
-  plot_type <- match.arg(plot_type)
+  layout <- match.arg(layout)
+
+  split_var <- switch(
+    layout,
+    analyte = analyte_col,
+    location = location_col,
+    combined = NULL
+  )
+
+  facet_var <- switch(
+    layout,
+    analyte = location_col,
+    location = analyte_col,
+    combined = location_col
+  )
 
   trend_label <- match.arg(trend_label)
 
@@ -351,11 +374,11 @@ series_plot.env_schema <- function(
     trend_conf_level = trend_conf_level
   )
 
-  if (plot_type == "split") {
+  if (layout %in% c("analyte", "location")) {
     return(
       split(
         plot_df,
-        plot_df[[analyte_col]]
+        plot_df[[split_var]]
       ) |>
         purrr::imap(
           ~ {
@@ -383,7 +406,8 @@ series_plot.env_schema <- function(
               short_name = short_name,
               pnt = pnt,
               ncol = ncol,
-              plot_type = plot_type,
+              layout = layout,
+              facet_var = facet_var,
               trend_data = trend_data
             )
           }
@@ -394,6 +418,7 @@ series_plot.env_schema <- function(
   .build_series_base(
     df = plot_df,
     result_col = result_col,
+    facet_var = facet_var,
     scale = scale,
     scale_y_trans = scale_y_trans,
     trend = trend,
@@ -406,7 +431,7 @@ series_plot.env_schema <- function(
     short_name = short_name,
     pnt = pnt,
     ncol = ncol,
-    plot_type = plot_type,
+    layout = layout,
     trend_data = trend_data
   )
 }
@@ -433,7 +458,8 @@ series_plot.env_schema <- function(
   short_name = FALSE,
   pnt = 3,
   ncol = NULL,
-  plot_type = "split",
+  layout = "combined",
+  facet_var,
   trend_data = NULL
 ) {
   sample_date_col <- sample_date_var(df)
@@ -444,7 +470,7 @@ series_plot.env_schema <- function(
 
   trend_label <- match.arg(trend_label)
 
-  if (plot_type == "combined") {
+  if (layout == "combined") {
     standards <- FALSE
   }
 
@@ -483,7 +509,7 @@ series_plot.env_schema <- function(
   }
 
   mapping <-
-    if (plot_type == "combined") {
+    if (layout == "combined") {
       ggplot2::aes(
         x = .data[[sample_date_col]],
         y = .data[[result_col]],
@@ -517,7 +543,7 @@ series_plot.env_schema <- function(
         "Non-detect" = 1
       )
     ) +
-    ggplot2::scale_x_datetime(
+    ggplot2::scale_x_date(
       labels = scales::date_format("%Y"),
       expand = ggplot2::expansion(
         mult = c(0.01, 0.15)
@@ -551,7 +577,7 @@ series_plot.env_schema <- function(
       )
     )
 
-  if (plot_type == "combined") {
+  if (layout == "combined") {
     p <- p +
       .scale_color_env() +
       ggplot2::guides(
@@ -583,41 +609,58 @@ series_plot.env_schema <- function(
     location_col = location_col,
     analyte_col = analyte_col,
     trend_ci = trend_ci,
-    plot_type = plot_type
+    layout = layout
   )
 
   p <- p +
     ggplot2::facet_wrap(
-      ggplot2::vars(!!rlang::sym(location_col)),
+      ggplot2::vars(!!rlang::sym(facet_var)),
       scales = scale,
       ncol = ncol
     )
 
-  if (plot_type == "split") {
-    plot_label <- dplyr::first(
-      if (
-        short_name &&
-          ".short_analyte_label" %in% names(df)
-      ) {
-        stats::na.omit(df$.short_analyte_label)
-      } else {
-        stats::na.omit(df$.analyte_label)
-      }
-    )
+  if (layout != "combined") {
+    if (layout == "analyte") {
+      plot_label <- dplyr::first(
+        if (
+          short_name &&
+            ".short_analyte_label" %in% names(df)
+        ) {
+          stats::na.omit(df$.short_analyte_label)
+        } else {
+          stats::na.omit(df$.analyte_label)
+        }
+      )
+
+      title_prefix <- "Analyte"
+    } else {
+      plot_label <- dplyr::first(
+        stats::na.omit(
+          df[[location_col]]
+        )
+      )
+
+      title_prefix <- "Location"
+    }
 
     p <- p +
       ggplot2::ggtitle(
-        sprintf(
-          "Time Series Plot for %s",
+        paste(
+          title_prefix,
+          ":",
           plot_label
         )
       )
   }
 
-  if (!is.null(background)) {
+  if (
+    !is.null(background) &&
+      length(background) == 2 &&
+      all(!is.na(background))
+  ) {
     shaded_dates <- data.frame(
-      xmin = background[1],
-      xmax = background[2],
+      xmin = as.Date(background[1]),
+      xmax = as.Date(background[2]),
       ymin = -Inf,
       ymax = Inf,
       years = "Background"
@@ -762,7 +805,7 @@ series_plot.env_schema <- function(
   location_col,
   analyte_col,
   trend_ci = FALSE,
-  plot_type = "split"
+  layout = "analyte"
 ) {
   if (is.null(trend_data)) {
     return(p)
@@ -771,7 +814,7 @@ series_plot.env_schema <- function(
   trend_df <- trend_data$trend_df
   labels <- trend_data$labels
 
-  if (plot_type == "split") {
+  if (layout != "combined") {
     if (
       trend_ci &&
         all(c("lwr", "upr") %in% names(trend_df))
@@ -2635,19 +2678,64 @@ piper_plot.env_schema <- function(
 #' @export
 piper_animate <- function(
   df,
-  ...
+  analyte_matching = "strict",
+  x_cation = "Calcium, dissolved",
+  y_cation = "Magnesium, dissolved",
+  z_cation = c(
+    "Sodium, dissolved",
+    "Potassium, dissolved"
+  ),
+  x_anion = c(
+    "Chloride, total",
+    "Fluoride, total"
+  ),
+  y_anion = "Alkalinity, total (lab)",
+  z_anion = "Sulfate, total",
+  scale_analyte = NULL,
+  group_col = NULL,
+  transparency = 0.7,
+  pnt_size = 3,
+  label_size = 3,
+  x_cation_label = "Ca",
+  y_cation_label = "Mg",
+  z_cation_label = "Na + K",
+  x_anion_label = "Cl + F",
+  y_anion_label = "HCO[3] + CO[3]",
+  z_anion_label = "SO4",
+  x_z_anion_label = "SO4 + Cl + F",
+  x_y_cation_label = "Ca + Mg",
+  title = NULL
 ) {
   sample_date_col <- sample_date_var(df)
 
   piper_df <- piper_data(
     df,
-    ...
+    analyte_matching = analyte_matching,
+    x_cation = x_cation,
+    y_cation = y_cation,
+    z_cation = z_cation,
+    x_anion = x_anion,
+    y_anion = y_anion,
+    z_anion = z_anion,
+    scale_analyte = scale_analyte
   )
 
   p <- .build_piper_base(
     piper_df = piper_df,
     location_col = location_var(df),
-    ...
+    group_col = group_col,
+    transparency = transparency,
+    pnt_size = pnt_size,
+    label_size = label_size,
+    x_cation_label = x_cation_label,
+    y_cation_label = y_cation_label,
+    z_cation_label = z_cation_label,
+    x_anion_label = x_anion_label,
+    y_anion_label = y_anion_label,
+    z_anion_label = z_anion_label,
+    x_z_anion_label = x_z_anion_label,
+    x_y_cation_label = x_y_cation_label,
+    title = title
   )
 
   p +

@@ -336,7 +336,7 @@ test_that("grouped trend plotting succeeds", {
       sample_date_col = "sample_date",
       location_col = "location",
       analyte_col = "analyte",
-      plot_type = "combined"
+      layout = "combined"
     )
   )
 })

@@ -484,9 +484,9 @@
     return(df)
   }
 
-  analyte_name <- if (".normalized_analyte" %in% names(df)) {
+  analyte_name <- if (".analyte" %in% names(df)) {
     dplyr::coalesce(
-      df$.normalized_analyte,
+      df$.analyte,
       df$.source_analyte
     )
   } else {

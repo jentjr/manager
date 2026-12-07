@@ -482,34 +482,16 @@ validate_env_schema <- function(x) {
     )
   }
 
-  if (
-    !inherits(
-      sample_date(x),
-      c(
-        "Date",
-        "POSIXct",
-        "POSIXt"
-      )
-    )
-  ) {
+  if (!inherits(sample_date(x), "Date")) {
     rlang::abort(
-      "'sample_date' must be a Date or POSIXct column."
+      "'sample_date' must be a Date column."
     )
   }
 
   if (!is.null(analysis_date_var(x))) {
-    if (
-      !inherits(
-        analysis_date(x),
-        c(
-          "Date",
-          "POSIXct",
-          "POSIXt"
-        )
-      )
-    ) {
+    if (!inherits(analysis_date(x), "Date")) {
       rlang::abort(
-        "'analysis_date' must be a Date or POSIXct column."
+        "'analysis_date' must be a Date column."
       )
     }
   }
@@ -943,17 +925,42 @@ validate_analyte_alias_tbl <- function(
     alias_tbl$alias
   )
 
-  duplicate_aliases <- unique(
-    normalized_aliases[
-      duplicated(normalized_aliases)
-    ]
-  )
+  alias_check <- tibble::tibble(
+    analyte_id = alias_tbl$analyte_id,
+    normalized_alias = normalized_aliases
+  ) |>
+    dplyr::distinct()
 
-  if (length(duplicate_aliases) > 0L) {
+  ambiguous_aliases <- alias_check |>
+    dplyr::group_by(
+      normalized_alias
+    ) |>
+    dplyr::summarise(
+      analyte_ids = paste(
+        sort(unique(analyte_id)),
+        collapse = ", "
+      ),
+      n_ids = dplyr::n_distinct(analyte_id),
+      .groups = "drop"
+    ) |>
+    dplyr::filter(
+      n_ids > 1
+    )
+
+  if (nrow(ambiguous_aliases) > 0L) {
+    details <- paste(
+      paste0(
+        ambiguous_aliases$normalized_alias,
+        " -> ",
+        ambiguous_aliases$analyte_ids
+      ),
+      collapse = "; "
+    )
+
     rlang::abort(
       paste0(
-        "Duplicate normalized aliases detected: ",
-        paste(duplicate_aliases, collapse = ", ")
+        "Normalized aliases map to multiple analyte IDs: ",
+        details
       )
     )
   }
@@ -1437,6 +1444,11 @@ validate_standards_schema <- function(x) {
     ".priority"
   )
 
+  optional_character_cols <- c(
+    ".location",
+    ".notes"
+  )
+
   .validate_required_cols(x, required_cols)
 
   character_cols <- setdiff(
@@ -1451,6 +1463,24 @@ validate_standards_schema <- function(x) {
       rlang::abort(
         sprintf("`%s` must be character.", col)
       )
+    }
+
+    if (col %in% optional_character_cols) {
+      if (
+        any(
+          !is.na(value) &
+            !nzchar(trimws(value))
+        )
+      ) {
+        rlang::abort(
+          sprintf(
+            "`%s` cannot contain empty strings.",
+            col
+          )
+        )
+      }
+
+      next
     }
 
     if (anyNA(value) || any(!nzchar(trimws(value)))) {

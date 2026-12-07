@@ -1,7 +1,7 @@
 dataPageUI <- function(id) {
   ns <- NS(id)
 
-  bslib::page_sidebar(
+  bslib::layout_sidebar(
     sidebar = bslib::sidebar(
       selectDataUI(
         ns("select_data")
@@ -16,8 +16,20 @@ dataPageUI <- function(id) {
     bslib::card(
       full_screen = TRUE,
 
+      fillable = TRUE,
+
       bslib::card_header(
-        "Selected Data"
+        "Selected Data",
+
+        tags$div(
+          class = "ms-auto",
+
+          downloadButton(
+            ns("data-data_download"),
+            label = NULL,
+            icon = icon("download")
+          )
+        )
       ),
 
       dataUI(

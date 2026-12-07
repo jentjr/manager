@@ -91,6 +91,9 @@ analyte_alias_tbl <- tibble::tribble(
 
   "nitrate_nitrite" , "nitrate + nitrite"                  ,
   "nitrate_nitrite" , "nitrate + nitrite total"            ,
+  "nitrate_nitrite" , "nitrite + nitrate"                  ,
+  "nitrate_nitrite" , "nitrite + nitrate total"            ,
+  "nitrate_nitrite" , "nitrite + nitrate, total"           ,
 
   "silica"          , "sio2"                               ,
 

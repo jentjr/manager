@@ -2,12 +2,28 @@ dataServer <- function(id, data) {
   moduleServer(id, function(input, output, session) {
     output$data_table <- DT::renderDT({
       req(data())
-      data()
+
+      DT::datatable(
+        data(),
+        options = list(
+          scrollX = TRUE,
+          pageLength = 25,
+          autoWidth = TRUE
+        )
+      )
     })
 
     output$wide_table <- DT::renderDT({
       req(data())
-      to_wide(data())
+
+      DT::datatable(
+        to_wide(data()),
+        options = list(
+          scrollX = TRUE,
+          pageLength = 25,
+          autoWidth = TRUE
+        )
+      )
     })
 
     output$data_download <- downloadHandler(

@@ -299,6 +299,26 @@ env_schema <- function(
   out <- tibble::as_tibble(df)
 
   # --------------------------------------------------------------
+  # Date standardization
+  # --------------------------------------------------------------
+
+  if (!is.null(env_mapping$sample_date)) {
+    sample_date_col <- env_mapping$sample_date
+
+    out[[sample_date_col]] <- as.Date(
+      out[[sample_date_col]]
+    )
+  }
+
+  if (!is.null(env_mapping$analysis_date)) {
+    analysis_date_col <- env_mapping$analysis_date
+
+    out[[analysis_date_col]] <- as.Date(
+      out[[analysis_date_col]]
+    )
+  }
+
+  # --------------------------------------------------------------
   # Qualifier classification
   # --------------------------------------------------------------
 

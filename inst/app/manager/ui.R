@@ -10,10 +10,34 @@ ui <- bslib::page_navbar(
   ),
 
   bslib::nav_panel(
+    "Plots",
+
+    plotsUI(
+      "plots"
+    )
+  ),
+
+  bslib::nav_panel(
+    "Geochemistry",
+
+    geochemUI(
+      "geochem"
+    )
+  ),
+
+  bslib::nav_panel(
     "Statistics",
 
     statsUI(
       "stats"
+    )
+  ),
+
+  bslib::nav_panel(
+    "Outliers",
+
+    outliersUI(
+      "outliers"
     )
   ),
 
@@ -30,30 +54,6 @@ ui <- bslib::page_navbar(
 
     intervalsUI(
       "intervals"
-    )
-  ),
-
-  bslib::nav_panel(
-    "Outliers",
-
-    outliersUI(
-      "outliers"
-    )
-  ),
-
-  bslib::nav_panel(
-    "Plots",
-
-    plotsUI(
-      "plots"
-    )
-  ),
-
-  bslib::nav_panel(
-    "Geochemistry",
-
-    geochemUI(
-      "geochem"
     )
   )
 )
