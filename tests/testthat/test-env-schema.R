@@ -1,12 +1,43 @@
 test_that("unknown analytes generate warning", {
   expect_warning(
-    env_schema(
-      gw_data,
-      location = location_id,
-      sample_date = sample_date,
-      analyte = param_name,
-      result = analysis_result
-    ),
+    tibble::tibble(
+      location_id = rep("MW-1", 20),
+      sample_date = seq.Date(
+        as.Date("2020-01-01"),
+        by = "quarter",
+        length.out = 20
+      ),
+      param_name = rep("Not a param", 20),
+      default_unit = rep("mg/L", 20),
+      analysis_result = c(
+        4.1,
+        4.2,
+        4.5,
+        4.7,
+        4.9,
+        5.0,
+        5.1,
+        5.2,
+        5.4,
+        5.5,
+        5.7,
+        5.8,
+        5.9,
+        6.0,
+        6.1,
+        6.2,
+        6.4,
+        6.5,
+        6.8,
+        7.0
+      )
+    ) |>
+      env_schema(
+        location = location_id,
+        sample_date = sample_date,
+        analyte = param_name,
+        result = analysis_result
+      ),
     "not found in analyte metadata"
   )
 })
