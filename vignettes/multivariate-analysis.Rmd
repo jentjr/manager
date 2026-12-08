@@ -1,0 +1,437 @@
+---
+title: "Multivariate Analysis"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Multivariate Analysis}
+  %\VignetteEngine{knitr::rmarkdown}
+  \usepackage[utf8]{inputenc}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+# Introduction
+
+The `manager` package includes a framework for exploratory multivariate analysis of environmental monitoring data. These tools transform an `env_schema` data set into a multivariate matrix and provide methods for:
+
+- Principal Components Analysis (PCA)
+- Factor Analysis
+- Hierarchical Cluster Analysis
+- Correlation Analysis
+- Variable Loadings
+- Observation Scores
+- Cluster Assignments
+- Multivariate Visualization
+
+The multivariate workflow is designed specifically for environmental datasets where analytes are measured repeatedly through time at monitoring locations.
+
+# Preparing Data
+
+Multivariate analyses operate on an `env_schema` object. The package automatically:
+
+1. Converts long-format data to a matrix
+2. Uses analytes as variables
+3. Uses location-date combinations as observations
+4. Handles missing values through imputation
+5. Optionally centers and scales variables
+
+```{r}
+library(manager)
+
+multivariate_data <- gw |>
+  dplyr::filter(
+    param_name %in%
+      c(
+        "Arsenic, dissolved",
+        "Boron, dissolved",
+        "Calcium, dissolved",
+        "Magnesium, dissolved",
+        "Potassium, dissolved",
+        "Fluoride, dissolved",
+        "Chloride, total",
+        "Sulfate, total"
+      )
+  )
+
+```
+
+# Principal Components Analysis
+
+## Running PCA
+
+Use `pca_analysis()` to perform principal components analysis.
+
+```{r}
+pca <- pca_analysis(
+  multivariate_data,
+  center = TRUE,
+  scale = TRUE
+)
+
+pca
+```
+
+PCA reduces dimensionality by identifying combinations of variables that explain the greatest amount of variability in the dataset.
+
+## Variance Explained
+
+View the variance explained by each principal component.
+
+```{r}
+variance_explained(pca)
+```
+
+The output includes:
+
+- `variance`
+- `proportion`
+- `cumulative`
+
+Use cumulative variance to determine how many components are needed to represent the dataset.
+
+## Scree Plot
+
+Visualize explained variance:
+
+```{r}
+scree_plot(pca)
+```
+
+A scree plot can help identify the point where additional components contribute little explanatory power.
+
+## PCA Scores
+
+Scores represent observation coordinates in PCA space.
+
+```{r}
+scores(pca)
+```
+
+Each row corresponds to a location-date observation.
+
+## PCA Loadings
+
+Loadings describe the contribution of each variable to each principal component.
+
+```{r}
+analysis_loadings(pca)
+```
+
+Large absolute loadings indicate variables that strongly influence a component.
+
+## Loadings Plot
+
+Visualize variable contributions for a single principal component.
+
+```{r}
+pca_loadings_plot(
+  pca,
+  component = 1
+)
+```
+
+Display only the largest contributors:
+
+```{r}
+pca_loadings_plot(
+  pca,
+  component = 1,
+  top_n = 10
+)
+```
+
+## Loading Crossplot
+
+Compare variable influence on two components.
+
+```{r}
+pca_loading_crossplot(
+  pca,
+  components = c(1, 2)
+)
+```
+
+Variables near the origin have minimal influence on the selected components.
+
+## PCA Score Plot
+
+Plot observations in PCA space.
+
+```{r}
+plot(
+  pca,
+  components = c(1, 2)
+)
+```
+
+Observations located close together have similar multivariate chemistry.
+
+## PCA Biplot
+
+Display observations and variable loadings simultaneously.
+
+```{r}
+biplot(
+  pca,
+  components = c(1, 2)
+)
+```
+
+The arrows indicate the direction and magnitude of variable influence.
+
+# Factor Analysis
+
+Factor analysis identifies latent factors that explain correlation among variables.
+
+## Running Factor Analysis
+
+```{r}
+fa <- factor_analysis(
+  multivariate_data,
+  factors = 2,
+  rotation = "varimax"
+)
+
+fa
+```
+
+## Factor Loadings
+
+View factor loadings:
+
+```{r}
+analysis_loadings(fa)
+```
+
+Variables with similar loadings may reflect common hydrogeologic or geochemical controls.
+
+## Factor Scores
+
+Factor scores represent observation positions in factor space.
+
+```{r}
+scores(fa)
+```
+
+## Factor Summary
+
+```{r}
+summary(fa)
+```
+
+# Correlation Analysis
+
+Correlation analysis is available for any multivariate analysis object.
+
+## Correlation Matrix
+
+```{r}
+correlation_matrix(pca)
+```
+
+By default the raw matrix is used:
+
+```{r}
+correlation_matrix(
+  pca,
+  scaled = FALSE
+)
+```
+
+Use transformed values instead:
+
+```{r}
+correlation_matrix(
+  pca,
+  scaled = TRUE
+)
+```
+
+## Tidy Correlation Matrix
+
+Convert the correlation matrix to long format:
+
+```{r}
+tidy_correlation_matrix(pca)
+```
+
+This format is useful for filtering and custom visualization.
+
+## Correlation Plot
+
+Visualize pairwise correlations:
+
+```{r}
+correlation_plot(pca)
+```
+
+Strong positive correlations appear blue and strong negative correlations appear red.
+
+# Hierarchical Cluster Analysis
+
+Hierarchical clustering groups observations based on multivariate similarity.
+
+## Running Cluster Analysis
+
+```{r}
+hc <- cluster_analysis(
+  multivariate_data,
+  distance_method = "euclidean",
+  linkage_method = "complete"
+)
+
+hc
+```
+
+## Cluster Assignments
+
+Assign observations to clusters.
+
+```{r}
+assign_clusters(
+  hc,
+  k = 3
+)
+```
+
+## Cluster Summary
+
+Summarize cluster membership.
+
+```{r}
+cluster_summary(
+  hc,
+  k = 3
+)
+```
+
+The output includes:
+
+- cluster identifier
+- observation count
+- proportion of observations
+
+## Cluster Centers
+
+Compute average values within each cluster.
+
+```{r}
+cluster_centers(
+  hc,
+  k = 3
+)
+```
+
+This is useful for understanding the chemistry represented by each cluster.
+
+## Cluster Plot
+
+Visualize cluster assignments.
+
+```{r}
+cluster_plot(
+  hc,
+  k = 3
+)
+```
+
+# Accessing Analysis Data
+
+All multivariate analysis objects share common accessors.
+
+## Matrix Data
+
+Retrieve either scaled or raw matrices.
+
+```{r}
+matrix_data(pca)
+```
+
+```{r}
+matrix_data(
+  pca,
+  scaled = FALSE
+)
+```
+
+## Row Metadata
+
+Retrieve observation metadata.
+
+```{r}
+row_data(pca)
+```
+
+Typical columns include location and sampling date identifiers.
+
+## Feature Metadata
+
+Retrieve variable metadata.
+
+```{r}
+feature_data(pca)
+```
+
+These records correspond to analytes used in the multivariate matrix.
+
+## Analysis Metadata
+
+Retrieve analysis settings.
+
+```{r}
+multivariate_analysis_metadata(pca)
+```
+
+# Common Workflow
+
+A typical groundwater analysis workflow might look like:
+
+```{r}
+pca <- pca_analysis(multivariate_data)
+
+variance_explained(pca)
+
+pca_loading_crossplot(pca)
+
+correlation_plot(pca)
+
+hc <- cluster_analysis(multivariate_data)
+
+cluster_summary(
+  hc,
+  k = 3
+)
+
+cluster_plot(
+  hc,
+  k = 3
+)
+```
+
+This workflow can be used to:
+
+- Identify correlated analytes
+- Detect dominant geochemical controls
+- Explore similarities among monitoring events
+- Group observations into hydrochemical facies
+- Reduce dimensionality before additional analyses
+
+# Summary
+
+The multivariate analysis framework provides a consistent interface for exploratory environmental data analysis:
+
+| Method | Purpose |
+|----------|-----------|
+| `pca_analysis()` | Dimension reduction |
+| `factor_analysis()` | Latent factor identification |
+| `cluster_analysis()` | Observation grouping |
+| `correlation_matrix()` | Variable relationships |
+| `analysis_loadings()` | Variable importance |
+| `scores()` | Observation coordinates |
+| `cluster_summary()` | Cluster characteristics |
+
+All analysis objects inherit from `multivariate_analysis` and share a common set of accessors, summaries, and visualization methods.

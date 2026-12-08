@@ -1886,3 +1886,104 @@ validate_standards_schema <- function(x) {
 
   invisible(NULL)
 }
+
+# -------------------------------------------------------------------------
+# Multivariate analysis validation
+# -------------------------------------------------------------------------
+
+#' Validate a multivariate analysis object
+#'
+#' @keywords internal
+validate_multivariate_analysis <- function(x) {
+  if (!inherits(x, "multivariate_analysis")) {
+    rlang::abort(
+      "Object must inherit from 'multivariate_analysis'."
+    )
+  }
+
+  if (
+    !is.character(x$method) ||
+      length(x$method) != 1L ||
+      is.na(x$method)
+  ) {
+    rlang::abort(
+      "`method` must be a single character value."
+    )
+  }
+
+  if (!is.matrix(x$matrix_raw)) {
+    rlang::abort(
+      "`matrix_raw` must be a matrix."
+    )
+  }
+
+  if (!is.matrix(x$matrix)) {
+    rlang::abort(
+      "`matrix` must be a matrix."
+    )
+  }
+
+  if (
+    !is.null(x$distance) &&
+      !inherits(x$distance, "dist")
+  ) {
+    rlang::abort(
+      "`distance` must inherit from class 'dist'."
+    )
+  }
+
+  if (!is.list(x$metadata)) {
+    rlang::abort(
+      "`metadata` must be a list."
+    )
+  }
+
+  invisible(TRUE)
+}
+
+#' Validate multivariate matrix
+#'
+#' @keywords internal
+#' @noRd
+.validate_multivariate_matrix <- function(
+  x,
+  allow_missing = TRUE
+) {
+  if (!is.matrix(x)) {
+    rlang::abort(
+      "Input must be a matrix."
+    )
+  }
+
+  if (!is.numeric(x)) {
+    rlang::abort(
+      "Matrix must be numeric."
+    )
+  }
+
+  if (nrow(x) < 2L) {
+    rlang::abort(
+      "At least two observations are required."
+    )
+  }
+
+  if (ncol(x) < 2L) {
+    rlang::abort(
+      "At least two variables are required."
+    )
+  }
+
+  if (any(!is.na(x) & !is.finite(x))) {
+    rlang::abort(
+      "Matrix cannot contain Inf or NaN values."
+    )
+  }
+
+  if (!allow_missing && anyNA(x)) {
+    rlang::abort(
+      "Matrix cannot contain missing values."
+    )
+  }
+
+  invisible(x)
+}

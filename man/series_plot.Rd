@@ -36,7 +36,7 @@ series_plot(df, ...)
   short_name = FALSE,
   pnt = 3,
   ncol = NULL,
-  by = c("combined", "analyte", "location"),
+  layout = c("analyte", "location", "combined"),
   ...
 )
 }
@@ -86,8 +86,9 @@ displayed for supported trend models.}
 \item{trend_label_sig_only}{Logical. If `TRUE`, trend labels
 are displayed only for statistically significant trends.}
 
-\item{background}{Optional vector containing a start date and
-end date used to shade a background monitoring period.}
+\item{background}{Optional length-two Date vector
+(start date and end date) defining the background
+monitoring period to be shaded on the plot.}
 
 \item{standards}{Logical. If `TRUE`, applicable analytical
 standards are displayed.}
@@ -99,13 +100,16 @@ short analyte labels when available.}
 
 \item{ncol}{Number of facet columns.}
 
-\item{by}{Plot layout. One of `"combined"`, `"analyte"`, or `"location"`.}
+\item{layout}{Plot layout. One of `"combined"`, `"analyte"`, or `"location"`.}
 }
 \value{
-If `plot_type = "split"`, a named list of ggplot objects,
+If `layout = "analyte"`, a named list of ggplot objects,
 one per analyte.
 
-If `plot_type = "combined"`, a single ggplot object.
+If `layout = "location"`, a named list of ggplot objects,
+one per location.
+
+If `layout = "combined"`, a single ggplot object.
 }
 \description{
 Creates time-series plots for environmental monitoring data.
@@ -141,7 +145,7 @@ detection status, and location information are obtained
 directly from schema mappings and standardized analytical
 fields.
 }
-\section{Plot Types}{
+\section{Plot Layout Types}{
 
 
 \describe{
@@ -259,7 +263,7 @@ series_plot(
 
 series_plot(
   gw,
-  by = "combined"
+  layout = "location"
 )
 
 series_plot(
