@@ -466,7 +466,7 @@ test_that("analyte column must be character", {
   )
 })
 
-test_that("date column must be Date or POSIXct", {
+test_that("date column must be Date", {
   x <- suppressWarnings(
     env_schema(
       gw_data,
@@ -481,7 +481,7 @@ test_that("date column must be Date or POSIXct", {
 
   expect_error(
     validate_env_schema(x),
-    "'sample_date' must be a Date or POSIXct column"
+    "'sample_date' must be a Date column"
   )
 })
 
