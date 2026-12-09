@@ -168,7 +168,7 @@ Recommended methods are based primarily on the degree of censoring:
 
 \itemize{
   \item `anova` for low-censoring datasets
-  \item `kruskal` for moderate or high censoring
+  \item `censored nonparametric` for datasets with moderate or high censoring
   \item `insufficient_data` when too few observations are available
 }
 
@@ -178,6 +178,7 @@ Explicit alternatives are available through:
   \item [anova_test()]
   \item [welch_test()]
   \item [kruskal_test()]
+  \item censored-data comparison procedures (`cenperm2`, `cenanova`)
 }
 
 Existing grouping created with [dplyr::group_by()] is respected.
@@ -194,11 +195,11 @@ Automatic method selection follows the active
 Under the default EPA-style profile:
 
 \tabular{llll}{
-Condition \tab Variance test \tab Recommendation \tab Method \cr
-<15\% censored \tab p >= alpha \tab Equal variance \tab ANOVA \cr
-<15\% censored \tab p < alpha \tab Unequal variance \tab Welch \cr
-15-90\% \tab Not used \tab Nonparametric comparison \tab Kruskal-Wallis \cr
->=90\% \tab Not used \tab Insufficient information \tab No comparison
+Condition \tab Additional criteria \tab Recommendation \tab Method \cr
+<15\% censored \tab Sufficient observations and detects \tab Parametric comparison \tab ANOVA \cr
+15-90\% censored \tab Sufficient observations and detects \tab Censored-data comparison \tab censored_nonparametric \cr
+>=90\% censored \tab Not applicable \tab Insufficient information \tab No comparison \cr
+Too few observations or detects \tab Not applicable \tab Insufficient information \tab No comparison
 }
 
 Comparisons require at least two distinct comparison groups.
@@ -231,8 +232,12 @@ compares locations separately within each well classification.
 
 Under the default EPA-style guidance profile,
 `compare_groups()` recommends classical ANOVA for low-censored
-datasets and Kruskal-Wallis tests for datasets with moderate
-or high censoring.
+datasets and censored-data nonparametric comparison procedures
+for datasets with moderate or high censoring.
+
+The censored-data recommendation is implemented using
+`cenperm2()` for two-group comparisons and `cenanova()`
+for comparisons involving three or more groups.
 
 Explicit method-selection functions are available for users who
 wish to override the automatic recommendation framework:

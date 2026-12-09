@@ -20,16 +20,6 @@ geochemUI <- function(id) {
     bslib::nav_panel(
       "Stiff",
       stiffUI(ns("stiff"))
-    ),
-
-    bslib::nav_panel(
-      "Major Ions",
-      majorIonsUI(ns("major_ions"))
-    ),
-
-    bslib::nav_panel(
-      "Charge Balance",
-      chargeBalanceUI(ns("charge_balance"))
     )
   )
 }

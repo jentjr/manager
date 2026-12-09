@@ -58,12 +58,24 @@ with the distribution evaluation result.
     Recommended censored-data handling method.
   }
 
-  \item{distribution_config}{
-    Distribution-fitting configuration used during evaluation.
-    This is a named list of arguments passed to
-    [EnvStats::distChoose()] or
-    [EnvStats::distChooseCensored()].
-  }
+\item{distribution_config}{
+  Distribution-fitting configuration used during evaluation.
+
+ The configuration contains separate settings for
+ parametric and censored distribution fitting:
+
+   \preformatted{
+     list(
+       parametric = list(...),
+       censored = list(...)
+     )
+   }
+
+ Depending on the selected distribution method,
+ the appropriate configuration is supplied to
+ [EnvStats::distChoose()] or
+ [EnvStats::distChooseCensored()].
+}
 
   \item{interval_config}{
     Recommended interval estimation settings.

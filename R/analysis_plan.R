@@ -1,148 +1,16 @@
-#' @keywords internal
-.method_class <- function(
-  censoring_class,
-  n_used
-) {
-  dplyr::case_when(
-    is.na(censoring_class) ~ NA_character_,
-    is.na(n_used) ~ NA_character_,
-
-    n_used < 4L ~
-      "insufficient_data",
-
-    censoring_class == "all_nondetect" ~
-      "descriptive_only",
-
-    censoring_class == "low_censoring" ~
-      "parametric",
-
-    censoring_class == "moderate_censoring" ~
-      "ros_censored",
-
-    censoring_class == "high_censoring" ~
-      "nonparametric",
-
-    censoring_class == "extreme_censoring" ~
-      "descriptive_only"
-  )
-}
-
-#' @keywords internal
-.recommended_comparison_method <- function(
-  censoring_class,
-  n_used,
-  n_detect
-) {
-  dplyr::case_when(
-    is.na(censoring_class) ~ NA_character_,
-    is.na(n_used) ~ NA_character_,
-    is.na(n_detect) ~ NA_character_,
-
-    n_used < 4L ~
-      "insufficient_data",
-
-    n_detect < 4L ~
-      "insufficient_data",
-
-    censoring_class %in%
-      c(
-        "all_nondetect",
-        "extreme_censoring"
-      ) ~
-      "insufficient_data",
-
-    censoring_class == "low_censoring" ~
-      "anova",
-
-    censoring_class %in%
-      c(
-        "moderate_censoring",
-        "high_censoring"
-      ) ~
-      "censored_nonparametric",
-
-    TRUE ~
-      "insufficient_data"
-  )
-}
-
-#' @keywords internal
-.compute_decision_metrics <- function(
-  df,
-  result_col,
-  censored_col
-) {
-  required_cols <- c(
-    result_col,
-    censored_col
-  )
-
-  missing_cols <- setdiff(
-    required_cols,
-    names(df)
-  )
-
-  if (length(missing_cols) > 0L) {
-    rlang::abort(
-      paste(
-        "Missing required columns:",
-        paste(missing_cols, collapse = ", ")
-      )
-    )
-  }
-
-  results <- df[[result_col]]
-  censored <- df[[censored_col]]
-
-  if (!is.numeric(results)) {
-    rlang::abort(
-      sprintf(
-        "`%s` must be numeric.",
-        result_col
-      )
-    )
-  }
-
-  if (!is.logical(censored)) {
-    rlang::abort(
-      sprintf(
-        "`%s` must be logical.",
-        censored_col
-      )
-    )
-  }
-
-  usable <- !is.na(results) &
-    !is.na(censored)
-
-  n_used <- sum(usable)
-
-  n_detect <- sum(
-    !censored[usable]
-  )
-
-  percent_censored <- if (n_used == 0L) {
-    NA_real_
-  } else {
-    mean(censored[usable]) * 100
-  }
-
-  list(
-    n_used = n_used,
-    n_detect = n_detect,
-    percent_censored = percent_censored
-  )
-}
-
 #' Statistical Decision Guidance
 #'
 #' Selects recommended statistical methods based on sample size and
 #' the degree of censoring.
 #'
 #' This function implements a rule-based statistical decision framework
-#' for environmental monitoring data. Recommendations are based on the
-#' percentage of censored observations and the number of observations
-#' available for evaluation.
+#' for environmental monitoring data. Recommendations are based on:
+#'
+#' \itemize{
+#'    \item number of usable observations
+#'    \item number of detected observations
+#'    \item percentage censored
+#'}
 #'
 #' Returned guidance can be used to select:
 #'
@@ -320,10 +188,17 @@ statistical_decision <- function(
     profile = profile
   )
 
-  method_class <- .method_class(
-    censoring_class = censoring_class,
-    n_used = n_used
-  )
+  distribution_method <-
+    .recommended_distribution_method(
+      censoring_class = censoring_class,
+      n_used = n_used
+    )
+
+  interval_method <-
+    .recommended_interval_method(
+      censoring_class = censoring_class,
+      n_used = n_used
+    )
 
   comparison_method <- .recommended_comparison_method(
     censoring_class = censoring_class,
@@ -337,39 +212,16 @@ statistical_decision <- function(
     percent_censored = percent_censored,
     censoring_class = censoring_class,
 
-    distribution_method = method_class,
+    distribution_method = distribution_method,
 
-    trend_method = dplyr::case_when(
-      is.na(censoring_class) ~ NA_character_,
-
-      censoring_class == "all_nondetect" ~
-        "insufficient_data",
-
-      n_used < 5L ~
-        "insufficient_data",
-
-      TRUE ~
-        "mann_kendall"
+    trend_method = .recommended_trend_method(
+      censoring_class = censoring_class,
+      n_used = n_used
     ),
 
-    trend_guidance = dplyr::case_when(
-      is.na(censoring_class) ~ NA_character_,
-
-      censoring_class == "all_nondetect" ~
-        "insufficient_data",
-
-      n_used < 5L ~
-        "insufficient_data",
-
-      censoring_class %in%
-        c(
-          "low_censoring",
-          "moderate_censoring"
-        ) ~
-        "formal_trend_test",
-
-      TRUE ~
-        "screening_only"
+    trend_guidance = .recommended_trend_guidance(
+      censoring_class = censoring_class,
+      n_used = n_used
     ),
 
     censored_method = dplyr::case_when(
@@ -393,39 +245,15 @@ statistical_decision <- function(
 
     distribution_config = purrr::map(
       distribution_method,
-      \(method) {
-        if (identical(method, "parametric")) {
-          list(
-            method = "sf",
-            choices = c("norm", "lnorm")
-          )
-        } else {
-          list()
-        }
-      }
+      .recommended_distribution_config
     ),
 
     interval_config = purrr::map(
-      distribution_method,
-      \(method) {
-        if (
-          identical(method, "parametric") ||
-            identical(method, "ros_censored") ||
-            identical(method, "nonparametric")
-        ) {
-          list(
-            conf_level = 0.95,
-            method = "Bonferroni",
-            k = 1,
-            n_mean = 1
-          )
-        } else {
-          list()
-        }
-      }
+      interval_method,
+      .recommended_interval_config
     ),
 
-    interval_method = method_class,
+    interval_method = interval_method,
 
     comparison_method = comparison_method,
 
@@ -454,11 +282,184 @@ statistical_decision <- function(
 
 #' Derive Statistical Decision Guidance from Data
 #'
-#' Calculates censoring metrics from a dataset and returns a
-#' corresponding [statistical_decision()] object.
+#' Calculates censoring metrics directly from analytical results and returns
+#' statistical guidance generated by [statistical_decision()].
 #'
-#' @param df Data frame containing analytical results.
-#' @param ... Additional arguments passed to methods.
+#' This function computes:
+#'
+#' \itemize{
+#'   \item number of usable observations (`n_used`)
+#'   \item number of detected observations (`n_detect`)
+#'   \item percentage of censored observations (`percent_censored`)
+#' }
+#'
+#' These metrics are then evaluated using
+#' [statistical_decision()] to classify the degree of censoring and
+#' recommend appropriate statistical methods for:
+#'
+#' \itemize{
+#'   \item distribution estimation
+#'   \item trend analysis
+#'   \item multiple-group comparison
+#'   \item interval estimation
+#'   \item censored-data treatment
+#' }
+#'
+#' Missing analytical results or missing censoring indicators are excluded
+#' from the calculation of censoring metrics.
+#'
+#' @param df A data frame, grouped data frame, or `env_schema` object
+#'   containing analytical results.
+#'
+#' @param result_col Optional name of the numeric analytical result column.
+#'   If `NULL`, the column is resolved automatically.
+#'
+#'   For ordinary data frames, the default is `"analysis_result"`.
+#'
+#'   For `env_schema` objects, the active analysis result variable returned by
+#'   [analysis_result_var()] is used.
+#'
+#' @param censored_col Optional name of the logical censoring indicator
+#'   column. `TRUE` indicates a censored observation and `FALSE`
+#'   indicates a detected observation.
+#'
+#'   If `NULL`, the column is resolved automatically.
+#'
+#'   For ordinary data frames, the default is `"censored"`.
+#'
+#'   For `env_schema` objects, the active censoring variable returned by
+#'   [censored_var()] is used.
+#'
+#' @param ... Additional arguments passed to S3 methods.
+#'
+#' @returns
+#'
+#' ## Ungrouped input
+#'
+#' For ordinary data frames and `env_schema` objects,
+#' a one-row tibble with class `"statistical_decision"`.
+#'
+#' See [statistical_decision()] for a complete description of the
+#' returned columns.
+#'
+#' ## Grouped input
+#'
+#' For grouped data frames, calculations are performed independently
+#' within each group and the results are returned as a grouped tibble.
+#'
+#' Grouping variables are preserved in the output and each row
+#' represents the recommended statistical guidance for a single group.
+#'
+#' @details
+#'
+#' A row contributes to the analysis only when both the result value
+#' and censoring indicator are present.
+#'
+#' The number of usable observations is computed as:
+#'
+#' \deqn{
+#' n_{used} =
+#' \sum I(
+#'   \mathrm{result\ not\ missing}
+#'   \land
+#'   \mathrm{censoring\ indicator\ not\ missing}
+#' )
+#' }
+#'
+#' The number of detects is computed as:
+#'
+#' \deqn{
+#' n_{detect} =
+#' \sum I(
+#'   \mathrm{usable}
+#'   \land
+#'   \mathrm{not\ censored}
+#' )
+#' }
+#'
+#' The percentage censored is:
+#'
+#' \deqn{
+#' 100 \times
+#' \frac{\mathrm{number\ censored}}
+#'      {\mathrm{number\ usable}}
+#' }
+#'
+#' These values are supplied to [statistical_decision()] to generate
+#' statistical recommendations.
+#'
+#' @section env_schema Method:
+#'
+#' When `df` inherits from `"env_schema"`, the active analytical result
+#' and censoring variables are used automatically when
+#' `result_col = NULL` and `censored_col = NULL`.
+#'
+#' This allows decision guidance to be derived consistently after
+#' transformations such as:
+#'
+#' \itemize{
+#'   \item changing the active result variable
+#'   \item applying Box-Cox transformations
+#'   \item creating derived analytical result columns
+#' }
+#'
+#' @section Grouped Data:
+#'
+#' Grouped data frames are processed independently within each group
+#' using [dplyr::group_modify()].
+#'
+#' This is useful for generating separate statistical recommendations
+#' for analytes, locations, wells, sample types, seasons, or other
+#' analytical strata:
+#'
+#' \preformatted{
+#' groundwater |>
+#'   dplyr::group_by(analyte) |>
+#'   derive_decision()
+#' }
+#'
+#' @seealso
+#'
+#' [statistical_decision()],
+#' [guidance_profile()],
+#' [guidance_options()],
+#' [estimate_distribution()],
+#' [analysis_result_var()],
+#' [censored_var()]
+#'
+#' @examples
+#'
+#' df <- data.frame(
+#'   analysis_result = c(
+#'     5.2,
+#'     4.8,
+#'     5.6,
+#'     0.5,
+#'     0.5
+#'   ),
+#'   censored = c(
+#'     FALSE,
+#'     FALSE,
+#'     FALSE,
+#'     TRUE,
+#'     TRUE
+#'   )
+#' )
+#'
+#' derive_decision(df)
+#'
+#' df |>
+#'   dplyr::mutate(
+#'     analyte = c(
+#'       "Arsenic",
+#'       "Arsenic",
+#'       "Arsenic",
+#'       "Lead",
+#'       "Lead"
+#'     )
+#'   ) |>
+#'   dplyr::group_by(analyte) |>
+#'   derive_decision()
 #'
 #' @export
 derive_decision <- function(df, ...) {
@@ -1051,17 +1052,18 @@ validate_analysis_data <- function(data, plan) {
     censored_col <- censored_var(data)
   }
 
-  required <- unique(
-    c(
+  required <- Filter(
+    Negate(is.null),
+    list(
       response_col,
       censored_col,
       plan$date,
       plan$group,
       plan$comparison
     )
-  )
-
-  required <- required[!is.null(required)]
+  ) |>
+    unlist(use.names = FALSE) |>
+    unique()
 
   missing_columns <- setdiff(required, names(data))
 
@@ -1151,9 +1153,7 @@ select_statistical_method <- function(
 
   method <- .recommended_method(
     objective = plan$objective,
-    censoring_class = recommendation,
-    n_used = n_used,
-    percent_censored = percent_censored,
+    decision = decision,
     plan = plan
   )
 
@@ -1176,6 +1176,9 @@ select_statistical_method <- function(
     n_detect = n_detect,
     percent_censored = percent_censored,
     decision_basis = decision_basis,
+    comparison_method = decision$comparison_method[[1]],
+    distribution_config = decision$distribution_config[[1]],
+    interval_config = decision$interval_config[[1]],
     alpha = plan$alpha,
     confidence_level = plan$confidence_level,
     guidance = plan$guidance,
@@ -1186,60 +1189,43 @@ select_statistical_method <- function(
 #' @keywords internal
 .recommended_method <- function(
   objective,
-  censoring_class,
-  n_used,
-  percent_censored,
+  decision,
   plan
 ) {
-  if (
-    censoring_class %in%
-      c(
-        "insufficient_data",
-        "extreme_censoring",
-        "all_nondetect"
-      )
-  ) {
-    return("descriptive_only")
-  }
+  censoring_class <- decision$censoring_class[[1]]
 
   switch(
     objective,
 
     distribution = switch(
-      censoring_class,
-      low_censoring = "parametric_distribution",
-      moderate_censoring = "ros_censored_distribution",
-      high_censoring = "nonparametric_distribution"
+      decision$distribution_method[[1]],
+      parametric = "parametric_distribution",
+      ros_censored = "ros_censored_distribution",
+      nonparametric = "nonparametric_distribution",
+      descriptive_only = "descriptive_only",
+      insufficient_data = "descriptive_only"
     ),
 
-    trend = if (n_used < 5L) {
-      "trend_screening_only"
-    } else if (censoring_class == "low_censoring") {
-      "mann_kendall"
-    } else if (censoring_class == "moderate_censoring") {
-      "censored_kendall"
-    } else {
-      "trend_screening_only"
-    },
-
-    comparison = switch(
-      censoring_class,
-      low_censoring = "anova_or_welch",
-      moderate_censoring = "kruskal_wallis",
-      high_censoring = "kruskal_wallis"
+    trend = switch(
+      decision$trend_method[[1]],
+      insufficient_data = "descriptive_only",
+      mann_kendall = "mann_kendall",
+      censored_kendall = "censored_kendall",
+      screening_only = "trend_screening_only"
     ),
+
+    comparison = decision$comparison_method[[1]],
 
     interval = switch(
-      censoring_class,
-      low_censoring = "parametric_prediction_interval",
-      moderate_censoring = "ros_prediction_interval",
-      high_censoring = "nonparametric_prediction_interval"
+      decision$interval_method[[1]],
+      parametric = "parametric_prediction_interval",
+      ros_censored = "ros_prediction_interval",
+      nonparametric = "nonparametric_prediction_interval",
+      descriptive_only = "descriptive_only",
+      insufficient_data = "descriptive_only"
     ),
 
-    control_chart = if (
-      censoring_class == "low_censoring" &&
-        percent_censored <= 50
-    ) {
+    control_chart = if (censoring_class == "low_censoring") {
       "parametric_control_chart"
     } else {
       "unsupported_control_chart"
@@ -1357,7 +1343,7 @@ handle_distribution <- function(
   grouped <- data
 
   if (!dplyr::is_grouped_df(grouped)) {
-    grouping_vars <- compact(
+    grouping_vars <- purrr::compact(
       c(plan$group, plan$comparison)
     )
 
@@ -1375,7 +1361,7 @@ handle_distribution <- function(
 
   estimate_distribution(
     grouped,
-    distribution_config = selection$parameters$distribution_config %||%
+    distribution_config = selection$distribution_config %||%
       "auto",
     result_col = plan$response,
     censored_col = plan$censored
@@ -1489,5 +1475,298 @@ handle_descriptive_only <- function(
     percent_censored < moderate ~ "moderate_censoring",
     percent_censored < high ~ "high_censoring",
     TRUE ~ "extreme_censoring"
+  )
+}
+
+#' @keywords internal
+.recommended_trend_method <- function(
+  censoring_class,
+  n_used
+) {
+  dplyr::case_when(
+    is.na(censoring_class) ~
+      NA_character_,
+
+    n_used < 5L ~
+      "insufficient_data",
+
+    censoring_class == "all_nondetect" ~
+      "insufficient_data",
+
+    censoring_class == "low_censoring" ~
+      "mann_kendall",
+
+    censoring_class %in%
+      c(
+        "moderate_censoring",
+        "high_censoring"
+      ) ~
+      "censored_kendall",
+
+    censoring_class == "extreme_censoring" ~
+      "screening_only"
+  )
+}
+
+#' @keywords internal
+.recommended_trend_guidance <- function(
+  censoring_class,
+  n_used
+) {
+  dplyr::case_when(
+    is.na(censoring_class) ~
+      NA_character_,
+
+    n_used < 5L ~
+      "insufficient_data",
+
+    censoring_class == "all_nondetect" ~
+      "insufficient_data",
+
+    censoring_class %in%
+      c(
+        "low_censoring",
+        "moderate_censoring",
+        "high_censoring"
+      ) ~
+      "formal_trend_test",
+
+    censoring_class == "extreme_censoring" ~
+      "screening_only"
+  )
+}
+
+#' @keywords internal
+.recommended_distribution_method <- function(
+  censoring_class,
+  n_used
+) {
+  dplyr::case_when(
+    is.na(censoring_class) ~ NA_character_,
+    is.na(n_used) ~ NA_character_,
+
+    n_used < 4L ~
+      "insufficient_data",
+
+    censoring_class == "all_nondetect" ~
+      "descriptive_only",
+
+    censoring_class == "low_censoring" ~
+      "parametric",
+
+    censoring_class == "moderate_censoring" ~
+      "ros_censored",
+
+    censoring_class == "high_censoring" ~
+      "nonparametric",
+
+    censoring_class == "extreme_censoring" ~
+      "descriptive_only"
+  )
+}
+
+#' @keywords internal
+.recommended_distribution_config <- function(method) {
+  config <- .default_distribution_config()
+
+  config
+}
+
+#' @keywords internal
+.default_distribution_config <- function() {
+  list(
+    parametric = list(
+      method = "sf",
+      alpha = 0.05,
+      choices = c(
+        "norm",
+        "lnorm",
+        "gamma",
+        "weibull"
+      )
+    ),
+
+    censored = list(
+      method = "pr_plot",
+      alpha = 0.05,
+      choices = c(
+        "lnorm",
+        "gamma",
+        "weibull"
+      ),
+      censoring.side = "left"
+    )
+  )
+}
+
+#' @keywords internal
+.recommended_interval_method <- function(
+  censoring_class,
+  n_used
+) {
+  dplyr::case_when(
+    is.na(censoring_class) ~ NA_character_,
+    is.na(n_used) ~ NA_character_,
+
+    n_used < 4L ~
+      "insufficient_data",
+
+    censoring_class == "all_nondetect" ~
+      "descriptive_only",
+
+    censoring_class == "low_censoring" ~
+      "parametric",
+
+    censoring_class == "moderate_censoring" ~
+      "ros_censored",
+
+    censoring_class == "high_censoring" ~
+      "nonparametric",
+
+    censoring_class == "extreme_censoring" ~
+      "descriptive_only"
+  )
+}
+
+#' @keywords internal
+.recommended_interval_config <- function(method) {
+  switch(
+    method,
+
+    parametric = list(
+      conf_level = 0.95,
+      method = "Bonferroni",
+      k = 1,
+      n_mean = 1
+    ),
+
+    ros_censored = list(
+      conf_level = 0.95,
+      method = "Bonferroni",
+      k = 1,
+      n_mean = 1
+    ),
+
+    nonparametric = list(
+      conf_level = 0.95,
+      method = "Bonferroni",
+      k = 1,
+      n_mean = 1
+    ),
+
+    descriptive_only = list(),
+
+    insufficient_data = list(),
+
+    list()
+  )
+}
+
+#' @keywords internal
+.recommended_comparison_method <- function(
+  censoring_class,
+  n_used,
+  n_detect
+) {
+  dplyr::case_when(
+    is.na(censoring_class) ~ NA_character_,
+
+    is.na(n_used) ~ NA_character_,
+
+    is.na(n_detect) ~ NA_character_,
+
+    n_used < 4L ~
+      "insufficient_data",
+
+    n_detect < 4L ~
+      "insufficient_data",
+
+    censoring_class %in%
+      c(
+        "all_nondetect",
+        "extreme_censoring"
+      ) ~
+      "insufficient_data",
+
+    censoring_class == "low_censoring" ~
+      "anova",
+
+    censoring_class %in%
+      c(
+        "moderate_censoring",
+        "high_censoring"
+      ) ~
+      "censored_nonparametric",
+
+    TRUE ~
+      "insufficient_data"
+  )
+}
+
+#' @keywords internal
+.compute_decision_metrics <- function(
+  df,
+  result_col,
+  censored_col
+) {
+  required_cols <- c(
+    result_col,
+    censored_col
+  )
+
+  missing_cols <- setdiff(
+    required_cols,
+    names(df)
+  )
+
+  if (length(missing_cols) > 0L) {
+    rlang::abort(
+      paste(
+        "Missing required columns:",
+        paste(missing_cols, collapse = ", ")
+      )
+    )
+  }
+
+  results <- df[[result_col]]
+  censored <- df[[censored_col]]
+
+  if (!is.numeric(results)) {
+    rlang::abort(
+      sprintf(
+        "`%s` must be numeric.",
+        result_col
+      )
+    )
+  }
+
+  if (!is.logical(censored)) {
+    rlang::abort(
+      sprintf(
+        "`%s` must be logical.",
+        censored_col
+      )
+    )
+  }
+
+  usable <- !is.na(results) &
+    !is.na(censored)
+
+  n_used <- sum(usable)
+
+  n_detect <- sum(
+    !censored[usable]
+  )
+
+  percent_censored <- if (n_used == 0L) {
+    NA_real_
+  } else {
+    mean(censored[usable]) * 100
+  }
+
+  list(
+    n_used = n_used,
+    n_detect = n_detect,
+    percent_censored = percent_censored
   )
 }

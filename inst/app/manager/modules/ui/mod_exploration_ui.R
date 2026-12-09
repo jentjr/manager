@@ -1,4 +1,4 @@
-plotsUI <- function(id) {
+explorationUI <- function(id) {
   ns <- NS(id)
 
   bslib::navset_card_pill(

@@ -1,4 +1,4 @@
-plotServer <- function(
+explorationServer <- function(
   id,
   data
 ) {

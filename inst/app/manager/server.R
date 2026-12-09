@@ -6,12 +6,13 @@ server <- function(input, output, session) {
   analysis_data <- dataPageServer(
     "data_page"
   )
+
   #---------------------------------------------------------------------------
   # Visualization Pages
   #---------------------------------------------------------------------------
 
-  plotServer(
-    "plots",
+  explorationServer(
+    "exploration",
     analysis_data
   )
 
@@ -26,26 +27,33 @@ server <- function(input, output, session) {
   )
 
   #---------------------------------------------------------------------------
+  # QA/QC Pages
+  #---------------------------------------------------------------------------
+  qaQcServer(
+    "qa_qc",
+    analysis_data
+  )
+  #---------------------------------------------------------------------------
   # Analysis Pages
   #---------------------------------------------------------------------------
 
-  statsServer(
-    "stats",
+  characterizationServer(
+    "characterization",
     analysis_data
   )
 
-  trendsServer(
+  comparisonServer(
+    "comparison",
+    analysis_data
+  )
+
+  trendServer(
     "trends",
     analysis_data
   )
 
   intervalServer(
     "intervals",
-    analysis_data
-  )
-
-  outlierServer(
-    "outliers",
     analysis_data
   )
 }

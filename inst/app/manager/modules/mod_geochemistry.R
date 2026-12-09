@@ -28,16 +28,6 @@ geochemServer <- function(
         "stiff",
         data
       )
-
-      majorIonsServer(
-        "major_ions",
-        data
-      )
-
-      chargeBalanceServer(
-        "charge_balance",
-        data
-      )
     }
   )
 }

@@ -30,7 +30,7 @@ These characteristics can substantially influence the validity of
 distribution fitting, trend analysis, and interval estimation procedures
 [@helsel2012; @helsel2020]. Statistical methods that perform well under low censoring may become unreliable when censoring is extensive.
 
-The framework isinspired by recommendations commonly used in groundwater monitoring
+The framework is inspired by recommendations commonly used in groundwater monitoring
 programs and EPA statistical guidance documents
 [@epa2009; @epa1989; @itrc2013].
 
@@ -106,12 +106,15 @@ names(decision)
 Key recommendation fields include:
 
 - `censoring_class`
+- `decision_basis`
+- `comparison_method`
 - `distribution_method`
 - `trend_method`
 - `trend_guidance`
 - `censored_method`
 - `distribution_config`
 - `interval_config`
+- `interval_method`
 
 # Censoring Classification
 
@@ -141,7 +144,9 @@ decisions |>
     trend_guidance,
     censored_method,
     interval_method,
-    comparison_method
+    comparison_method,
+    interval_method,
+    decision_basis
     )
 ```
 
@@ -221,6 +226,8 @@ The default configuration evaluates:
 
 - Normal
 - Lognormal
+- Gamma
+- Weibull
 
 distributions using `EnvStats::distChoose()`.
 
@@ -283,6 +290,29 @@ statistical_decision(
     distribution_method
   )
 ```
+# Comparison Recommendations
+
+| Condition	| Recommendation |
+|-----------|----------------|
+| n_used < 4	| insufficient_data|
+| n_detect < 4	| insufficient_data |
+| low_censoring |	anova |
+| moderate_censoring	| censored_nonparametric |
+| high_censoring	| censored_nonparametric |
+| extreme_censoring	| insufficient_data |
+| all_nondetect	| insufficient_data |
+
+```
+statistical_decision(
+  percent_censored = c(5, 35, 75, 95),
+  n_used = c(20,20,20,20),
+  n_detect = c(18,13,5,1)
+) |>
+  select(
+    censoring_class,
+    comparison_method
+  )
+```
 
 # Trend Recommendations
 
@@ -315,15 +345,20 @@ observations are available.
 
 ### Formal Trend Testing
 
-For datasets with at least five usable observations and low or moderate
-censoring, the framework returns:
+For datasets with at least five usable observations and low censoring, 
+the framework recommends:
 
 ```text
 trend_method = "mann_kendall"
 trend_guidance = "formal_trend_test"
 ```
+For datasets with moderate or high censoring, the framework recommends
+censored Kendall methods:
 
-is recommended.
+```text
+trend_method = "censored_kendall"
+trend_guidance = "formal_trend_test"
+```
 
 ### Screening-Only Evaluation
 
@@ -365,7 +400,7 @@ statistical_decision(
 Expected
 
 ```
-trend_method       = "mann_kendall"
+trend_method       = "screening_only"
 trend_guidance     = "screening_only"
 comparison_method  = "insufficient_data"
 ```
@@ -399,7 +434,7 @@ recommended [@helsel2012; @nada2].
 The current recommendations are:
 
 |Censoring class | censored_method
-|---------------------------------|
+|----------------|-----------------|
 | Low censoring |	standard |
 | Moderate censoring |	ros |
 | High censoring |	nonparametric |

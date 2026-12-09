@@ -2,7 +2,7 @@ ui <- bslib::page_navbar(
   title = "MANAGER",
 
   bslib::nav_panel(
-    "Data",
+    "Data Selection",
 
     dataPageUI(
       "data_page"
@@ -10,42 +10,42 @@ ui <- bslib::page_navbar(
   ),
 
   bslib::nav_panel(
-    "Plots",
+    "QA/QC",
 
-    plotsUI(
-      "plots"
+    qaQcUI(
+      "qa_qc"
     )
   ),
 
   bslib::nav_panel(
-    "Geochemistry",
+    "Data Exploration",
 
-    geochemUI(
-      "geochem"
+    explorationUI(
+      "exploration"
     )
   ),
 
   bslib::nav_panel(
-    "Statistics",
+    "Statistical Characterization",
 
-    statsUI(
-      "stats"
+    characterizeUI(
+      "characterization"
     )
   ),
 
   bslib::nav_panel(
-    "Outliers",
-
-    outliersUI(
-      "outliers"
-    )
-  ),
-
-  bslib::nav_panel(
-    "Trends",
+    "Trend Analysis",
 
     trendsUI(
       "trends"
+    )
+  ),
+
+  bslib::nav_panel(
+    "Comparative Analysis",
+
+    comparisonUI(
+      "comparison"
     )
   ),
 
@@ -54,6 +54,14 @@ ui <- bslib::page_navbar(
 
     intervalsUI(
       "intervals"
+    )
+  ),
+
+  bslib::nav_panel(
+    "Geochemistry",
+
+    geochemUI(
+      "geochem"
     )
   )
 )

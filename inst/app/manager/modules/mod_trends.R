@@ -1,4 +1,4 @@
-trendsServer <- function(
+trendServer <- function(
   id,
   data,
   settings

@@ -1,4 +1,4 @@
-statsServer <- function(
+comparisonServer <- function(
   id,
   data
 ) {
@@ -32,18 +32,6 @@ statsServer <- function(
         )
       })
 
-      distributions <- reactive({
-        req(data())
-
-        data() |>
-          dplyr::group_by(
-            location_id,
-            param_name,
-            default_unit
-          ) |>
-          estimate_distribution()
-      })
-
       comparisons <- reactive({
         req(
           data(),
@@ -56,34 +44,9 @@ statsServer <- function(
         )
       })
 
-      decisions <- reactive({
-        req(data())
-
-        derive_decision(
-          data()
-        )
-      })
-
-      output$stats_summary_table <-
-        DT::renderDT({
-          stats_summary(
-            data()
-          )
-        })
-
-      output$distribution_table <-
-        DT::renderDT({
-          distributions()
-        })
-
       output$comparison_table <-
         DT::renderDT({
           comparisons()
-        })
-
-      output$decision_table <-
-        DT::renderDT({
-          decisions()
         })
     }
   )

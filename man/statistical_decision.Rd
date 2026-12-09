@@ -91,9 +91,13 @@ the degree of censoring.
 }
 \details{
 This function implements a rule-based statistical decision framework
-for environmental monitoring data. Recommendations are based on the
-percentage of censored observations and the number of observations
-available for evaluation.
+for environmental monitoring data. Recommendations are based on:
+
+\itemize{
+   \item number of usable observations
+   \item number of detected observations
+   \item percentage censored
+}
 
 Returned guidance can be used to select:
 

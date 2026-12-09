@@ -48,7 +48,9 @@ decisions |>
     trend_guidance,
     censored_method,
     interval_method,
-    comparison_method
+    comparison_method,
+    interval_method,
+    decision_basis
     )
 
 ## -----------------------------------------------------------------------------

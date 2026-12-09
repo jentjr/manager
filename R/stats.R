@@ -74,12 +74,24 @@
 #'     Recommended censored-data handling method.
 #'   }
 #'
-#'   \item{distribution_config}{
-#'     Distribution-fitting configuration used during evaluation.
-#'     This is a named list of arguments passed to
-#'     [EnvStats::distChoose()] or
-#'     [EnvStats::distChooseCensored()].
-#'   }
+#' \item{distribution_config}{
+#'   Distribution-fitting configuration used during evaluation.
+#'
+#'  The configuration contains separate settings for
+#'  parametric and censored distribution fitting:
+#'
+#'    \preformatted{
+#'      list(
+#'        parametric = list(...),
+#'        censored = list(...)
+#'      )
+#'    }
+#'
+#'  Depending on the selected distribution method,
+#'  the appropriate configuration is supplied to
+#'  [EnvStats::distChoose()] or
+#'  [EnvStats::distChooseCensored()].
+#'}
 #'
 #'   \item{interval_config}{
 #'     Recommended interval estimation settings.
@@ -193,15 +205,27 @@ estimate_distribution.data.frame <- function(
     )
   }
 
-  if (
-    !identical(distribution_config, "auto") &&
-      !is.list(distribution_config)
-  ) {
-    rlang::abort(
-      "`distribution_config` must be either \"auto\" or a named list."
-    )
-  }
+  if (!identical(distribution_config, "auto")) {
+    if (!is.list(distribution_config)) {
+      rlang::abort(
+        "`distribution_config` must be either \"auto\" or a named list."
+      )
+    }
 
+    required <- c(
+      "parametric",
+      "censored"
+    )
+
+    if (!all(required %in% names(distribution_config))) {
+      rlang::abort(
+        paste(
+          "`distribution_config` must contain:",
+          paste(required, collapse = ", ")
+        )
+      )
+    }
+  }
   columns <- .resolve_analysis_columns(
     df = df,
     result_col = result_col,
@@ -283,9 +307,15 @@ estimate_distribution.grouped_env_schema <- function(
     censored_col = censored_col
   )
 
-  if (identical(distribution_config, "auto")) {
-    distribution_config <-
-      decision_obj$distribution_config[[1]]
+  config <- if (
+    identical(
+      distribution_config,
+      "auto"
+    )
+  ) {
+    decision_obj$distribution_config[[1]]
+  } else {
+    distribution_config
   }
 
   method <-
@@ -309,7 +339,7 @@ estimate_distribution.grouped_env_schema <- function(
       .est_dist_group(
         df,
         return_result = TRUE,
-        distribution_config = distribution_config,
+        distribution_config = config$parametric,
         result_col = result_col
       )
     },
@@ -318,7 +348,7 @@ estimate_distribution.grouped_env_schema <- function(
       .est_dist_censored_group(
         df,
         return_result = TRUE,
-        distribution_config = distribution_config,
+        distribution_config = config$censored,
         result_col = result_col,
         censored_col = censored_col
       )
@@ -2966,7 +2996,7 @@ boxcox_transform.env_schema <- function(
 #'
 #' \itemize{
 #'   \item `anova` for low-censoring datasets
-#'   \item `kruskal` for moderate or high censoring
+#'   \item `censored nonparametric` for datasets with moderate or high censoring
 #'   \item `insufficient_data` when too few observations are available
 #' }
 #'
@@ -2976,6 +3006,7 @@ boxcox_transform.env_schema <- function(
 #'   \item [anova_test()]
 #'   \item [welch_test()]
 #'   \item [kruskal_test()]
+#'   \item censored-data comparison procedures (`cenperm2`, `cenanova`)
 #' }
 #'
 #' Existing grouping created with [dplyr::group_by()] is respected.
@@ -3030,11 +3061,11 @@ boxcox_transform.env_schema <- function(
 #' Under the default EPA-style profile:
 #'
 #' \tabular{llll}{
-#' Condition \tab Variance test \tab Recommendation \tab Method \cr
-#' <15\% censored \tab p >= alpha \tab Equal variance \tab ANOVA \cr
-#' <15\% censored \tab p < alpha \tab Unequal variance \tab Welch \cr
-#' 15-90\% \tab Not used \tab Nonparametric comparison \tab Kruskal-Wallis \cr
-#' >=90\% \tab Not used \tab Insufficient information \tab No comparison
+#' Condition \tab Additional criteria \tab Recommendation \tab Method \cr
+#' <15\% censored \tab Sufficient observations and detects \tab Parametric comparison \tab ANOVA \cr
+#' 15-90\% censored \tab Sufficient observations and detects \tab Censored-data comparison \tab censored_nonparametric \cr
+#' >=90\% censored \tab Not applicable \tab Insufficient information \tab No comparison \cr
+#' Too few observations or detects \tab Not applicable \tab Insufficient information \tab No comparison
 #' }
 #'
 #' Comparisons require at least two distinct comparison groups.
@@ -3067,8 +3098,12 @@ boxcox_transform.env_schema <- function(
 #'
 #' Under the default EPA-style guidance profile,
 #' `compare_groups()` recommends classical ANOVA for low-censored
-#' datasets and Kruskal-Wallis tests for datasets with moderate
-#' or high censoring.
+#' datasets and censored-data nonparametric comparison procedures
+#' for datasets with moderate or high censoring.
+#'
+#' The censored-data recommendation is implemented using
+#' `cenperm2()` for two-group comparisons and `cenanova()`
+#' for comparisons involving three or more groups.
 #'
 #' Explicit method-selection functions are available for users who
 #' wish to override the automatic recommendation framework:
@@ -3225,7 +3260,7 @@ compare_groups.env_schema <- function(
       "anova",
       "welch",
       "kruskal",
-      "cen2perm",
+      "cenperm2",
       "cen2means",
       "cenanova",
       "censored_nonparametric"
@@ -4099,86 +4134,6 @@ levene_test.grouped_env_schema <- function(
 }
 
 #' @keywords internal
-.compute_levene_test <- function(
-  values,
-  groups,
-  center = c("median", "mean"),
-  alpha = 0.05
-) {
-  center <- match.arg(center)
-
-  if (!is.numeric(values)) {
-    rlang::abort("`values` must be numeric.")
-  }
-
-  if (length(values) != length(groups)) {
-    rlang::abort("`values` and `groups` must have equal lengths.")
-  }
-
-  keep <- !is.na(values) & !is.na(groups)
-
-  values <- values[keep]
-  groups <- droplevels(as.factor(groups[keep]))
-
-  if (length(values) == 0L || nlevels(groups) < 2L) {
-    return(tibble::tibble(
-      levene_statistic = NA_real_,
-      levene_p_value = NA_real_,
-      levene_df_between = NA_integer_,
-      levene_df_within = NA_integer_,
-      levene_n = length(values),
-      levene_n_groups = nlevels(groups),
-      unequal_variance = NA
-    ))
-  }
-
-  group_sizes <- table(groups)
-
-  if (any(group_sizes < 2L)) {
-    return(tibble::tibble(
-      levene_statistic = NA_real_,
-      levene_p_value = NA_real_,
-      levene_df_between = NA_integer_,
-      levene_df_within = NA_integer_,
-      levene_n = length(values),
-      levene_n_groups = nlevels(groups),
-      unequal_variance = NA
-    ))
-  }
-
-  centers <- tapply(
-    values,
-    groups,
-    switch(
-      center,
-      median = stats::median,
-      mean = mean
-    )
-  )
-
-  absolute_deviations <- abs(
-    values - centers[as.character(groups)]
-  )
-
-  fit <- stats::lm(
-    absolute_deviations ~ groups
-  )
-
-  result <- stats::anova(fit)
-  p_value <- unname(result$`Pr(>F)`[[1L]])
-
-  tibble::tibble(
-    levene_statistic = unname(result$`F value`[[1L]]),
-    levene_p_value = p_value,
-    levene_df_between = as.integer(result$Df[[1L]]),
-    levene_df_within = as.integer(result$Df[[2L]]),
-    levene_n = length(values),
-    levene_n_groups = nlevels(groups),
-    unequal_variance = p_value < alpha
-  )
-}
-
-#' @keywords internal
 .run_censored_comparison_test <- function(
   df,
   method,
@@ -4487,8 +4442,7 @@ levene_test.grouped_env_schema <- function(
     c(
       list(
         x = x,
-        censored = censored,
-        censoring.side = "left"
+        censored = censored
       ),
       distribution_config
     )
@@ -4913,7 +4867,7 @@ levene_test.grouped_env_schema <- function(
 ) {
   .validate_est_dist_output(df)
 
-  if (!distribution %in% names(df)) {
+  if (!"distribution" %in% names(df)) {
     rlang::abort("The input must contain a `distribution` column.")
   }
 
