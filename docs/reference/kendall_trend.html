@@ -21,6 +21,7 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/env-schema.html">Working with env_schema</a></li>
+    <li><a class="dropdown-item" href="../articles/multivariate-analysis.html">Multivariate Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/plotting.html">Environmental Plotting System</a></li>
     <li><a class="dropdown-item" href="../articles/statistical-decision.html">Statistical Decision Guidance and Automated Method Selection</a></li>
   </ul></li>
@@ -135,8 +136,6 @@ increasing or decreasing trend is present through time.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">kendall_trend</span><span class="op">(</span><span class="va">gw</span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>There were 290 nonfinite values in x : 290 NA's</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>290 observations with NA/NaN/Inf in 'x' and 'y' removed.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Results of Hypothesis Test</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> --------------------------</span>
@@ -148,9 +147,9 @@ increasing or decreasing trend is present through time.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Test Name:                       Kendall's Test for Trend</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                  (with continuity correction)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Estimated Parameter(s):          tau       = -5.439909e-02</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                  slope     = -1.891285e+03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                  intercept =  1.256181e+09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Estimated Parameter(s):          tau       = -5.188773e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                  slope     = -1.144745e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                  intercept =  1.453908e+04</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Estimation Method:               slope:      Theil/Sen Estimator</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                  intercept:  Conover's Estimator</span>
@@ -158,13 +157,11 @@ increasing or decreasing trend is present through time.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Data:                            y = df[[sample_date_col]]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                  x = df[[result_col]]     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Sample Size:                     5588</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Sample Size:                     5878</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Number NA/NaN/Inf's:             290</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Test Statistic:                  z = -5.976001</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Test Statistic:                  z = -6.109096</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> P-value:                         1.001968e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> P-value:                         2.286822e-09</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence Interval for:         slope</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -175,16 +172,14 @@ increasing or decreasing trend is present through time.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence Level:                95%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Confidence Interval:             LCL = -8352.126</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                  UCL =     0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Confidence Interval:             LCL = -0.08603097</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                  UCL =  0.00000000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">kendall_trend</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">gw</span>,</span></span>
 <span class="r-in"><span>  conf.level <span class="op">=</span> <span class="fl">0.90</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>There were 290 nonfinite values in x : 290 NA's</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>290 observations with NA/NaN/Inf in 'x' and 'y' removed.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Results of Hypothesis Test</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> --------------------------</span>
@@ -196,9 +191,9 @@ increasing or decreasing trend is present through time.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Test Name:                       Kendall's Test for Trend</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                  (with continuity correction)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Estimated Parameter(s):          tau       = -5.439909e-02</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                  slope     = -1.891285e+03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                  intercept =  1.256181e+09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Estimated Parameter(s):          tau       = -5.188773e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                  slope     = -1.144745e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                  intercept =  1.453908e+04</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Estimation Method:               slope:      Theil/Sen Estimator</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                  intercept:  Conover's Estimator</span>
@@ -206,13 +201,11 @@ increasing or decreasing trend is present through time.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Data:                            y = df[[sample_date_col]]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                  x = df[[result_col]]     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Sample Size:                     5588</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Sample Size:                     5878</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Number NA/NaN/Inf's:             290</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Test Statistic:                  z = -5.976001</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Test Statistic:                  z = -6.109096</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> P-value:                         1.001968e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> P-value:                         2.286822e-09</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence Interval for:         slope</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -223,8 +216,8 @@ increasing or decreasing trend is present through time.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence Level:                90%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Confidence Interval:             LCL = -7146.97</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                  UCL =     0.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Confidence Interval:             LCL = -0.07435836</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                  UCL =  0.00000000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

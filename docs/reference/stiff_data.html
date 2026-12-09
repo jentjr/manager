@@ -21,6 +21,7 @@ chemistry."></head><body>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/env-schema.html">Working with env_schema</a></li>
+    <li><a class="dropdown-item" href="../articles/multivariate-analysis.html">Multivariate Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/plotting.html">Environmental Plotting System</a></li>
     <li><a class="dropdown-item" href="../articles/statistical-decision.html">Statistical Decision Guidance and Automated Method Selection</a></li>
   </ul></li>
@@ -173,18 +174,18 @@ returned.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">stiff_data</span><span class="op">(</span><span class="va">gw</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1,050 × 7</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    location_id sample_date         vertex ion    stiff_x stiff_y label_side</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span>      1 Na + K  -<span style="color: #BB0000;">0.862</span>       3 left      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span>      2 Cl       0.846       3 right     </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span>      3 HCO[3]   2.93        2 right     </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span>      4 SO[4]    1.06        1 right     </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span>      5 Mg      -<span style="color: #BB0000;">1.73</span>        1 left      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span>      6 Ca      -<span style="color: #BB0000;">3.23</span>        2 left      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span>      7 Na + K  -<span style="color: #BB0000;">0.862</span>       3 left      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> MW-1        2008-02-20 <span style="color: #949494;">00:00:00</span>      1 Na + K  -<span style="color: #BB0000;">0.695</span>       3 left      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> MW-1        2008-02-20 <span style="color: #949494;">00:00:00</span>      2 Cl       0.705       3 right     </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> MW-1        2008-02-20 <span style="color: #949494;">00:00:00</span>      3 HCO[3]   2.25        2 right     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    location_id sample_date vertex ion    stiff_x stiff_y label_side</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> MW-1        2007-12-20       1 Na + K  -<span style="color: #BB0000;">0.862</span>       3 left      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> MW-1        2007-12-20       2 Cl       0.846       3 right     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> MW-1        2007-12-20       3 HCO[3]   2.93        2 right     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> MW-1        2007-12-20       4 SO[4]    1.06        1 right     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> MW-1        2007-12-20       5 Mg      -<span style="color: #BB0000;">1.73</span>        1 left      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> MW-1        2007-12-20       6 Ca      -<span style="color: #BB0000;">3.23</span>        2 left      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> MW-1        2007-12-20       7 Na + K  -<span style="color: #BB0000;">0.862</span>       3 left      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> MW-1        2008-02-20       1 Na + K  -<span style="color: #BB0000;">0.695</span>       3 left      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> MW-1        2008-02-20       2 Cl       0.705       3 right     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> MW-1        2008-02-20       3 HCO[3]   2.25        2 right     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 1,040 more rows</span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

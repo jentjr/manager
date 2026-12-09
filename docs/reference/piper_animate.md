@@ -5,7 +5,30 @@ Creates a frame-by-frame Piper diagram animation through time.
 ## Usage
 
 ``` r
-piper_animate(df, ...)
+piper_animate(
+  df,
+  analyte_matching = "strict",
+  x_cation = "Calcium, dissolved",
+  y_cation = "Magnesium, dissolved",
+  z_cation = c("Sodium, dissolved", "Potassium, dissolved"),
+  x_anion = c("Chloride, total", "Fluoride, total"),
+  y_anion = "Alkalinity, total (lab)",
+  z_anion = "Sulfate, total",
+  scale_analyte = NULL,
+  group_col = NULL,
+  transparency = 0.7,
+  pnt_size = 3,
+  label_size = 3,
+  x_cation_label = "Ca",
+  y_cation_label = "Mg",
+  z_cation_label = "Na + K",
+  x_anion_label = "Cl + F",
+  y_anion_label = "HCO[3] + CO[3]",
+  z_anion_label = "SO4",
+  x_z_anion_label = "SO4 + Cl + F",
+  x_y_cation_label = "Ca + Mg",
+  title = NULL
+)
 ```
 
 ## Arguments

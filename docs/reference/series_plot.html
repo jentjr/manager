@@ -19,6 +19,7 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/env-schema.html">Working with env_schema</a></li>
+    <li><a class="dropdown-item" href="../articles/multivariate-analysis.html">Multivariate Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/plotting.html">Environmental Plotting System</a></li>
     <li><a class="dropdown-item" href="../articles/statistical-decision.html">Statistical Decision Guidance and Automated Method Selection</a></li>
   </ul></li>
@@ -76,7 +77,7 @@
 <span>  short_name <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  pnt <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>  ncol <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  plot_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"split"</span>, <span class="st">"combined"</span><span class="op">)</span>,</span>
+<span>  layout <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"analyte"</span>, <span class="st">"location"</span>, <span class="st">"combined"</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -165,8 +166,9 @@ are displayed only for statistically significant trends.</p></dd>
 
 
 <dt id="arg-background">background<a class="anchor" aria-label="anchor" href="#arg-background"></a></dt>
-<dd><p>Optional vector containing a start date and
-end date used to shade a background monitoring period.</p></dd>
+<dd><p>Optional length-two Date vector
+(start date and end date) defining the background
+monitoring period to be shaded on the plot.</p></dd>
 
 
 <dt id="arg-standards">standards<a class="anchor" aria-label="anchor" href="#arg-standards"></a></dt>
@@ -187,15 +189,17 @@ short analyte labels when available.</p></dd>
 <dd><p>Number of facet columns.</p></dd>
 
 
-<dt id="arg-plot-type">plot_type<a class="anchor" aria-label="anchor" href="#arg-plot-type"></a></dt>
-<dd><p>Plot layout. One of `"split"` or `"combined"`.</p></dd>
+<dt id="arg-layout">layout<a class="anchor" aria-label="anchor" href="#arg-layout"></a></dt>
+<dd><p>Plot layout. One of `"combined"`, `"analyte"`, or `"location"`.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>If `plot_type = "split"`, a named list of ggplot objects,
+    <p>If `layout = "analyte"`, a named list of ggplot objects,
 one per analyte.</p>
-<p>If `plot_type = "combined"`, a single ggplot object.</p>
+<p>If `layout = "location"`, a named list of ggplot objects,
+one per location.</p>
+<p>If `layout = "combined"`, a single ggplot object.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -210,9 +214,8 @@ and then dispatches to [series_plot.env_schema()].</p>
 environmental analytical results.</p>
 <p>Data are grouped by analyte and location and displayed as
 chronological sampling records.</p>
-<p>In `"split"` mode, a separate plot is created for each analyte.
-In `"combined"` mode, all analytes are displayed on a single plot
-using colour to distinguish analytes.</p>
+<p>In `"combined"` mode, all analytes are displayed on a single plot
+using color to distinguish analytes.</p>
 <p>Non-detect observations are automatically distinguished from
 detected observations using symbol shape.</p>
 <p>Optional trend lines, trend annotations, analytical standards,
@@ -223,17 +226,21 @@ directly from schema mappings and standardized analytical
 fields.</p>
     </div>
     <div class="section level2">
-    <h2 id="plot-types">Plot Types<a class="anchor" aria-label="anchor" href="#plot-types"></a></h2>
+    <h2 id="plot-layout-types">Plot Layout Types<a class="anchor" aria-label="anchor" href="#plot-layout-types"></a></h2>
 
 
 
-<dl><dt>split</dt>
+<dl><dt>analyte</dt>
 <dd><p>Produces a separate plot for each analyte.</p></dd>
+
+
+  <dt>location</dt>
+<dd><p>Produces a separate plot for each location.</p></dd>
 
 
   <dt>combined</dt>
 <dd><p>Produces a single plot containing all analytes with
-  analytes distinguished by colour.</p></dd>
+  analytes distinguished by color.</p></dd>
 
 
 </dl></div>
@@ -414,16 +421,20 @@ original source column names.</p>
 <span class="r-plt img"><img src="series_plot-12.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Chromium, dissolved`</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 34 rows containing missing values or values outside the scale range</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_line()`).</span>
 <span class="r-plt img"><img src="series_plot-13.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Chromium, hexavalent`</span>
 <span class="r-plt img"><img src="series_plot-14.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Cobalt, Dis`</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 16 rows containing missing values or values outside the scale range</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_line()`).</span>
 <span class="r-plt img"><img src="series_plot-15.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Copper, dissolved`</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 40 rows containing missing values or values outside the scale range</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 36 rows containing missing values or values outside the scale range</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_line()`).</span>
 <span class="r-plt img"><img src="series_plot-16.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -462,8 +473,6 @@ original source column names.</p>
 <span class="r-plt img"><img src="series_plot-22.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Lead, dissolved`</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 92 rows containing missing values or values outside the scale range</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_line()`).</span>
 <span class="r-plt img"><img src="series_plot-23.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Magnesium, dissolved`</span>
@@ -482,8 +491,6 @@ original source column names.</p>
 <span class="r-plt img"><img src="series_plot-28.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Nickel, dissolved`</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 18 rows containing missing values or values outside the scale range</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_line()`).</span>
 <span class="r-plt img"><img src="series_plot-29.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Nitrate nitrogen, total`</span>
@@ -546,10 +553,6 @@ original source column names.</p>
 <span class="r-plt img"><img src="series_plot-42.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Temperature (Celsius)`</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 145 rows containing missing values or values outside the scale range</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_path()`).</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 145 rows containing missing values or values outside the scale range</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_point()`).</span>
 <span class="r-plt img"><img src="series_plot-43.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Thallium, dissolved`</span>
@@ -582,68 +585,121 @@ original source column names.</p>
 <span class="r-plt img"><img src="series_plot-50.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`pH (field)`</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 145 rows containing missing values or values outside the scale range</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_path()`).</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 145 rows containing missing values or values outside the scale range</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_point()`).</span>
 <span class="r-plt img"><img src="series_plot-51.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">series_plot</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">gw</span>,</span></span>
-<span class="r-in"><span>  plot_type <span class="op">=</span> <span class="st">"combined"</span></span></span>
+<span class="r-in"><span>  layout <span class="op">=</span> <span class="st">"location"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 290 rows containing missing values or values outside the scale range</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_path()`).</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 290 rows containing missing values or values outside the scale range</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_point()`).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`MW-1`</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
 <span class="r-plt img"><img src="series_plot-52.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`MW-2`</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
+<span class="r-plt img"><img src="series_plot-53.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`MW-3`</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
+<span class="r-plt img"><img src="series_plot-54.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`MW-4`</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
+<span class="r-plt img"><img src="series_plot-55.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`MW-5`</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
+<span class="r-plt img"><img src="series_plot-56.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`MW-6`</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
+<span class="r-plt img"><img src="series_plot-57.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`MW-7`</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
+<span class="r-plt img"><img src="series_plot-58.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`MW-8`</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
+<span class="r-plt img"><img src="series_plot-59.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">series_plot</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">gw</span>,</span></span>
 <span class="r-in"><span>  scale_y_trans <span class="op">=</span> <span class="st">"log10"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Alkalinity, total (lab)`</span>
-<span class="r-plt img"><img src="series_plot-53.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Aluminum, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-54.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Antimony, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-55.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Arsenic, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-56.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Barium, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-57.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Beryllium, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-58.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Boron, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-59.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Cadmium, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-60.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Calcium, dissolved`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Aluminum, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-61.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Chloride, total`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Antimony, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-62.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Chromium, dissolved`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Arsenic, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-63.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Chromium, hexavalent`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Barium, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-64.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Cobalt, Dis`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Beryllium, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-65.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Copper, dissolved`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Boron, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-66.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Cadmium, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-67.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Calcium, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-68.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Chloride, total`</span>
+<span class="r-plt img"><img src="series_plot-69.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Chromium, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-70.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Chromium, hexavalent`</span>
+<span class="r-plt img"><img src="series_plot-71.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Cobalt, Dis`</span>
+<span class="r-plt img"><img src="series_plot-72.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Copper, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-73.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Dissolved Oxygen`</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
@@ -670,54 +726,54 @@ original source column names.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 2 rows containing missing values or values outside the scale range</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_point()`).</span>
-<span class="r-plt img"><img src="series_plot-67.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Fluoride, total`</span>
-<span class="r-plt img"><img src="series_plot-68.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Groundwater Elevation (ref MSL)`</span>
-<span class="r-plt img"><img src="series_plot-69.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Groundwater, depth from TOC`</span>
-<span class="r-plt img"><img src="series_plot-70.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Hardness, total (mg/L as CaCO3)`</span>
-<span class="r-plt img"><img src="series_plot-71.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Iron, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-72.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Lead, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-73.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Magnesium, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-74.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Manganese, dissolved`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Fluoride, total`</span>
 <span class="r-plt img"><img src="series_plot-75.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Mercury, dissolved`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Groundwater Elevation (ref MSL)`</span>
 <span class="r-plt img"><img src="series_plot-76.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Groundwater, depth from TOC`</span>
+<span class="r-plt img"><img src="series_plot-77.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Hardness, total (mg/L as CaCO3)`</span>
+<span class="r-plt img"><img src="series_plot-78.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Iron, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-79.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Lead, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-80.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Magnesium, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-81.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Manganese, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-82.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Mercury, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-83.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Mercury, total`</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #00BB00;">log-10</span> transformation introduced infinite values.</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #00BB00;">log-10</span> transformation introduced infinite values.</span>
-<span class="r-plt img"><img src="series_plot-77.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-84.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Molybdenum, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-78.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-85.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Nickel, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-79.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-86.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Nitrate nitrogen, total`</span>
-<span class="r-plt img"><img src="series_plot-80.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-87.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Nitrite + Nitrate, total`</span>
-<span class="r-plt img"><img src="series_plot-81.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-88.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Nitrite nitrogen, total`</span>
-<span class="r-plt img"><img src="series_plot-82.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-89.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Oxidation Reduction Potential`</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
@@ -744,62 +800,48 @@ original source column names.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 7 rows containing missing values or values outside the scale range</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_point()`).</span>
-<span class="r-plt img"><img src="series_plot-83.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-90.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Phosphorus, total`</span>
-<span class="r-plt img"><img src="series_plot-84.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-91.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Potassium, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-85.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-92.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Selenium, dissolved`</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #00BB00;">log-10</span> transformation introduced infinite values.</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #00BB00;">log-10</span> transformation introduced infinite values.</span>
-<span class="r-plt img"><img src="series_plot-86.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-93.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $SiO2</span>
-<span class="r-plt img"><img src="series_plot-87.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-94.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Silver, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-88.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-95.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Sodium, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-89.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-96.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Specific Conductance @ 25C (field)`</span>
-<span class="r-plt img"><img src="series_plot-90.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-97.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Strontium, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-91.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-98.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Sulfate, total`</span>
-<span class="r-plt img"><img src="series_plot-92.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-99.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Temperature (Celsius)`</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #00BB00;">log-10</span> transformation introduced infinite values.</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 145 rows containing missing values or values outside the scale range</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_path()`).</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 145 rows containing missing values or values outside the scale range</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #00BB00;">log-10</span> transformation introduced infinite values.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 1 row containing missing values or values outside the scale range</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_point()`).</span>
-<span class="r-plt img"><img src="series_plot-93.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-100.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Thallium, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-94.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-101.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Tin, dissolved`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
@@ -808,10 +850,10 @@ original source column names.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
-<span class="r-plt img"><img src="series_plot-95.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-102.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Total Dissolved Solids`</span>
-<span class="r-plt img"><img src="series_plot-96.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-103.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Turbidity, field`</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
@@ -822,41 +864,21 @@ original source column names.</p>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_path()`).</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 2 rows containing missing values or values outside the scale range</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_point()`).</span>
-<span class="r-plt img"><img src="series_plot-97.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-104.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Uranium, dissolved`</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #00BB00;">log-10</span> transformation introduced infinite values.</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #00BB00;">log-10</span> transformation introduced infinite values.</span>
-<span class="r-plt img"><img src="series_plot-98.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-105.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Vanadium, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-99.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-106.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Zinc, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-100.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-107.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`pH (field)`</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 145 rows containing missing values or values outside the scale range</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_path()`).</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 145 rows containing missing values or values outside the scale range</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_point()`).</span>
-<span class="r-plt img"><img src="series_plot-101.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-108.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">series_plot</span><span class="op">(</span></span></span>
@@ -869,46 +891,46 @@ original source column names.</p>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Alkalinity, total (lab)`</span>
-<span class="r-plt img"><img src="series_plot-102.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Aluminum, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-103.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Antimony, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-104.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Arsenic, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-105.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Barium, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-106.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Beryllium, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-107.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Boron, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-108.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Cadmium, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-109.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Calcium, dissolved`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Aluminum, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-110.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Chloride, total`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Antimony, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-111.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Chromium, dissolved`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Arsenic, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-112.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Chromium, hexavalent`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Barium, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-113.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Cobalt, Dis`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Beryllium, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-114.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Copper, dissolved`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Boron, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-115.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Cadmium, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-116.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Calcium, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-117.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Chloride, total`</span>
+<span class="r-plt img"><img src="series_plot-118.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Chromium, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-119.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Chromium, hexavalent`</span>
+<span class="r-plt img"><img src="series_plot-120.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Cobalt, Dis`</span>
+<span class="r-plt img"><img src="series_plot-121.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Copper, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-122.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Dissolved Oxygen`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
@@ -927,52 +949,52 @@ original source column names.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
-<span class="r-plt img"><img src="series_plot-116.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Fluoride, total`</span>
-<span class="r-plt img"><img src="series_plot-117.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Groundwater Elevation (ref MSL)`</span>
-<span class="r-plt img"><img src="series_plot-118.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Groundwater, depth from TOC`</span>
-<span class="r-plt img"><img src="series_plot-119.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Hardness, total (mg/L as CaCO3)`</span>
-<span class="r-plt img"><img src="series_plot-120.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Iron, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-121.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Lead, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-122.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Magnesium, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-123.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Manganese, dissolved`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Fluoride, total`</span>
 <span class="r-plt img"><img src="series_plot-124.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Mercury, dissolved`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Groundwater Elevation (ref MSL)`</span>
 <span class="r-plt img"><img src="series_plot-125.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Mercury, total`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Groundwater, depth from TOC`</span>
 <span class="r-plt img"><img src="series_plot-126.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Molybdenum, dissolved`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Hardness, total (mg/L as CaCO3)`</span>
 <span class="r-plt img"><img src="series_plot-127.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Nickel, dissolved`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Iron, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-128.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Nitrate nitrogen, total`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Lead, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-129.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Nitrite + Nitrate, total`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Magnesium, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-130.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Nitrite nitrogen, total`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Manganese, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-131.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Mercury, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-132.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Mercury, total`</span>
+<span class="r-plt img"><img src="series_plot-133.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Molybdenum, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-134.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Nickel, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-135.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Nitrate nitrogen, total`</span>
+<span class="r-plt img"><img src="series_plot-136.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Nitrite + Nitrate, total`</span>
+<span class="r-plt img"><img src="series_plot-137.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Nitrite nitrogen, total`</span>
+<span class="r-plt img"><img src="series_plot-138.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Oxidation Reduction Potential`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
@@ -991,44 +1013,40 @@ original source column names.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
-<span class="r-plt img"><img src="series_plot-132.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Phosphorus, total`</span>
-<span class="r-plt img"><img src="series_plot-133.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Potassium, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-134.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Selenium, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-135.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $SiO2</span>
-<span class="r-plt img"><img src="series_plot-136.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Silver, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-137.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Sodium, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-138.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Specific Conductance @ 25C (field)`</span>
 <span class="r-plt img"><img src="series_plot-139.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Strontium, dissolved`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Phosphorus, total`</span>
 <span class="r-plt img"><img src="series_plot-140.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Sulfate, total`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Potassium, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-141.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Temperature (Celsius)`</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 145 rows containing missing values or values outside the scale range</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_path()`).</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 145 rows containing missing values or values outside the scale range</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_point()`).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Selenium, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-142.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Thallium, dissolved`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $SiO2</span>
 <span class="r-plt img"><img src="series_plot-143.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Silver, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-144.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Sodium, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-145.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Specific Conductance @ 25C (field)`</span>
+<span class="r-plt img"><img src="series_plot-146.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Strontium, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-147.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Sulfate, total`</span>
+<span class="r-plt img"><img src="series_plot-148.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Temperature (Celsius)`</span>
+<span class="r-plt img"><img src="series_plot-149.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Thallium, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-150.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Tin, dissolved`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
@@ -1037,29 +1055,25 @@ original source column names.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
-<span class="r-plt img"><img src="series_plot-144.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-151.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Total Dissolved Solids`</span>
-<span class="r-plt img"><img src="series_plot-145.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-152.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Turbidity, field`</span>
-<span class="r-plt img"><img src="series_plot-146.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-153.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Uranium, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-147.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-154.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Vanadium, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-148.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-155.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Zinc, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-149.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-156.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`pH (field)`</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 145 rows containing missing values or values outside the scale range</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_path()`).</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 145 rows containing missing values or values outside the scale range</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_point()`).</span>
-<span class="r-plt img"><img src="series_plot-150.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-157.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">series_plot</span><span class="op">(</span></span></span>
@@ -1067,46 +1081,46 @@ original source column names.</p>
 <span class="r-in"><span>  standards <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Alkalinity, total (lab)`</span>
-<span class="r-plt img"><img src="series_plot-151.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Aluminum, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-152.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Antimony, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-153.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Arsenic, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-154.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Barium, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-155.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Beryllium, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-156.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Boron, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-157.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Cadmium, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-158.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Calcium, dissolved`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Aluminum, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-159.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Chloride, total`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Antimony, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-160.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Chromium, dissolved`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Arsenic, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-161.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Chromium, hexavalent`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Barium, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-162.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Cobalt, Dis`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Beryllium, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-163.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Copper, dissolved`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Boron, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-164.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Cadmium, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-165.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Calcium, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-166.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Chloride, total`</span>
+<span class="r-plt img"><img src="series_plot-167.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Chromium, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-168.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Chromium, hexavalent`</span>
+<span class="r-plt img"><img src="series_plot-169.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Cobalt, Dis`</span>
+<span class="r-plt img"><img src="series_plot-170.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Copper, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-171.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Dissolved Oxygen`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
@@ -1125,52 +1139,52 @@ original source column names.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
-<span class="r-plt img"><img src="series_plot-165.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Fluoride, total`</span>
-<span class="r-plt img"><img src="series_plot-166.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Groundwater Elevation (ref MSL)`</span>
-<span class="r-plt img"><img src="series_plot-167.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Groundwater, depth from TOC`</span>
-<span class="r-plt img"><img src="series_plot-168.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Hardness, total (mg/L as CaCO3)`</span>
-<span class="r-plt img"><img src="series_plot-169.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Iron, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-170.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Lead, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-171.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Magnesium, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-172.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Manganese, dissolved`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Fluoride, total`</span>
 <span class="r-plt img"><img src="series_plot-173.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Mercury, dissolved`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Groundwater Elevation (ref MSL)`</span>
 <span class="r-plt img"><img src="series_plot-174.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Mercury, total`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Groundwater, depth from TOC`</span>
 <span class="r-plt img"><img src="series_plot-175.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Molybdenum, dissolved`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Hardness, total (mg/L as CaCO3)`</span>
 <span class="r-plt img"><img src="series_plot-176.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Nickel, dissolved`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Iron, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-177.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Nitrate nitrogen, total`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Lead, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-178.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Nitrite + Nitrate, total`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Magnesium, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-179.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Nitrite nitrogen, total`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Manganese, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-180.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Mercury, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-181.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Mercury, total`</span>
+<span class="r-plt img"><img src="series_plot-182.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Molybdenum, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-183.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Nickel, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-184.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Nitrate nitrogen, total`</span>
+<span class="r-plt img"><img src="series_plot-185.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Nitrite + Nitrate, total`</span>
+<span class="r-plt img"><img src="series_plot-186.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Nitrite nitrogen, total`</span>
+<span class="r-plt img"><img src="series_plot-187.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Oxidation Reduction Potential`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
@@ -1189,44 +1203,40 @@ original source column names.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
-<span class="r-plt img"><img src="series_plot-181.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Phosphorus, total`</span>
-<span class="r-plt img"><img src="series_plot-182.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Potassium, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-183.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Selenium, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-184.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $SiO2</span>
-<span class="r-plt img"><img src="series_plot-185.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Silver, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-186.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Sodium, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-187.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Specific Conductance @ 25C (field)`</span>
 <span class="r-plt img"><img src="series_plot-188.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Strontium, dissolved`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Phosphorus, total`</span>
 <span class="r-plt img"><img src="series_plot-189.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Sulfate, total`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Potassium, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-190.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Temperature (Celsius)`</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 145 rows containing missing values or values outside the scale range</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_path()`).</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 145 rows containing missing values or values outside the scale range</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_point()`).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Selenium, dissolved`</span>
 <span class="r-plt img"><img src="series_plot-191.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Thallium, dissolved`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $SiO2</span>
 <span class="r-plt img"><img src="series_plot-192.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Silver, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-193.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Sodium, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-194.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Specific Conductance @ 25C (field)`</span>
+<span class="r-plt img"><img src="series_plot-195.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Strontium, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-196.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Sulfate, total`</span>
+<span class="r-plt img"><img src="series_plot-197.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Temperature (Celsius)`</span>
+<span class="r-plt img"><img src="series_plot-198.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`Thallium, dissolved`</span>
+<span class="r-plt img"><img src="series_plot-199.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Tin, dissolved`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
@@ -1235,29 +1245,25 @@ original source column names.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_path()`: Each group consists of only one observation.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span>
-<span class="r-plt img"><img src="series_plot-193.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-200.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Total Dissolved Solids`</span>
-<span class="r-plt img"><img src="series_plot-194.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-201.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Turbidity, field`</span>
-<span class="r-plt img"><img src="series_plot-195.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-202.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Uranium, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-196.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-203.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Vanadium, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-197.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-204.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Zinc, dissolved`</span>
-<span class="r-plt img"><img src="series_plot-198.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-205.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`pH (field)`</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 145 rows containing missing values or values outside the scale range</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_path()`).</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 145 rows containing missing values or values outside the scale range</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_point()`).</span>
-<span class="r-plt img"><img src="series_plot-199.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="series_plot-206.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

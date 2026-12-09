@@ -134,18 +134,18 @@ chem <- major_ion_chemistry(gw)
 
 chem
 #> # A tibble: 1,038 × 15
-#>    location_id sample_date         analyte      .analyte_id .original_lab_result
-#>  * <chr>       <dttm>              <chr>        <chr>                      <dbl>
-#>  1 MW-1        2007-12-20 00:00:00 Bicarbonate… bicarbonate               179   
-#>  2 MW-1        2007-12-20 00:00:00 Calcium, di… calcium                    64.7 
-#>  3 MW-1        2007-12-20 00:00:00 Chloride, t… chloride                   30   
-#>  4 MW-1        2007-12-20 00:00:00 Magnesium, … magnesium                  21   
-#>  5 MW-1        2007-12-20 00:00:00 Potassium, … potassium                   3.25
-#>  6 MW-1        2007-12-20 00:00:00 Sodium, dis… sodium                     17.9 
-#>  7 MW-1        2007-12-20 00:00:00 Sulfate, to… sulfate                    51   
-#>  8 MW-1        2008-02-20 00:00:00 Bicarbonate… bicarbonate               137   
-#>  9 MW-1        2008-02-20 00:00:00 Calcium, di… calcium                    71.3 
-#> 10 MW-1        2008-02-20 00:00:00 Chloride, t… chloride                   25   
+#>    location_id sample_date analyte              .analyte_id .original_lab_result
+#>  * <chr>       <date>      <chr>                <chr>                      <dbl>
+#>  1 MW-1        2007-12-20  Bicarbonate, total   bicarbonate               179   
+#>  2 MW-1        2007-12-20  Calcium, dissolved   calcium                    64.7 
+#>  3 MW-1        2007-12-20  Chloride, total      chloride                   30   
+#>  4 MW-1        2007-12-20  Magnesium, dissolved magnesium                  21   
+#>  5 MW-1        2007-12-20  Potassium, dissolved potassium                   3.25
+#>  6 MW-1        2007-12-20  Sodium, dissolved    sodium                     17.9 
+#>  7 MW-1        2007-12-20  Sulfate, total       sulfate                    51   
+#>  8 MW-1        2008-02-20  Bicarbonate, total   bicarbonate               137   
+#>  9 MW-1        2008-02-20  Calcium, dissolved   calcium                    71.3 
+#> 10 MW-1        2008-02-20  Chloride, total      chloride                   25   
 #> # ℹ 1,028 more rows
 #> # ℹ 10 more variables: .original_lab_unit <chr>, .analysis_result <dbl>,
 #> #   .analysis_unit <chr>, .detected <lgl>, .censored <lgl>, .estimated <lgl>,
@@ -156,18 +156,18 @@ data(gw)
 
 major_ion_chemistry(gw)
 #> # A tibble: 1,038 × 15
-#>    location_id sample_date         analyte      .analyte_id .original_lab_result
-#>  * <chr>       <dttm>              <chr>        <chr>                      <dbl>
-#>  1 MW-1        2007-12-20 00:00:00 Bicarbonate… bicarbonate               179   
-#>  2 MW-1        2007-12-20 00:00:00 Calcium, di… calcium                    64.7 
-#>  3 MW-1        2007-12-20 00:00:00 Chloride, t… chloride                   30   
-#>  4 MW-1        2007-12-20 00:00:00 Magnesium, … magnesium                  21   
-#>  5 MW-1        2007-12-20 00:00:00 Potassium, … potassium                   3.25
-#>  6 MW-1        2007-12-20 00:00:00 Sodium, dis… sodium                     17.9 
-#>  7 MW-1        2007-12-20 00:00:00 Sulfate, to… sulfate                    51   
-#>  8 MW-1        2008-02-20 00:00:00 Bicarbonate… bicarbonate               137   
-#>  9 MW-1        2008-02-20 00:00:00 Calcium, di… calcium                    71.3 
-#> 10 MW-1        2008-02-20 00:00:00 Chloride, t… chloride                   25   
+#>    location_id sample_date analyte              .analyte_id .original_lab_result
+#>  * <chr>       <date>      <chr>                <chr>                      <dbl>
+#>  1 MW-1        2007-12-20  Bicarbonate, total   bicarbonate               179   
+#>  2 MW-1        2007-12-20  Calcium, dissolved   calcium                    64.7 
+#>  3 MW-1        2007-12-20  Chloride, total      chloride                   30   
+#>  4 MW-1        2007-12-20  Magnesium, dissolved magnesium                  21   
+#>  5 MW-1        2007-12-20  Potassium, dissolved potassium                   3.25
+#>  6 MW-1        2007-12-20  Sodium, dissolved    sodium                     17.9 
+#>  7 MW-1        2007-12-20  Sulfate, total       sulfate                    51   
+#>  8 MW-1        2008-02-20  Bicarbonate, total   bicarbonate               137   
+#>  9 MW-1        2008-02-20  Calcium, dissolved   calcium                    71.3 
+#> 10 MW-1        2008-02-20  Chloride, total      chloride                   25   
 #> # ℹ 1,028 more rows
 #> # ℹ 10 more variables: .original_lab_unit <chr>, .analysis_result <dbl>,
 #> #   .analysis_unit <chr>, .detected <lgl>, .censored <lgl>, .estimated <lgl>,
@@ -179,18 +179,18 @@ major_ion_chemistry(
   analyte_matching = "normalized"
 )
 #> # A tibble: 1,038 × 15
-#>    location_id sample_date         analyte     .analyte_id .original_lab_result
-#>  * <chr>       <dttm>              <chr>       <chr>                      <dbl>
-#>  1 MW-1        2007-12-20 00:00:00 bicarbonate bicarbonate               179   
-#>  2 MW-1        2007-12-20 00:00:00 calcium     calcium                    64.7 
-#>  3 MW-1        2007-12-20 00:00:00 chloride    chloride                   30   
-#>  4 MW-1        2007-12-20 00:00:00 magnesium   magnesium                  21   
-#>  5 MW-1        2007-12-20 00:00:00 potassium   potassium                   3.25
-#>  6 MW-1        2007-12-20 00:00:00 sodium      sodium                     17.9 
-#>  7 MW-1        2007-12-20 00:00:00 sulfate     sulfate                    51   
-#>  8 MW-1        2008-02-20 00:00:00 bicarbonate bicarbonate               137   
-#>  9 MW-1        2008-02-20 00:00:00 calcium     calcium                    71.3 
-#> 10 MW-1        2008-02-20 00:00:00 chloride    chloride                   25   
+#>    location_id sample_date analyte     .analyte_id .original_lab_result
+#>  * <chr>       <date>      <chr>       <chr>                      <dbl>
+#>  1 MW-1        2007-12-20  bicarbonate bicarbonate               179   
+#>  2 MW-1        2007-12-20  calcium     calcium                    64.7 
+#>  3 MW-1        2007-12-20  chloride    chloride                   30   
+#>  4 MW-1        2007-12-20  magnesium   magnesium                  21   
+#>  5 MW-1        2007-12-20  potassium   potassium                   3.25
+#>  6 MW-1        2007-12-20  sodium      sodium                     17.9 
+#>  7 MW-1        2007-12-20  sulfate     sulfate                    51   
+#>  8 MW-1        2008-02-20  bicarbonate bicarbonate               137   
+#>  9 MW-1        2008-02-20  calcium     calcium                    71.3 
+#> 10 MW-1        2008-02-20  chloride    chloride                   25   
 #> # ℹ 1,028 more rows
 #> # ℹ 10 more variables: .original_lab_unit <chr>, .analysis_result <dbl>,
 #> #   .analysis_unit <chr>, .detected <lgl>, .censored <lgl>, .estimated <lgl>,

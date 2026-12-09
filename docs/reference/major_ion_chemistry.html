@@ -21,6 +21,7 @@ hydrogeochemical analysis."></head><body>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/env-schema.html">Working with env_schema</a></li>
+    <li><a class="dropdown-item" href="../articles/multivariate-analysis.html">Multivariate Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/plotting.html">Environmental Plotting System</a></li>
     <li><a class="dropdown-item" href="../articles/statistical-decision.html">Statistical Decision Guidance and Automated Method Selection</a></li>
   </ul></li>
@@ -175,18 +176,18 @@ calculations.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">chem</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1,038 × 15</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    location_id sample_date         analyte      .analyte_id .original_lab_result</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span> Bicarbonate… bicarbonate               179   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span> Calcium, di… calcium                    64.7 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span> Chloride, t… chloride                   30   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span> Magnesium, … magnesium                  21   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span> Potassium, … potassium                   3.25</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span> Sodium, dis… sodium                     17.9 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span> Sulfate, to… sulfate                    51   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> MW-1        2008-02-20 <span style="color: #949494;">00:00:00</span> Bicarbonate… bicarbonate               137   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> MW-1        2008-02-20 <span style="color: #949494;">00:00:00</span> Calcium, di… calcium                    71.3 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> MW-1        2008-02-20 <span style="color: #949494;">00:00:00</span> Chloride, t… chloride                   25   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    location_id sample_date analyte              .analyte_id .original_lab_result</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> MW-1        2007-12-20  Bicarbonate, total   bicarbonate               179   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> MW-1        2007-12-20  Calcium, dissolved   calcium                    64.7 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> MW-1        2007-12-20  Chloride, total      chloride                   30   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> MW-1        2007-12-20  Magnesium, dissolved magnesium                  21   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> MW-1        2007-12-20  Potassium, dissolved potassium                   3.25</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> MW-1        2007-12-20  Sodium, dissolved    sodium                     17.9 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> MW-1        2007-12-20  Sulfate, total       sulfate                    51   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> MW-1        2008-02-20  Bicarbonate, total   bicarbonate               137   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> MW-1        2008-02-20  Calcium, dissolved   calcium                    71.3 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> MW-1        2008-02-20  Chloride, total      chloride                   25   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 1,028 more rows</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 10 more variables: .original_lab_unit &lt;chr&gt;, .analysis_result &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   .analysis_unit &lt;chr&gt;, .detected &lt;lgl&gt;, .censored &lt;lgl&gt;, .estimated &lt;lgl&gt;,</span></span>
@@ -197,18 +198,18 @@ calculations.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">major_ion_chemistry</span><span class="op">(</span><span class="va">gw</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1,038 × 15</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    location_id sample_date         analyte      .analyte_id .original_lab_result</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span> Bicarbonate… bicarbonate               179   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span> Calcium, di… calcium                    64.7 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span> Chloride, t… chloride                   30   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span> Magnesium, … magnesium                  21   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span> Potassium, … potassium                   3.25</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span> Sodium, dis… sodium                     17.9 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span> Sulfate, to… sulfate                    51   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> MW-1        2008-02-20 <span style="color: #949494;">00:00:00</span> Bicarbonate… bicarbonate               137   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> MW-1        2008-02-20 <span style="color: #949494;">00:00:00</span> Calcium, di… calcium                    71.3 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> MW-1        2008-02-20 <span style="color: #949494;">00:00:00</span> Chloride, t… chloride                   25   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    location_id sample_date analyte              .analyte_id .original_lab_result</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> MW-1        2007-12-20  Bicarbonate, total   bicarbonate               179   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> MW-1        2007-12-20  Calcium, dissolved   calcium                    64.7 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> MW-1        2007-12-20  Chloride, total      chloride                   30   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> MW-1        2007-12-20  Magnesium, dissolved magnesium                  21   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> MW-1        2007-12-20  Potassium, dissolved potassium                   3.25</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> MW-1        2007-12-20  Sodium, dissolved    sodium                     17.9 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> MW-1        2007-12-20  Sulfate, total       sulfate                    51   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> MW-1        2008-02-20  Bicarbonate, total   bicarbonate               137   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> MW-1        2008-02-20  Calcium, dissolved   calcium                    71.3 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> MW-1        2008-02-20  Chloride, total      chloride                   25   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 1,028 more rows</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 10 more variables: .original_lab_unit &lt;chr&gt;, .analysis_result &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   .analysis_unit &lt;chr&gt;, .detected &lt;lgl&gt;, .censored &lt;lgl&gt;, .estimated &lt;lgl&gt;,</span></span>
@@ -220,18 +221,18 @@ calculations.</p>
 <span class="r-in"><span>  analyte_matching <span class="op">=</span> <span class="st">"normalized"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1,038 × 15</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    location_id sample_date         analyte     .analyte_id .original_lab_result</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span> bicarbonate bicarbonate               179   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span> calcium     calcium                    64.7 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span> chloride    chloride                   30   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span> magnesium   magnesium                  21   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span> potassium   potassium                   3.25</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span> sodium      sodium                     17.9 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> MW-1        2007-12-20 <span style="color: #949494;">00:00:00</span> sulfate     sulfate                    51   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> MW-1        2008-02-20 <span style="color: #949494;">00:00:00</span> bicarbonate bicarbonate               137   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> MW-1        2008-02-20 <span style="color: #949494;">00:00:00</span> calcium     calcium                    71.3 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> MW-1        2008-02-20 <span style="color: #949494;">00:00:00</span> chloride    chloride                   25   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    location_id sample_date analyte     .analyte_id .original_lab_result</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> MW-1        2007-12-20  bicarbonate bicarbonate               179   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> MW-1        2007-12-20  calcium     calcium                    64.7 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> MW-1        2007-12-20  chloride    chloride                   30   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> MW-1        2007-12-20  magnesium   magnesium                  21   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> MW-1        2007-12-20  potassium   potassium                   3.25</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> MW-1        2007-12-20  sodium      sodium                     17.9 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> MW-1        2007-12-20  sulfate     sulfate                    51   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> MW-1        2008-02-20  bicarbonate bicarbonate               137   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> MW-1        2008-02-20  calcium     calcium                    71.3 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> MW-1        2008-02-20  chloride    chloride                   25   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 1,028 more rows</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 10 more variables: .original_lab_unit &lt;chr&gt;, .analysis_result &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   .analysis_unit &lt;chr&gt;, .detected &lt;lgl&gt;, .censored &lt;lgl&gt;, .estimated &lt;lgl&gt;,</span></span>

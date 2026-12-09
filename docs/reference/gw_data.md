@@ -85,9 +85,6 @@ gw <- env_schema(
   reporting_flag = lt_measure,
   analyte_lookup = analyte_tbl
 )
-#> Warning: 1 analytes were not found in analyte metadata.
-#> ℹ Nitrite + Nitrate, total
-#> ,
 #> ℹ 145 analytical result value(s) have no source unit.
 #> ℹ The analyte lookup standard unit will be assumed.
 ```

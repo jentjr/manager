@@ -134,9 +134,6 @@ Grouping is determined automatically from the current
 
 ``` r
 dixon_test(gw_data)
-#> Warning: 1 analytes were not found in analyte metadata.
-#> ℹ Nitrite + Nitrate, total
-#> ,
 #> ℹ 145 analytical result value(s) have no source unit.
 #> ℹ The analyte lookup standard unit will be assumed.
 #> # A tibble: 387 × 5
@@ -163,9 +160,6 @@ schema <- env_schema(
   result = analysis_result,
   unit = default_unit
 )
-#> Warning: 1 analytes were not found in analyte metadata.
-#> ℹ Nitrite + Nitrate, total
-#> ,
 #> ℹ 145 analytical result value(s) have no source unit.
 #> ℹ The analyte lookup standard unit will be assumed.
 

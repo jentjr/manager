@@ -221,28 +221,19 @@ source column names or schema mappings used by the input data.
 
 ``` r
 stats_summary(gw)
-#> Warning: There were 32 warnings in `dplyr::summarise()`.
-#> The first warning was:
-#> ℹ In argument: `min = .safe_stat(min(.data[[".analysis_result"]], na.rm =
-#>   na.rm))`.
-#> ℹ In group 41: `location_id = "MW-1"`, `param_name = "Temperature (Celsius)"`,
-#>   `.analysis_unit = "degC"`.
-#> Caused by warning in `min()`:
-#> ! no non-missing arguments to min; returning Inf
-#> ℹ Run dplyr::last_dplyr_warnings() to see the 31 remaining warnings.
 #> # A tibble: 387 × 28
 #>    location_id param_name  .analysis_unit     n n_used n_detect percent_censored
 #>    <chr>       <chr>       <chr>          <int>  <int>    <int>            <dbl>
-#>  1 MW-1        Alkalinity… mg/l              20     20       20              0  
-#>  2 MW-1        Aluminum, … ug/l              19     19        6             68.4
-#>  3 MW-1        Antimony, … ug/l              20     20        3             85  
-#>  4 MW-1        Arsenic, d… ug/l              21     21       17             19.0
-#>  5 MW-1        Barium, di… ug/l              20     20       20              0  
-#>  6 MW-1        Beryllium,… ug/l              20     20        0            100  
-#>  7 MW-1        Boron, dis… ug/l              20     20       20              0  
-#>  8 MW-1        Cadmium, d… ug/l              20     20        1             95  
-#>  9 MW-1        Calcium, d… mg/l              20     20       20              0  
-#> 10 MW-1        Chloride, … mg/l              20     20       20              0  
+#>  1 MW-1        Alkalinity… mg/L              20     20       20              0  
+#>  2 MW-1        Aluminum, … ug/L              19     19        6             68.4
+#>  3 MW-1        Antimony, … ug/L              20     20        3             85  
+#>  4 MW-1        Arsenic, d… ug/L              21     21       17             19.0
+#>  5 MW-1        Barium, di… ug/L              20     20       20              0  
+#>  6 MW-1        Beryllium,… ug/L              20     20        0            100  
+#>  7 MW-1        Boron, dis… ug/L              20     20       20              0  
+#>  8 MW-1        Cadmium, d… ug/L              20     20        1             95  
+#>  9 MW-1        Calcium, d… mg/L              20     20       20              0  
+#> 10 MW-1        Chloride, … mg/L              20     20       20              0  
 #> # ℹ 377 more rows
 #> # ℹ 21 more variables: mean <dbl>, median <dbl>, sd <dbl>, var <dbl>,
 #> #   min <dbl>, max <dbl>, cv <dbl>, `25%` <dbl>, `75%` <dbl>, IQR <dbl>,
@@ -257,14 +248,14 @@ gw |>
 #> # A tibble: 8 × 26
 #>   location_id     n n_used n_detect percent_censored  mean median    sd      var
 #>   <chr>       <int>  <int>    <int>            <dbl> <dbl>  <dbl> <dbl>    <dbl>
-#> 1 MW-1          791    753      472             37.3  169.   7.01  412.   1.70e5
-#> 2 MW-2          791    753      478             36.5  152.   5     363.   1.32e5
-#> 3 MW-3          790    752      470             37.5  106.   5     272.   7.38e4
-#> 4 MW-4          715    679      426             37.3  196.   6.9   552.   3.05e5
-#> 5 MW-5          715    679      409             39.8  207.   7     843.   7.11e5
-#> 6 MW-6          715    679      394             42.0  805.   5    4285.   1.84e7
-#> 7 MW-7          646    614      368             40.1  519.   5    2382.   5.67e6
-#> 8 MW-8          715    679      423             37.7  173.   9     523.   2.74e5
+#> 1 MW-1          791    791      510             35.5  161.   7.48  404.   1.63e5
+#> 2 MW-2          791    791      516             34.8  146.   7.48  355.   1.26e5
+#> 3 MW-3          790    790      508             35.7  102.   7.21  266.   7.06e4
+#> 4 MW-4          715    715      462             35.4  187.   7.1   539.   2.91e5
+#> 5 MW-5          715    715      445             37.8  197.   7.47  823.   6.77e5
+#> 6 MW-6          715    715      430             39.9  765.   6.19 4179.   1.75e7
+#> 7 MW-7          646    646      400             38.1  494.   7.11 2325.   5.40e6
+#> 8 MW-8          715    715      459             35.8  165.   9     511.   2.61e5
 #> # ℹ 17 more variables: min <dbl>, max <dbl>, cv <dbl>, `25%` <dbl>,
 #> #   `75%` <dbl>, IQR <dbl>, mad <dbl>, censoring_class <chr>,
 #> #   distribution_method <chr>, trend_method <chr>, trend_guidance <chr>,

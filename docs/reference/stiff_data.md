@@ -133,17 +133,17 @@ data(gw)
 
 stiff_data(gw)
 #> # A tibble: 1,050 × 7
-#>    location_id sample_date         vertex ion    stiff_x stiff_y label_side
-#>    <chr>       <dttm>               <dbl> <chr>    <dbl>   <dbl> <chr>     
-#>  1 MW-1        2007-12-20 00:00:00      1 Na + K  -0.862       3 left      
-#>  2 MW-1        2007-12-20 00:00:00      2 Cl       0.846       3 right     
-#>  3 MW-1        2007-12-20 00:00:00      3 HCO[3]   2.93        2 right     
-#>  4 MW-1        2007-12-20 00:00:00      4 SO[4]    1.06        1 right     
-#>  5 MW-1        2007-12-20 00:00:00      5 Mg      -1.73        1 left      
-#>  6 MW-1        2007-12-20 00:00:00      6 Ca      -3.23        2 left      
-#>  7 MW-1        2007-12-20 00:00:00      7 Na + K  -0.862       3 left      
-#>  8 MW-1        2008-02-20 00:00:00      1 Na + K  -0.695       3 left      
-#>  9 MW-1        2008-02-20 00:00:00      2 Cl       0.705       3 right     
-#> 10 MW-1        2008-02-20 00:00:00      3 HCO[3]   2.25        2 right     
+#>    location_id sample_date vertex ion    stiff_x stiff_y label_side
+#>    <chr>       <date>       <dbl> <chr>    <dbl>   <dbl> <chr>     
+#>  1 MW-1        2007-12-20       1 Na + K  -0.862       3 left      
+#>  2 MW-1        2007-12-20       2 Cl       0.846       3 right     
+#>  3 MW-1        2007-12-20       3 HCO[3]   2.93        2 right     
+#>  4 MW-1        2007-12-20       4 SO[4]    1.06        1 right     
+#>  5 MW-1        2007-12-20       5 Mg      -1.73        1 left      
+#>  6 MW-1        2007-12-20       6 Ca      -3.23        2 left      
+#>  7 MW-1        2007-12-20       7 Na + K  -0.862       3 left      
+#>  8 MW-1        2008-02-20       1 Na + K  -0.695       3 left      
+#>  9 MW-1        2008-02-20       2 Cl       0.705       3 right     
+#> 10 MW-1        2008-02-20       3 HCO[3]   2.25        2 right     
 #> # ℹ 1,040 more rows
 ```

@@ -225,40 +225,19 @@ original source column names or schema mappings used by the input data.
 ``` r
 trend_summary(gw)
 #> # A tibble: 387 × 22
-#>    location_id param_name              n first_date          last_date          
-#>    <chr>       <chr>               <int> <dttm>              <dttm>             
-#>  1 MW-1        Alkalinity, total …    20 2007-12-20 00:00:00 2013-10-02 00:00:00
-#>  2 MW-1        Aluminum, dissolved    19 2008-02-20 00:00:00 2013-10-02 00:00:00
-#>  3 MW-1        Antimony, dissolved    20 2007-12-20 00:00:00 2013-10-02 00:00:00
-#>  4 MW-1        Arsenic, dissolved     21 2007-12-20 00:00:00 2013-10-02 00:00:00
-#>  5 MW-1        Barium, dissolved      20 2007-12-20 00:00:00 2013-10-02 00:00:00
-#>  6 MW-1        Beryllium, dissolv…    20 2007-12-20 00:00:00 2013-10-02 00:00:00
-#>  7 MW-1        Boron, dissolved       20 2007-12-20 00:00:00 2013-10-02 00:00:00
-#>  8 MW-1        Cadmium, dissolved     20 2007-12-20 00:00:00 2013-10-02 00:00:00
-#>  9 MW-1        Calcium, dissolved     20 2007-12-20 00:00:00 2013-10-02 00:00:00
-#> 10 MW-1        Chloride, total        20 2007-12-20 00:00:00 2013-10-02 00:00:00
+#>    location_id param_name                n first_date last_date  date_range_days
+#>    <chr>       <chr>                 <int> <date>     <date>               <dbl>
+#>  1 MW-1        Alkalinity, total (l…    20 2007-12-20 2013-10-02            2113
+#>  2 MW-1        Aluminum, dissolved      19 2008-02-20 2013-10-02            2051
+#>  3 MW-1        Antimony, dissolved      20 2007-12-20 2013-10-02            2113
+#>  4 MW-1        Arsenic, dissolved       21 2007-12-20 2013-10-02            2113
+#>  5 MW-1        Barium, dissolved        20 2007-12-20 2013-10-02            2113
+#>  6 MW-1        Beryllium, dissolved     20 2007-12-20 2013-10-02            2113
+#>  7 MW-1        Boron, dissolved         20 2007-12-20 2013-10-02            2113
+#>  8 MW-1        Cadmium, dissolved       20 2007-12-20 2013-10-02            2113
+#>  9 MW-1        Calcium, dissolved       20 2007-12-20 2013-10-02            2113
+#> 10 MW-1        Chloride, total          20 2007-12-20 2013-10-02            2113
 #> # ℹ 377 more rows
-#> # ℹ 17 more variables: date_range_days <dbl>, date_range_years <dbl>,
-#> #   sampling_frequency <dbl>, minimum_concentration <dbl>,
-#> #   median_concentration <dbl>, mean_concentration <dbl>,
-#> #   maximum_concentration <dbl>, standard_deviation <dbl>,
-#> #   coefficient_of_variation <dbl>, trend_method <chr>, censored_method <chr>,
-#> #   slope <dbl>, p_value <dbl>, conf_low <dbl>, conf_high <dbl>, …
-
-gw |>
-  dplyr::group_by(location_id) |>
-  trend_summary()
-#> # A tibble: 8 × 21
-#>   location_id     n first_date          last_date           date_range_days
-#>   <chr>       <int> <dttm>              <dttm>                        <dbl>
-#> 1 MW-1          791 2007-12-20 00:00:00 2013-10-02 00:00:00            2113
-#> 2 MW-2          791 2007-12-20 00:00:00 2013-10-02 00:00:00            2113
-#> 3 MW-3          790 2007-12-20 00:00:00 2013-10-02 00:00:00            2113
-#> 4 MW-4          715 2007-12-20 00:00:00 2013-10-02 00:00:00            2113
-#> 5 MW-5          715 2007-12-20 00:00:00 2013-10-02 00:00:00            2113
-#> 6 MW-6          715 2007-12-20 00:00:00 2013-10-02 00:00:00            2113
-#> 7 MW-7          646 2008-04-24 00:00:00 2013-10-02 00:00:00            1987
-#> 8 MW-8          715 2007-12-20 00:00:00 2013-10-02 00:00:00            2113
 #> # ℹ 16 more variables: date_range_years <dbl>, sampling_frequency <dbl>,
 #> #   minimum_concentration <dbl>, median_concentration <dbl>,
 #> #   mean_concentration <dbl>, maximum_concentration <dbl>,
@@ -266,29 +245,50 @@ gw |>
 #> #   trend_method <chr>, censored_method <chr>, slope <dbl>, p_value <dbl>,
 #> #   conf_low <dbl>, conf_high <dbl>, significant <lgl>, trend_direction <chr>
 
+gw |>
+  dplyr::group_by(location_id) |>
+  trend_summary()
+#> # A tibble: 8 × 21
+#>   location_id     n first_date last_date  date_range_days date_range_years
+#>   <chr>       <int> <date>     <date>               <dbl>            <dbl>
+#> 1 MW-1          791 2007-12-20 2013-10-02            2113             5.79
+#> 2 MW-2          791 2007-12-20 2013-10-02            2113             5.79
+#> 3 MW-3          790 2007-12-20 2013-10-02            2113             5.79
+#> 4 MW-4          715 2007-12-20 2013-10-02            2113             5.79
+#> 5 MW-5          715 2007-12-20 2013-10-02            2113             5.79
+#> 6 MW-6          715 2007-12-20 2013-10-02            2113             5.79
+#> 7 MW-7          646 2008-04-24 2013-10-02            1987             5.44
+#> 8 MW-8          715 2007-12-20 2013-10-02            2113             5.79
+#> # ℹ 15 more variables: sampling_frequency <dbl>, minimum_concentration <dbl>,
+#> #   median_concentration <dbl>, mean_concentration <dbl>,
+#> #   maximum_concentration <dbl>, standard_deviation <dbl>,
+#> #   coefficient_of_variation <dbl>, trend_method <chr>, censored_method <chr>,
+#> #   slope <dbl>, p_value <dbl>, conf_low <dbl>, conf_high <dbl>,
+#> #   significant <lgl>, trend_direction <chr>
+
 trend_summary(
   gw,
   method = "mann_kendall",
   censored_method = "cenken"
 )
 #> # A tibble: 387 × 22
-#>    location_id param_name              n first_date          last_date          
-#>    <chr>       <chr>               <int> <dttm>              <dttm>             
-#>  1 MW-1        Alkalinity, total …    20 2007-12-20 00:00:00 2013-10-02 00:00:00
-#>  2 MW-1        Aluminum, dissolved    19 2008-02-20 00:00:00 2013-10-02 00:00:00
-#>  3 MW-1        Antimony, dissolved    20 2007-12-20 00:00:00 2013-10-02 00:00:00
-#>  4 MW-1        Arsenic, dissolved     21 2007-12-20 00:00:00 2013-10-02 00:00:00
-#>  5 MW-1        Barium, dissolved      20 2007-12-20 00:00:00 2013-10-02 00:00:00
-#>  6 MW-1        Beryllium, dissolv…    20 2007-12-20 00:00:00 2013-10-02 00:00:00
-#>  7 MW-1        Boron, dissolved       20 2007-12-20 00:00:00 2013-10-02 00:00:00
-#>  8 MW-1        Cadmium, dissolved     20 2007-12-20 00:00:00 2013-10-02 00:00:00
-#>  9 MW-1        Calcium, dissolved     20 2007-12-20 00:00:00 2013-10-02 00:00:00
-#> 10 MW-1        Chloride, total        20 2007-12-20 00:00:00 2013-10-02 00:00:00
+#>    location_id param_name                n first_date last_date  date_range_days
+#>    <chr>       <chr>                 <int> <date>     <date>               <dbl>
+#>  1 MW-1        Alkalinity, total (l…    20 2007-12-20 2013-10-02            2113
+#>  2 MW-1        Aluminum, dissolved      19 2008-02-20 2013-10-02            2051
+#>  3 MW-1        Antimony, dissolved      20 2007-12-20 2013-10-02            2113
+#>  4 MW-1        Arsenic, dissolved       21 2007-12-20 2013-10-02            2113
+#>  5 MW-1        Barium, dissolved        20 2007-12-20 2013-10-02            2113
+#>  6 MW-1        Beryllium, dissolved     20 2007-12-20 2013-10-02            2113
+#>  7 MW-1        Boron, dissolved         20 2007-12-20 2013-10-02            2113
+#>  8 MW-1        Cadmium, dissolved       20 2007-12-20 2013-10-02            2113
+#>  9 MW-1        Calcium, dissolved       20 2007-12-20 2013-10-02            2113
+#> 10 MW-1        Chloride, total          20 2007-12-20 2013-10-02            2113
 #> # ℹ 377 more rows
-#> # ℹ 17 more variables: date_range_days <dbl>, date_range_years <dbl>,
-#> #   sampling_frequency <dbl>, minimum_concentration <dbl>,
-#> #   median_concentration <dbl>, mean_concentration <dbl>,
-#> #   maximum_concentration <dbl>, standard_deviation <dbl>,
-#> #   coefficient_of_variation <dbl>, trend_method <chr>, censored_method <chr>,
-#> #   slope <dbl>, p_value <dbl>, conf_low <dbl>, conf_high <dbl>, …
+#> # ℹ 16 more variables: date_range_years <dbl>, sampling_frequency <dbl>,
+#> #   minimum_concentration <dbl>, median_concentration <dbl>,
+#> #   mean_concentration <dbl>, maximum_concentration <dbl>,
+#> #   standard_deviation <dbl>, coefficient_of_variation <dbl>,
+#> #   trend_method <chr>, censored_method <chr>, slope <dbl>, p_value <dbl>,
+#> #   conf_low <dbl>, conf_high <dbl>, significant <lgl>, trend_direction <chr>
 ```

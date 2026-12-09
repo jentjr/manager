@@ -8,6 +8,8 @@
   : Return resolved analyte values
 - [`analysis_date()`](https://jentjr.github.io/manager/reference/analysis_date.md)
   : Return sample analysis dates
+- [`analysis_loadings()`](https://jentjr.github.io/manager/reference/analysis_loadings.md)
+  : Variable Loadings
 - [`analysis_metadata()`](https://jentjr.github.io/manager/reference/analysis_metadata.md)
   : Return measurement metadata
 - [`analysis_method()`](https://jentjr.github.io/manager/reference/analysis_method.md)
@@ -28,6 +30,8 @@
   : Return analyte_id values
 - [`analyte_label()`](https://jentjr.github.io/manager/reference/analyte_label.md)
   : Return analyte labels
+- [`assign_clusters()`](https://jentjr.github.io/manager/reference/assign_clusters.md)
+  : Assign Clusters
 - [`assign_standards()`](https://jentjr.github.io/manager/reference/assign_standards.md)
   : Assign regulatory standards
 - [`as_standards_schema()`](https://jentjr.github.io/manager/reference/as_standards_schema.md)
@@ -40,6 +44,12 @@
   : Return censoring flags
 - [`charge_balance()`](https://jentjr.github.io/manager/reference/charge_balance.md)
   : Charge Balance Calculation
+- [`cluster_centers()`](https://jentjr.github.io/manager/reference/cluster_centers.md)
+  : Cluster Centers
+- [`cluster_plot()`](https://jentjr.github.io/manager/reference/cluster_plot.md)
+  : Cluster Plot
+- [`cluster_summary()`](https://jentjr.github.io/manager/reference/cluster_summary.md)
+  : Cluster Summary
 - [`compare_groups()`](https://jentjr.github.io/manager/reference/compare_groups.md)
   [`anova_test()`](https://jentjr.github.io/manager/reference/compare_groups.md)
   [`welch_test()`](https://jentjr.github.io/manager/reference/compare_groups.md)
@@ -49,8 +59,14 @@
   : Calculate confidence intervals
 - [`convert_analytes_to_meq()`](https://jentjr.github.io/manager/reference/convert_analytes_to_meq.md)
   : Convert standardized analytes to milliequivalents per liter
+- [`correlation_matrix()`](https://jentjr.github.io/manager/reference/correlation_matrix.md)
+  : Correlation Matrix
+- [`correlation_plot()`](https://jentjr.github.io/manager/reference/correlation_plot.md)
+  : Correlation Plot
 - [`corr_plot()`](https://jentjr.github.io/manager/reference/corr_plot.md)
   : Create a correlation plot
+- [`cut_clusters()`](https://jentjr.github.io/manager/reference/cut_clusters.md)
+  : Cut Hierarchical Clusters
 - [`derive_decision()`](https://jentjr.github.io/manager/reference/derive_decision.md)
   : Derive Statistical Decision Guidance from Data
 - [`detected()`](https://jentjr.github.io/manager/reference/detected.md)
@@ -65,6 +81,8 @@
   : Return display-ready analytical threshold
 - [`display_threshold_type()`](https://jentjr.github.io/manager/reference/display_threshold_type.md)
   : Return display-ready analytical threshold type
+- [`distance_matrix()`](https://jentjr.github.io/manager/reference/distance_matrix.md)
+  : Extract Distance Matrix
 - [`dixon_test()`](https://jentjr.github.io/manager/reference/dixon_test.md)
   : Dixon Test
 - [`.add_animation()`](https://jentjr.github.io/manager/reference/dot-add_animation.md)
@@ -79,6 +97,8 @@
   : Return estimation flags
 - [`estimate_distribution()`](https://jentjr.github.io/manager/reference/estimate_distribution.md)
   : Estimate Distributions Using Statistical Decision Guidance
+- [`factor_analysis()`](https://jentjr.github.io/manager/reference/factor_analysis.md)
+  : Factor Analysis
 - [`grubbs_test()`](https://jentjr.github.io/manager/reference/grubbs_test.md)
   : Grubbs Test
 - [`guidance_options()`](https://jentjr.github.io/manager/reference/guidance_options.md)
@@ -103,14 +123,24 @@
   : Major Ion Chemistry
 - [`manager()`](https://jentjr.github.io/manager/reference/manager.md) :
   Function to launch shiny app for MANAGER
+- [`matrix_data()`](https://jentjr.github.io/manager/reference/matrix_data.md)
+  : Extract Analysis Matrix
 - [`method()`](https://jentjr.github.io/manager/reference/method.md) :
   Return analytical methods
+- [`multivariate_analysis_metadata()`](https://jentjr.github.io/manager/reference/multivariate_analysis_metadata.md)
+  : Analysis Metadata
 - [`name_units()`](https://jentjr.github.io/manager/reference/name_units.md)
   : Return analyte display labels
 - [`nth_date()`](https://jentjr.github.io/manager/reference/nth_date.md)
   : Function to find the date for next n samples
 - [`ohio_data`](https://jentjr.github.io/manager/reference/ohio_data.md)
   : Groundwater quality data for the state of Ohio
+- [`pca_analysis()`](https://jentjr.github.io/manager/reference/pca_analysis.md)
+  : Principal Components Analysis
+- [`pca_loadings_plot()`](https://jentjr.github.io/manager/reference/pca_loadings_plot.md)
+  : PCA Loadings Plot
+- [`pca_loading_crossplot()`](https://jentjr.github.io/manager/reference/pca_loading_crossplot.md)
+  : PCA Loading Crossplot
 - [`piper_animate()`](https://jentjr.github.io/manager/reference/piper_animate.md)
   : Animate Piper Diagrams
 - [`piper_data()`](https://jentjr.github.io/manager/reference/piper_data.md)
@@ -165,6 +195,8 @@
   : Schoeller Diagram Data
 - [`schoeller_plot()`](https://jentjr.github.io/manager/reference/schoeller_plot.md)
   : Schoeller Diagram
+- [`scree_plot()`](https://jentjr.github.io/manager/reference/scree_plot.md)
+  : Scree Plot
 - [`select_statistical_method()`](https://jentjr.github.io/manager/reference/select_statistical_method.md)
   : Select a statistical method
 - [`series_plot()`](https://jentjr.github.io/manager/reference/series_plot.md)

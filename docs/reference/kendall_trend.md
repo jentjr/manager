@@ -97,8 +97,6 @@ For \`env_schema\` objects, the test is performed using:
 
 ``` r
 kendall_trend(gw)
-#> Warning: There were 290 nonfinite values in x : 290 NA's
-#> Warning: 290 observations with NA/NaN/Inf in 'x' and 'y' removed.
 #> 
 #> Results of Hypothesis Test
 #> --------------------------
@@ -110,9 +108,9 @@ kendall_trend(gw)
 #> Test Name:                       Kendall's Test for Trend
 #>                                  (with continuity correction)
 #> 
-#> Estimated Parameter(s):          tau       = -5.439909e-02
-#>                                  slope     = -1.891285e+03
-#>                                  intercept =  1.256181e+09
+#> Estimated Parameter(s):          tau       = -5.188773e-02
+#>                                  slope     = -1.144745e-02
+#>                                  intercept =  1.453908e+04
 #> 
 #> Estimation Method:               slope:      Theil/Sen Estimator
 #>                                  intercept:  Conover's Estimator
@@ -120,13 +118,11 @@ kendall_trend(gw)
 #> Data:                            y = df[[sample_date_col]]
 #>                                  x = df[[result_col]]     
 #> 
-#> Sample Size:                     5588
+#> Sample Size:                     5878
 #> 
-#> Number NA/NaN/Inf's:             290
+#> Test Statistic:                  z = -5.976001
 #> 
-#> Test Statistic:                  z = -6.109096
-#> 
-#> P-value:                         1.001968e-09
+#> P-value:                         2.286822e-09
 #> 
 #> Confidence Interval for:         slope
 #> 
@@ -137,16 +133,14 @@ kendall_trend(gw)
 #> 
 #> Confidence Level:                95%
 #> 
-#> Confidence Interval:             LCL = -8352.126
-#>                                  UCL =     0.000
+#> Confidence Interval:             LCL = -0.08603097
+#>                                  UCL =  0.00000000
 #> 
 
 kendall_trend(
   gw,
   conf.level = 0.90
 )
-#> Warning: There were 290 nonfinite values in x : 290 NA's
-#> Warning: 290 observations with NA/NaN/Inf in 'x' and 'y' removed.
 #> 
 #> Results of Hypothesis Test
 #> --------------------------
@@ -158,9 +152,9 @@ kendall_trend(
 #> Test Name:                       Kendall's Test for Trend
 #>                                  (with continuity correction)
 #> 
-#> Estimated Parameter(s):          tau       = -5.439909e-02
-#>                                  slope     = -1.891285e+03
-#>                                  intercept =  1.256181e+09
+#> Estimated Parameter(s):          tau       = -5.188773e-02
+#>                                  slope     = -1.144745e-02
+#>                                  intercept =  1.453908e+04
 #> 
 #> Estimation Method:               slope:      Theil/Sen Estimator
 #>                                  intercept:  Conover's Estimator
@@ -168,13 +162,11 @@ kendall_trend(
 #> Data:                            y = df[[sample_date_col]]
 #>                                  x = df[[result_col]]     
 #> 
-#> Sample Size:                     5588
+#> Sample Size:                     5878
 #> 
-#> Number NA/NaN/Inf's:             290
+#> Test Statistic:                  z = -5.976001
 #> 
-#> Test Statistic:                  z = -6.109096
-#> 
-#> P-value:                         1.001968e-09
+#> P-value:                         2.286822e-09
 #> 
 #> Confidence Interval for:         slope
 #> 
@@ -185,7 +177,7 @@ kendall_trend(
 #> 
 #> Confidence Level:                90%
 #> 
-#> Confidence Interval:             LCL = -7146.97
-#>                                  UCL =     0.00
+#> Confidence Interval:             LCL = -0.07435836
+#>                                  UCL =  0.00000000
 #> 
 ```

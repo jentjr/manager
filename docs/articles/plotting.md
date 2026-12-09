@@ -93,25 +93,25 @@ data(gw)
 
 gw
 #> # A tibble: 5,878 × 45
-#>    location_id param_name       sample_date         analysis_result default_unit
-#>  * <chr>       <chr>            <dttm>                        <dbl> <chr>       
-#>  1 MW-2        Magnesium, diss… 2008-10-28 00:00:00           36.3  mg/L        
-#>  2 MW-2        Sodium, dissolv… 2008-10-28 00:00:00           18.9  mg/L        
-#>  3 MW-2        Potassium, diss… 2008-10-28 00:00:00            0.5  mg/L        
-#>  4 MW-2        Chloride, total  2008-10-28 00:00:00           24.9  mg/L        
-#>  5 MW-2        Sulfate, total   2008-10-28 00:00:00          170    mg/L        
-#>  6 MW-2        Fluoride, total  2008-10-28 00:00:00            0.29 mg/L        
-#>  7 MW-2        Arsenic, dissol… 2008-10-28 00:00:00            1.9  ug/L        
-#>  8 MW-2        Barium, dissolv… 2008-10-28 00:00:00          107    ug/L        
-#>  9 MW-2        Beryllium, diss… 2008-10-28 00:00:00            0.5  ug/L        
-#> 10 MW-2        Boron, dissolved 2008-10-28 00:00:00            2.34 mg/L        
+#>    location_id param_name    sample_date analysis_result default_unit lt_measure
+#>  * <chr>       <chr>         <date>                <dbl> <chr>        <chr>     
+#>  1 MW-2        Magnesium, d… 2008-10-28            36.3  mg/L         NA        
+#>  2 MW-2        Sodium, diss… 2008-10-28            18.9  mg/L         NA        
+#>  3 MW-2        Potassium, d… 2008-10-28             0.5  mg/L         NA        
+#>  4 MW-2        Chloride, to… 2008-10-28            24.9  mg/L         NA        
+#>  5 MW-2        Sulfate, tot… 2008-10-28           170    mg/L         NA        
+#>  6 MW-2        Fluoride, to… 2008-10-28             0.29 mg/L         NA        
+#>  7 MW-2        Arsenic, dis… 2008-10-28             1.9  ug/L         NA        
+#>  8 MW-2        Barium, diss… 2008-10-28           107    ug/L         NA        
+#>  9 MW-2        Beryllium, d… 2008-10-28             0.5  ug/L         <         
+#> 10 MW-2        Boron, disso… 2008-10-28             2.34 mg/L         NA        
 #> # ℹ 5,868 more rows
-#> # ℹ 40 more variables: lt_measure <chr>, .analysis_result <dbl>,
-#> #   .analysis_unit <chr>, .censored <lgl>, .source_analyte <chr>,
-#> #   .normalized_input <chr>, .analyte <chr>, .analyte_id <chr>,
-#> #   .normalized_analyte <chr>, .fraction <chr>, .is_known_analyte <lgl>,
-#> #   .result_type <chr>, .detected <lgl>, .estimated <lgl>, .rejected <lgl>,
-#> #   .usable <lgl>, .original_lab_result <dbl>, .analysis_method <chr>, …
+#> # ℹ 39 more variables: .analysis_result <dbl>, .analysis_unit <chr>,
+#> #   .censored <lgl>, .source_analyte <chr>, .normalized_input <chr>,
+#> #   .analyte <chr>, .analyte_id <chr>, .normalized_analyte <chr>,
+#> #   .fraction <chr>, .is_known_analyte <lgl>, .result_type <chr>,
+#> #   .detected <lgl>, .estimated <lgl>, .rejected <lgl>, .usable <lgl>,
+#> #   .original_lab_result <dbl>, .analysis_method <chr>, …
 ```
 
 Because `gw` is already an `env_schema`, no additional mapping is
@@ -180,25 +180,25 @@ gw_schema <- env_schema(
 
 gw_schema
 #> # A tibble: 2,372 × 45
-#>    location_id param_name       sample_date         analysis_result default_unit
-#>  * <chr>       <chr>            <dttm>                        <dbl> <chr>       
-#>  1 MW-2        Magnesium, diss… 2008-10-28 00:00:00           36.3  mg/L        
-#>  2 MW-2        Sodium, dissolv… 2008-10-28 00:00:00           18.9  mg/L        
-#>  3 MW-2        Potassium, diss… 2008-10-28 00:00:00            0.5  mg/L        
-#>  4 MW-2        Chloride, total  2008-10-28 00:00:00           24.9  mg/L        
-#>  5 MW-2        Sulfate, total   2008-10-28 00:00:00          170    mg/L        
-#>  6 MW-2        Fluoride, total  2008-10-28 00:00:00            0.29 mg/L        
-#>  7 MW-2        Arsenic, dissol… 2008-10-28 00:00:00            1.9  ug/L        
-#>  8 MW-2        Barium, dissolv… 2008-10-28 00:00:00          107    ug/L        
-#>  9 MW-2        Beryllium, diss… 2008-10-28 00:00:00            0.5  ug/L        
-#> 10 MW-2        Boron, dissolved 2008-10-28 00:00:00            2.34 mg/L        
+#>    location_id param_name    sample_date analysis_result default_unit lt_measure
+#>  * <chr>       <chr>         <date>                <dbl> <chr>        <chr>     
+#>  1 MW-2        Magnesium, d… 2008-10-28            36.3  mg/L         NA        
+#>  2 MW-2        Sodium, diss… 2008-10-28            18.9  mg/L         NA        
+#>  3 MW-2        Potassium, d… 2008-10-28             0.5  mg/L         NA        
+#>  4 MW-2        Chloride, to… 2008-10-28            24.9  mg/L         NA        
+#>  5 MW-2        Sulfate, tot… 2008-10-28           170    mg/L         NA        
+#>  6 MW-2        Fluoride, to… 2008-10-28             0.29 mg/L         NA        
+#>  7 MW-2        Arsenic, dis… 2008-10-28             1.9  ug/L         NA        
+#>  8 MW-2        Barium, diss… 2008-10-28           107    ug/L         NA        
+#>  9 MW-2        Beryllium, d… 2008-10-28             0.5  ug/L         <         
+#> 10 MW-2        Boron, disso… 2008-10-28             2.34 mg/L         NA        
 #> # ℹ 2,362 more rows
-#> # ℹ 40 more variables: lt_measure <chr>, .analysis_result <dbl>,
-#> #   .analysis_unit <chr>, .censored <lgl>, .source_analyte <chr>,
-#> #   .normalized_input <chr>, .analyte <chr>, .analyte_id <chr>,
-#> #   .normalized_analyte <chr>, .fraction <chr>, .is_known_analyte <lgl>,
-#> #   .result_type <chr>, .detected <lgl>, .estimated <lgl>, .rejected <lgl>,
-#> #   .usable <lgl>, .original_lab_result <dbl>, .analysis_method <chr>, …
+#> # ℹ 39 more variables: .analysis_result <dbl>, .analysis_unit <chr>,
+#> #   .censored <lgl>, .source_analyte <chr>, .normalized_input <chr>,
+#> #   .analyte <chr>, .analyte_id <chr>, .normalized_analyte <chr>,
+#> #   .fraction <chr>, .is_known_analyte <lgl>, .result_type <chr>,
+#> #   .detected <lgl>, .estimated <lgl>, .rejected <lgl>, .usable <lgl>,
+#> #   .original_lab_result <dbl>, .analysis_method <chr>, …
 ```
 
 ## Time Series Plots
@@ -262,9 +262,20 @@ gw |>
   series_plot(
     plot_type = "combined"
     )
+#> $`Chloride, total`
 ```
 
 ![](plotting_files/figure-html/series-combined-1.png)
+
+    #> 
+    #> $`Sulfate, total`
+
+![](plotting_files/figure-html/series-combined-2.png)
+
+    #> 
+    #> $`Total Dissolved Solids`
+
+![](plotting_files/figure-html/series-combined-3.png)
 
 ### Standards Overlay
 
@@ -715,7 +726,7 @@ sessionInfo()
 #> [21] stringr_1.6.0      textshaping_1.1.0  vipor_0.4.7        htmltools_0.5.9   
 #> [25] sass_0.5.0         yaml_2.3.12        htmlTable_2.5.0    Formula_1.2-6     
 #> [29] pillar_1.11.1      pkgdown_2.2.1      jquerylib_0.1.4    cachem_1.1.0      
-#> [33] Hmisc_5.3-1        viridis_0.6.5      rpart_4.1.27       tidyselect_1.2.1  
+#> [33] viridis_0.6.5      Hmisc_5.3-1        rpart_4.1.27       tidyselect_1.2.1  
 #> [37] digest_0.6.39      stringi_1.8.9      purrr_1.2.2        labeling_0.4.3    
 #> [41] cowplot_1.2.0      fastmap_1.2.0      grid_4.6.2         colorspace_2.1-4  
 #> [45] cli_3.6.6          magrittr_2.0.5     base64enc_0.1-6    utf8_1.2.6        

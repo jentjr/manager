@@ -220,9 +220,6 @@ plots <- boxplot(
   analyte = param_name,
   result = analysis_result
 )
-#> Warning: 1 analytes were not found in analyte metadata.
-#> ℹ Nitrite + Nitrate, total
-#> ,
-#> ℹ 5851 analytical result value(s) have no source unit.
+#> ℹ 5878 analytical result value(s) have no source unit.
 #> ℹ The analyte lookup standard unit will be assumed.
 ```

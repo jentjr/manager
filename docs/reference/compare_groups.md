@@ -309,23 +309,23 @@ compare_groups(
 #> Warning: There were 7 warnings in `dplyr::mutate()`.
 #> The first warning was:
 #> ℹ In argument: `test = purrr::pmap(...)`.
-#> ℹ In group 13: `param_name = "Cobalt, Dis"`, `.analysis_unit = "ug/l"`.
+#> ℹ In group 13: `param_name = "Cobalt, Dis"`, `.analysis_unit = "ug/L"`.
 #> Caused by warning in `RET$pfunction()`:
 #> ! Completion with error > abseps
 #> ℹ Run dplyr::last_dplyr_warnings() to see the 6 remaining warnings.
 #> # A tibble: 49 × 5
 #>    param_name           .analysis_unit comparison_method     statistic   p_value
 #>    <chr>                <chr>          <chr>                     <dbl>     <dbl>
-#>  1 Magnesium, dissolved mg/l           anova                      19.8  2.71e-18
-#>  2 Sodium, dissolved    mg/l           anova                      45.5  4.70e-33
-#>  3 Potassium, dissolved mg/l           anova                      58.2  2.21e-38
-#>  4 Chloride, total      mg/l           anova                      45.2  5.25e-33
-#>  5 Sulfate, total       mg/l           anova                     145.   5.47e-61
-#>  6 Fluoride, total      mg/l           censored_nonparametr…      41.9  5.43e- 7
-#>  7 Arsenic, dissolved   ug/l           censored_nonparametr…     276.   6.73e-56
-#>  8 Barium, dissolved    ug/l           anova                      82.8  1.28e-46
-#>  9 Beryllium, dissolved ug/l           insufficient_data          NA   NA       
-#> 10 Boron, dissolved     ug/l           anova                     119.   9.03e-56
+#>  1 Magnesium, dissolved mg/L           anova                      19.8  2.71e-18
+#>  2 Sodium, dissolved    mg/L           anova                      45.5  4.70e-33
+#>  3 Potassium, dissolved mg/L           anova                      58.2  2.21e-38
+#>  4 Chloride, total      mg/L           anova                      45.2  5.25e-33
+#>  5 Sulfate, total       mg/L           anova                     145.   5.47e-61
+#>  6 Fluoride, total      mg/L           censored_nonparametr…      41.9  5.43e- 7
+#>  7 Arsenic, dissolved   ug/L           censored_nonparametr…     276.   6.73e-56
+#>  8 Barium, dissolved    ug/L           anova                      82.8  1.28e-46
+#>  9 Beryllium, dissolved ug/L           insufficient_data          NA   NA       
+#> 10 Boron, dissolved     ug/L           anova                     119.   9.03e-56
 #> # ℹ 39 more rows
 
 anova_test(
@@ -337,16 +337,16 @@ anova_test(
 #> # A tibble: 49 × 5
 #>    param_name           .analysis_unit comparison_method statistic   p_value
 #>    <chr>                <chr>          <chr>                 <dbl>     <dbl>
-#>  1 Magnesium, dissolved mg/l           anova              19.8     2.71 e-18
-#>  2 Sodium, dissolved    mg/l           anova              45.5     4.70 e-33
-#>  3 Potassium, dissolved mg/l           anova              58.2     2.21 e-38
-#>  4 Chloride, total      mg/l           anova              45.2     5.25 e-33
-#>  5 Sulfate, total       mg/l           anova             145.      5.47 e-61
-#>  6 Fluoride, total      mg/l           anova               1.08    3.77 e- 1
-#>  7 Arsenic, dissolved   ug/l           anova              24.0     2.83 e-21
-#>  8 Barium, dissolved    ug/l           anova              82.8     1.28 e-46
-#>  9 Beryllium, dissolved ug/l           anova               0.00605 1.000e+ 0
-#> 10 Boron, dissolved     ug/l           anova             119.      9.03 e-56
+#>  1 Magnesium, dissolved mg/L           anova              19.8     2.71 e-18
+#>  2 Sodium, dissolved    mg/L           anova              45.5     4.70 e-33
+#>  3 Potassium, dissolved mg/L           anova              58.2     2.21 e-38
+#>  4 Chloride, total      mg/L           anova              45.2     5.25 e-33
+#>  5 Sulfate, total       mg/L           anova             145.      5.47 e-61
+#>  6 Fluoride, total      mg/L           anova               1.08    3.77 e- 1
+#>  7 Arsenic, dissolved   ug/L           anova              24.0     2.83 e-21
+#>  8 Barium, dissolved    ug/L           anova              82.8     1.28 e-46
+#>  9 Beryllium, dissolved ug/L           anova               0.00605 1.000e+ 0
+#> 10 Boron, dissolved     ug/L           anova             119.      9.03 e-56
 #> # ℹ 39 more rows
 
 welch_test(
@@ -356,16 +356,16 @@ welch_test(
 #> # A tibble: 49 × 5
 #>    param_name           .analysis_unit comparison_method statistic   p_value
 #>    <chr>                <chr>          <chr>                 <dbl>     <dbl>
-#>  1 Magnesium, dissolved mg/l           welch              88.5     1.63 e-28
-#>  2 Sodium, dissolved    mg/l           welch             211.      4.41 e-39
-#>  3 Potassium, dissolved mg/l           welch             143.      3.89 e-33
-#>  4 Chloride, total      mg/l           welch             144.      1.32 e-34
-#>  5 Sulfate, total       mg/l           welch             660.      1.69 e-52
-#>  6 Fluoride, total      mg/l           welch               0.803   5.88 e- 1
-#>  7 Arsenic, dissolved   ug/l           welch              21.8     2.91 e-14
-#>  8 Barium, dissolved    ug/l           welch             223.      4.85 e-38
-#>  9 Beryllium, dissolved ug/l           welch               0.00545 1.000e+ 0
-#> 10 Boron, dissolved     ug/l           welch             275.      1.17 e-39
+#>  1 Magnesium, dissolved mg/L           welch              88.5     1.63 e-28
+#>  2 Sodium, dissolved    mg/L           welch             211.      4.41 e-39
+#>  3 Potassium, dissolved mg/L           welch             143.      3.89 e-33
+#>  4 Chloride, total      mg/L           welch             144.      1.32 e-34
+#>  5 Sulfate, total       mg/L           welch             660.      1.69 e-52
+#>  6 Fluoride, total      mg/L           welch               0.803   5.88 e- 1
+#>  7 Arsenic, dissolved   ug/L           welch              21.8     2.91 e-14
+#>  8 Barium, dissolved    ug/L           welch             223.      4.85 e-38
+#>  9 Beryllium, dissolved ug/L           welch               0.00545 1.000e+ 0
+#> 10 Boron, dissolved     ug/L           welch             275.      1.17 e-39
 #> # ℹ 39 more rows
 
 kruskal_test(
@@ -375,16 +375,16 @@ kruskal_test(
 #> # A tibble: 49 × 5
 #>    param_name           .analysis_unit comparison_method statistic   p_value
 #>    <chr>                <chr>          <chr>                 <dbl>     <dbl>
-#>  1 Magnesium, dissolved mg/l           kruskal             75.1    1.38 e-13
-#>  2 Sodium, dissolved    mg/l           kruskal            113.     2.77 e-21
-#>  3 Potassium, dissolved mg/l           kruskal            110.     8.74 e-21
-#>  4 Chloride, total      mg/l           kruskal            100.     8.53 e-19
-#>  5 Sulfate, total       mg/l           kruskal            121.     4.11 e-23
-#>  6 Fluoride, total      mg/l           kruskal             40.3    1.08 e- 6
-#>  7 Arsenic, dissolved   ug/l           kruskal             90.8    8.60 e-17
-#>  8 Barium, dissolved    ug/l           kruskal            106.     6.21 e-20
-#>  9 Beryllium, dissolved ug/l           kruskal              0.0445 1.000e+ 0
-#> 10 Boron, dissolved     ug/l           kruskal            128.     1.79 e-24
+#>  1 Magnesium, dissolved mg/L           kruskal             75.1    1.38 e-13
+#>  2 Sodium, dissolved    mg/L           kruskal            113.     2.77 e-21
+#>  3 Potassium, dissolved mg/L           kruskal            110.     8.74 e-21
+#>  4 Chloride, total      mg/L           kruskal            100.     8.53 e-19
+#>  5 Sulfate, total       mg/L           kruskal            121.     4.11 e-23
+#>  6 Fluoride, total      mg/L           kruskal             40.3    1.08 e- 6
+#>  7 Arsenic, dissolved   ug/L           kruskal             90.8    8.60 e-17
+#>  8 Barium, dissolved    ug/L           kruskal            106.     6.21 e-20
+#>  9 Beryllium, dissolved ug/L           kruskal              0.0445 1.000e+ 0
+#> 10 Boron, dissolved     ug/L           kruskal            128.     1.79 e-24
 #> # ℹ 39 more rows
 
 gw |>

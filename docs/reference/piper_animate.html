@@ -19,6 +19,7 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/env-schema.html">Working with env_schema</a></li>
+    <li><a class="dropdown-item" href="../articles/multivariate-analysis.html">Multivariate Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/plotting.html">Environmental Plotting System</a></li>
     <li><a class="dropdown-item" href="../articles/statistical-decision.html">Statistical Decision Guidance and Automated Method Selection</a></li>
   </ul></li>
@@ -44,7 +45,30 @@
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">piper_animate</span><span class="op">(</span><span class="va">df</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">piper_animate</span><span class="op">(</span></span>
+<span>  <span class="va">df</span>,</span>
+<span>  analyte_matching <span class="op">=</span> <span class="st">"strict"</span>,</span>
+<span>  x_cation <span class="op">=</span> <span class="st">"Calcium, dissolved"</span>,</span>
+<span>  y_cation <span class="op">=</span> <span class="st">"Magnesium, dissolved"</span>,</span>
+<span>  z_cation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Sodium, dissolved"</span>, <span class="st">"Potassium, dissolved"</span><span class="op">)</span>,</span>
+<span>  x_anion <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Chloride, total"</span>, <span class="st">"Fluoride, total"</span><span class="op">)</span>,</span>
+<span>  y_anion <span class="op">=</span> <span class="st">"Alkalinity, total (lab)"</span>,</span>
+<span>  z_anion <span class="op">=</span> <span class="st">"Sulfate, total"</span>,</span>
+<span>  scale_analyte <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  group_col <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  transparency <span class="op">=</span> <span class="fl">0.7</span>,</span>
+<span>  pnt_size <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  label_size <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  x_cation_label <span class="op">=</span> <span class="st">"Ca"</span>,</span>
+<span>  y_cation_label <span class="op">=</span> <span class="st">"Mg"</span>,</span>
+<span>  z_cation_label <span class="op">=</span> <span class="st">"Na + K"</span>,</span>
+<span>  x_anion_label <span class="op">=</span> <span class="st">"Cl + F"</span>,</span>
+<span>  y_anion_label <span class="op">=</span> <span class="st">"HCO[3] + CO[3]"</span>,</span>
+<span>  z_anion_label <span class="op">=</span> <span class="st">"SO4"</span>,</span>
+<span>  x_z_anion_label <span class="op">=</span> <span class="st">"SO4 + Cl + F"</span>,</span>
+<span>  x_y_cation_label <span class="op">=</span> <span class="st">"Ca + Mg"</span>,</span>
+<span>  title <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">

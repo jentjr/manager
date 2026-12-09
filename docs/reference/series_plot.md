@@ -37,7 +37,7 @@ series_plot(
   short_name = FALSE,
   pnt = 3,
   ncol = NULL,
-  plot_type = c("split", "combined"),
+  layout = c("analyte", "location", "combined"),
   ...
 )
 ```
@@ -122,8 +122,8 @@ series_plot(
 
 - background:
 
-  Optional vector containing a start date and end date used to shade a
-  background monitoring period.
+  Optional length-two Date vector (start date and end date) defining the
+  background monitoring period to be shaded on the plot.
 
 - standards:
 
@@ -142,16 +142,19 @@ series_plot(
 
   Number of facet columns.
 
-- plot_type:
+- layout:
 
-  Plot layout. One of \`"split"\` or \`"combined"\`.
+  Plot layout. One of \`"combined"\`, \`"analyte"\`, or \`"location"\`.
 
 ## Value
 
-If \`plot_type = "split"\`, a named list of ggplot objects, one per
+If \`layout = "analyte"\`, a named list of ggplot objects, one per
 analyte.
 
-If \`plot_type = "combined"\`, a single ggplot object.
+If \`layout = "location"\`, a named list of ggplot objects, one per
+location.
+
+If \`layout = "combined"\`, a single ggplot object.
 
 ## Details
 
@@ -171,9 +174,8 @@ analytical results.
 Data are grouped by analyte and location and displayed as chronological
 sampling records.
 
-In \`"split"\` mode, a separate plot is created for each analyte. In
-\`"combined"\` mode, all analytes are displayed on a single plot using
-colour to distinguish analytes.
+In \`"combined"\` mode, all analytes are displayed on a single plot
+using color to distinguish analytes.
 
 Non-detect observations are automatically distinguished from detected
 observations using symbol shape.
@@ -185,16 +187,20 @@ For \`env_schema\` objects, analyte, result, sample_date, unit,
 detection status, and location information are obtained directly from
 schema mappings and standardized analytical fields.
 
-## Plot Types
+## Plot Layout Types
 
-- split:
+- analyte:
 
   Produces a separate plot for each analyte.
+
+- location:
+
+  Produces a separate plot for each location.
 
 - combined:
 
   Produces a single plot containing all analytes with analytes
-  distinguished by colour.
+  distinguished by color.
 
 ## Trend Analysis
 
@@ -371,16 +377,20 @@ series_plot(
 
 #> 
 #> $`Chromium, dissolved`
+#> Warning: Removed 34 rows containing missing values or values outside the scale range
+#> (`geom_line()`).
 
 #> 
 #> $`Chromium, hexavalent`
 
 #> 
 #> $`Cobalt, Dis`
+#> Warning: Removed 16 rows containing missing values or values outside the scale range
+#> (`geom_line()`).
 
 #> 
 #> $`Copper, dissolved`
-#> Warning: Removed 40 rows containing missing values or values outside the scale range
+#> Warning: Removed 36 rows containing missing values or values outside the scale range
 #> (`geom_line()`).
 
 #> 
@@ -419,8 +429,6 @@ series_plot(
 
 #> 
 #> $`Lead, dissolved`
-#> Warning: Removed 92 rows containing missing values or values outside the scale range
-#> (`geom_line()`).
 
 #> 
 #> $`Magnesium, dissolved`
@@ -439,8 +447,6 @@ series_plot(
 
 #> 
 #> $`Nickel, dissolved`
-#> Warning: Removed 18 rows containing missing values or values outside the scale range
-#> (`geom_line()`).
 
 #> 
 #> $`Nitrate nitrogen, total`
@@ -503,10 +509,6 @@ series_plot(
 
 #> 
 #> $`Temperature (Celsius)`
-#> Warning: Removed 145 rows containing missing values or values outside the scale range
-#> (`geom_path()`).
-#> Warning: Removed 145 rows containing missing values or values outside the scale range
-#> (`geom_point()`).
 
 #> 
 #> $`Thallium, dissolved`
@@ -539,22 +541,75 @@ series_plot(
 
 #> 
 #> $`pH (field)`
-#> Warning: Removed 145 rows containing missing values or values outside the scale range
-#> (`geom_path()`).
-#> Warning: Removed 145 rows containing missing values or values outside the scale range
-#> (`geom_point()`).
 
 #> 
 
 series_plot(
   gw,
-  plot_type = "combined"
+  layout = "location"
 )
-#> Warning: Removed 290 rows containing missing values or values outside the scale range
-#> (`geom_path()`).
-#> Warning: Removed 290 rows containing missing values or values outside the scale range
-#> (`geom_point()`).
+#> $`MW-1`
+#> `geom_path()`: Each group consists of only one observation.
+#> ℹ Do you need to adjust the group aesthetic?
+#> `geom_path()`: Each group consists of only one observation.
+#> ℹ Do you need to adjust the group aesthetic?
+#> `geom_path()`: Each group consists of only one observation.
+#> ℹ Do you need to adjust the group aesthetic?
 
+#> 
+#> $`MW-2`
+#> `geom_path()`: Each group consists of only one observation.
+#> ℹ Do you need to adjust the group aesthetic?
+#> `geom_path()`: Each group consists of only one observation.
+#> ℹ Do you need to adjust the group aesthetic?
+#> `geom_path()`: Each group consists of only one observation.
+#> ℹ Do you need to adjust the group aesthetic?
+
+#> 
+#> $`MW-3`
+#> `geom_path()`: Each group consists of only one observation.
+#> ℹ Do you need to adjust the group aesthetic?
+#> `geom_path()`: Each group consists of only one observation.
+#> ℹ Do you need to adjust the group aesthetic?
+#> `geom_path()`: Each group consists of only one observation.
+#> ℹ Do you need to adjust the group aesthetic?
+
+#> 
+#> $`MW-4`
+#> `geom_path()`: Each group consists of only one observation.
+#> ℹ Do you need to adjust the group aesthetic?
+#> `geom_path()`: Each group consists of only one observation.
+#> ℹ Do you need to adjust the group aesthetic?
+
+#> 
+#> $`MW-5`
+#> `geom_path()`: Each group consists of only one observation.
+#> ℹ Do you need to adjust the group aesthetic?
+#> `geom_path()`: Each group consists of only one observation.
+#> ℹ Do you need to adjust the group aesthetic?
+
+#> 
+#> $`MW-6`
+#> `geom_path()`: Each group consists of only one observation.
+#> ℹ Do you need to adjust the group aesthetic?
+#> `geom_path()`: Each group consists of only one observation.
+#> ℹ Do you need to adjust the group aesthetic?
+
+#> 
+#> $`MW-7`
+#> `geom_path()`: Each group consists of only one observation.
+#> ℹ Do you need to adjust the group aesthetic?
+#> `geom_path()`: Each group consists of only one observation.
+#> ℹ Do you need to adjust the group aesthetic?
+
+#> 
+#> $`MW-8`
+#> `geom_path()`: Each group consists of only one observation.
+#> ℹ Do you need to adjust the group aesthetic?
+#> `geom_path()`: Each group consists of only one observation.
+#> ℹ Do you need to adjust the group aesthetic?
+
+#> 
 
 series_plot(
   gw,
@@ -734,24 +789,10 @@ series_plot(
 #> 
 #> $`Temperature (Celsius)`
 #> Warning: NaNs produced
+#> Warning: log-10 transformation introduced infinite values.
 #> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: Removed 145 rows containing missing values or values outside the scale range
-#> (`geom_path()`).
-#> Warning: Removed 145 rows containing missing values or values outside the scale range
+#> Warning: log-10 transformation introduced infinite values.
+#> Warning: Removed 1 row containing missing values or values outside the scale range
 #> (`geom_point()`).
 
 #> 
@@ -793,26 +834,6 @@ series_plot(
 
 #> 
 #> $`pH (field)`
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: Removed 145 rows containing missing values or values outside the scale range
-#> (`geom_path()`).
-#> Warning: Removed 145 rows containing missing values or values outside the scale range
-#> (`geom_point()`).
 
 #> 
 
@@ -978,10 +999,6 @@ series_plot(
 
 #> 
 #> $`Temperature (Celsius)`
-#> Warning: Removed 145 rows containing missing values or values outside the scale range
-#> (`geom_path()`).
-#> Warning: Removed 145 rows containing missing values or values outside the scale range
-#> (`geom_point()`).
 
 #> 
 #> $`Thallium, dissolved`
@@ -1012,10 +1029,6 @@ series_plot(
 
 #> 
 #> $`pH (field)`
-#> Warning: Removed 145 rows containing missing values or values outside the scale range
-#> (`geom_path()`).
-#> Warning: Removed 145 rows containing missing values or values outside the scale range
-#> (`geom_point()`).
 
 #> 
 
@@ -1176,10 +1189,6 @@ series_plot(
 
 #> 
 #> $`Temperature (Celsius)`
-#> Warning: Removed 145 rows containing missing values or values outside the scale range
-#> (`geom_path()`).
-#> Warning: Removed 145 rows containing missing values or values outside the scale range
-#> (`geom_point()`).
 
 #> 
 #> $`Thallium, dissolved`
@@ -1210,10 +1219,6 @@ series_plot(
 
 #> 
 #> $`pH (field)`
-#> Warning: Removed 145 rows containing missing values or values outside the scale range
-#> (`geom_path()`).
-#> Warning: Removed 145 rows containing missing values or values outside the scale range
-#> (`geom_point()`).
 
 #> 
 ```

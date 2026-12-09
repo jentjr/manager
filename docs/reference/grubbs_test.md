@@ -116,9 +116,6 @@ groups.
 
 ``` r
 grubbs_test(gw_data)
-#> Warning: 1 analytes were not found in analyte metadata.
-#> ℹ Nitrite + Nitrate, total
-#> ,
 #> ℹ 145 analytical result value(s) have no source unit.
 #> ℹ The analyte lookup standard unit will be assumed.
 #> Warning: There were 11 warnings in `dplyr::mutate()`.
