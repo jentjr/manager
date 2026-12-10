@@ -1730,6 +1730,103 @@ source_metadata <- function(x) {
 
   meta
 }
+
+#' Return hydrochemical analyte metadata
+#'
+#' Returns hydrochemical analyte metadata from an analyte
+#' lookup table.
+#'
+#' @param analyte_lookup An analyte lookup table.
+#'
+#' @return
+#' Tibble containing hydrochemical analyte metadata.
+#'
+#' @noRd
+.hydrochem_metadata <- function(
+  analyte_lookup = analyte_tbl
+) {
+  validate_analyte_tbl(
+    analyte_lookup
+  )
+
+  analyte_lookup |>
+    dplyr::filter(
+      is_hydrochem_major
+    )
+}
+
+#' Return hydrochemical analyte identifiers
+#'
+#' Returns canonical analyte identifiers used in core
+#' hydrochemical workflows.
+#'
+#' @param analyte_lookup An analyte lookup table.
+#'
+#' @return Character vector.
+#'
+#' @noRd
+.hydrochem_ids <- function(
+  analyte_lookup = analyte_tbl
+) {
+  .hydrochem_metadata(
+    analyte_lookup
+  ) |>
+    dplyr::pull(
+      analyte_id
+    ) |>
+    unique()
+}
+
+#' Return hydrochemical cation identifiers
+#'
+#' Returns canonical analyte identifiers corresponding to
+#' hydrochemical cations.
+#'
+#' @param analyte_lookup An analyte lookup table.
+#'
+#' @return Character vector.
+#'
+#' @noRd
+.cation_ids <- function(
+  analyte_lookup = analyte_tbl
+) {
+  .hydrochem_metadata(
+    analyte_lookup
+  ) |>
+    dplyr::filter(
+      is_cation
+    ) |>
+    dplyr::pull(
+      analyte_id
+    ) |>
+    unique()
+}
+
+#' Return hydrochemical anion identifiers
+#'
+#' Returns canonical analyte identifiers corresponding to
+#' hydrochemical anions.
+#'
+#' @param analyte_lookup An analyte lookup table.
+#'
+#' @return Character vector.
+#'
+#' @noRd
+.anion_ids <- function(
+  analyte_lookup = analyte_tbl
+) {
+  .hydrochem_metadata(
+    analyte_lookup
+  ) |>
+    dplyr::filter(
+      is_anion
+    ) |>
+    dplyr::pull(
+      analyte_id
+    ) |>
+    unique()
+}
+
 # -------------------------------------------------------------------------
 # Internal helpers
 # -------------------------------------------------------------------------
