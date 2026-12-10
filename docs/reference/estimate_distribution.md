@@ -71,8 +71,19 @@ the distribution evaluation result.
 
 - distribution_config:
 
-  Distribution-fitting configuration used during evaluation. This is a
-  named list of arguments passed to \[EnvStats::distChoose()\] or
+  Distribution-fitting configuration used during evaluation.
+
+  The configuration contains separate settings for parametric and
+  censored distribution fitting:
+
+           list(
+             parametric = list(...),
+             censored = list(...)
+           )
+         
+
+  Depending on the selected distribution method, the appropriate
+  configuration is supplied to \[EnvStats::distChoose()\] or
   \[EnvStats::distChooseCensored()\].
 
 - interval_config:

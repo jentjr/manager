@@ -10,9 +10,9 @@ estimation procedures ([Helsel 2012](#ref-helsel2012); [Helsel et al.
 2020](#ref-helsel2020)). Statistical methods that perform well under low
 censoring may become unreliable when censoring is extensive.
 
-The framework isinspired by recommendations commonly used in groundwater
-monitoring programs and EPA statistical guidance documents ([United
-States Environmental Protection Agency 2009](#ref-epa2009),
+The framework is inspired by recommendations commonly used in
+groundwater monitoring programs and EPA statistical guidance documents
+([United States Environmental Protection Agency 2009](#ref-epa2009),
 [1989](#ref-epa1989); [Interstate Technology and Regulatory Council
 2013](#ref-itrc2013)).
 
@@ -147,12 +147,15 @@ names(decision)
 Key recommendation fields include:
 
 - `censoring_class`
+- `decision_basis`
+- `comparison_method`
 - `distribution_method`
 - `trend_method`
 - `trend_guidance`
 - `censored_method`
 - `distribution_config`
 - `interval_config`
+- `interval_method`
 
 ## Censoring Classification
 
@@ -184,18 +187,21 @@ decisions |>
     trend_guidance,
     censored_method,
     interval_method,
-    comparison_method
+    comparison_method,
+    interval_method,
+    decision_basis
     )
 #> <statistical_decision>
-#> # A tibble: 4 × 10
+#> # A tibble: 4 × 11
 #>   percent_censored n_used n_detect censoring_class    distribution_method
 #>              <dbl>  <dbl>    <dbl> <chr>              <chr>              
 #> 1                5     20       19 low_censoring      parametric         
 #> 2               25     20       15 moderate_censoring ros_censored       
 #> 3               75     20        5 high_censoring     nonparametric      
 #> 4               95     20        1 extreme_censoring  descriptive_only   
-#> # ℹ 5 more variables: trend_method <chr>, trend_guidance <chr>,
-#> #   censored_method <chr>, interval_method <chr>, comparison_method <chr>
+#> # ℹ 6 more variables: trend_method <chr>, trend_guidance <chr>,
+#> #   censored_method <chr>, interval_method <chr>, comparison_method <chr>,
+#> #   decision_basis <chr>
 ```
 
 Under the default EPA profile:
@@ -294,6 +300,8 @@ The default configuration evaluates:
 
 - Normal
 - Lognormal
+- Gamma
+- Weibull
 
 distributions using
 [`EnvStats::distChoose()`](https://alexkowa.github.io/EnvStats/reference/distChoose.html).
@@ -379,6 +387,28 @@ statistical_decision(
 #> 1 descriptive_only
 ```
 
+## Comparison Recommendations
+
+| Condition          | Recommendation         |
+|--------------------|------------------------|
+| n_used \< 4        | insufficient_data      |
+| n_detect \< 4      | insufficient_data      |
+| low_censoring      | anova                  |
+| moderate_censoring | censored_nonparametric |
+| high_censoring     | censored_nonparametric |
+| extreme_censoring  | insufficient_data      |
+| all_nondetect      | insufficient_data      |
+
+    statistical_decision(
+      percent_censored = c(5, 35, 75, 95),
+      n_used = c(20,20,20,20),
+      n_detect = c(18,13,5,1)
+    ) |>
+      select(
+        censoring_class,
+        comparison_method
+      )
+
 ## Trend Recommendations
 
 Trend evaluations are based on a Mann-Kendall framework, a widely used
@@ -417,15 +447,21 @@ observations are available.
 
 #### Formal Trend Testing
 
-For datasets with at least five usable observations and low or moderate
-censoring, the framework returns:
+For datasets with at least five usable observations and low censoring,
+the framework recommends:
 
 ``` text
 trend_method = "mann_kendall"
 trend_guidance = "formal_trend_test"
 ```
 
-is recommended.
+For datasets with moderate or high censoring, the framework recommends
+censored Kendall methods:
+
+``` text
+trend_method = "censored_kendall"
+trend_guidance = "formal_trend_test"
+```
 
 #### Screening-Only Evaluation
 
@@ -473,7 +509,7 @@ statistical_decision(
 
 Expected
 
-    trend_method       = "mann_kendall"
+    trend_method       = "screening_only"
     trend_guidance     = "screening_only"
     comparison_method  = "insufficient_data"
 
@@ -517,12 +553,12 @@ recommended ([Helsel 2012](#ref-helsel2012); [Julian et al.
 
 The current recommendations are:
 
-| Censoring class    |
-|--------------------|
-| Low censoring      |
-| Moderate censoring |
-| High censoring     |
-| Extreme censoring  |
+| Censoring class    | censored_method  |
+|--------------------|------------------|
+| Low censoring      | standard         |
+| Moderate censoring | ros              |
+| High censoring     | nonparametric    |
+| Extreme censoring  | descriptive_only |
 
 These recommendations are automatically used by functions such as:
 

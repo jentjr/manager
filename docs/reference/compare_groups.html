@@ -219,12 +219,13 @@ procedure using [derive_decision()] and
 [statistical_decision()].</p>
 <p>Recommended methods are based primarily on the degree of censoring:</p>
 <ul><li><p>`anova` for low-censoring datasets</p></li>
-<li><p>`kruskal` for moderate or high censoring</p></li>
+<li><p>`censored nonparametric` for datasets with moderate or high censoring</p></li>
 <li><p>`insufficient_data` when too few observations are available</p></li>
 </ul><p>Explicit alternatives are available through:</p>
 <ul><li><p>[anova_test()]</p></li>
 <li><p>[welch_test()]</p></li>
 <li><p>[kruskal_test()]</p></li>
+<li><p>censored-data comparison procedures (`cenperm2`, `cenanova`)</p></li>
 </ul><p>Existing grouping created with [dplyr::group_by()] is respected.
 Comparisons are performed independently within each grouping level.</p>
 <p>For ungrouped `env_schema` objects, comparisons are performed
@@ -234,7 +235,7 @@ separately for each analyte and analysis unit.</p>
 <p>Automatic method selection follows the active
 [statistical_decision()] framework.</p>
 <p>Under the default EPA-style profile:</p>
-<table class="table table"><tr><td>Condition</td><td>Variance test</td><td>Recommendation</td><td>Method</td></tr><tr><td>&lt;15% censored</td><td>p &gt;= alpha</td><td>Equal variance</td><td>ANOVA</td></tr><tr><td>&lt;15% censored</td><td>p &lt; alpha</td><td>Unequal variance</td><td>Welch</td></tr><tr><td>15-90%</td><td>Not used</td><td>Nonparametric comparison</td><td>Kruskal-Wallis</td></tr><tr><td>&gt;=90%</td><td>Not used</td><td>Insufficient information</td><td>No comparison</td></tr></table><p>Comparisons require at least two distinct comparison groups.</p>
+<table class="table table"><tr><td>Condition</td><td>Additional criteria</td><td>Recommendation</td><td>Method</td></tr><tr><td>&lt;15% censored</td><td>Sufficient observations and detects</td><td>Parametric comparison</td><td>ANOVA</td></tr><tr><td>15-90% censored</td><td>Sufficient observations and detects</td><td>Censored-data comparison</td><td>censored_nonparametric</td></tr><tr><td>&gt;=90% censored</td><td>Not applicable</td><td>Insufficient information</td><td>No comparison</td></tr><tr><td>Too few observations or detects</td><td>Not applicable</td><td>Insufficient information</td><td>No comparison</td></tr></table><p>Comparisons require at least two distinct comparison groups.</p>
 <p>If the comparison variable contains only one level,
 test statistics and p-values are returned as `NA`.</p>
 <p>The comparison variable cannot also be an active grouping variable.</p>
@@ -255,8 +256,11 @@ are performed.</p>
 <p>compares locations separately within each well classification.</p>
 <p>Under the default EPA-style guidance profile,
 `compare_groups()` recommends classical ANOVA for low-censored
-datasets and Kruskal-Wallis tests for datasets with moderate
-or high censoring.</p>
+datasets and censored-data nonparametric comparison procedures
+for datasets with moderate or high censoring.</p>
+<p>The censored-data recommendation is implemented using
+`cenperm2()` for two-group comparisons and `cenanova()`
+for comparisons involving three or more groups.</p>
 <p>Explicit method-selection functions are available for users who
 wish to override the automatic recommendation framework:</p>
 <ul><li><p>[anova_test()]</p></li>

@@ -111,11 +111,21 @@ with the distribution evaluation result.</p>
 <dd><p>Recommended censored-data handling method.</p></dd>
 
 
-  <dt>distribution_config</dt>
-<dd><p>Distribution-fitting configuration used during evaluation.
-    This is a named list of arguments passed to
-    [EnvStats::distChoose()] or
-    [EnvStats::distChooseCensored()].</p></dd>
+<dt>distribution_config</dt>
+<dd><p>Distribution-fitting configuration used during evaluation.</p>
+<p>The configuration contains separate settings for
+ parametric and censored distribution fitting:</p>
+<p></p><div class="sourceCode"><pre><code><span></span>
+<span>     <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>       parametric <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>,</span>
+<span>       censored <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span>
+<span>     <span class="op">)</span></span>
+<span>   </span></code></pre></div>
+
+<p>Depending on the selected distribution method,
+ the appropriate configuration is supplied to
+ [EnvStats::distChoose()] or
+ [EnvStats::distChooseCensored()].</p></dd>
 
 
   <dt>interval_config</dt>

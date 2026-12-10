@@ -95,9 +95,13 @@ The returned object contains:
 ## Details
 
 This function implements a rule-based statistical decision framework for
-environmental monitoring data. Recommendations are based on the
-percentage of censored observations and the number of observations
-available for evaluation.
+environmental monitoring data. Recommendations are based on:
+
+- number of usable observations
+
+- number of detected observations
+
+- percentage censored
 
 Returned guidance can be used to select:
 

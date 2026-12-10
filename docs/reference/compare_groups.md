@@ -175,7 +175,8 @@ Recommended methods are based primarily on the degree of censoring:
 
 - \`anova\` for low-censoring datasets
 
-- \`kruskal\` for moderate or high censoring
+- \`censored nonparametric\` for datasets with moderate or high
+  censoring
 
 - \`insufficient_data\` when too few observations are available
 
@@ -186,6 +187,8 @@ Explicit alternatives are available through:
 - \[welch_test()\]
 
 - \[kruskal_test()\]
+
+- censored-data comparison procedures (\`cenperm2\`, \`cenanova\`)
 
 Existing grouping created with \[dplyr::group_by()\] is respected.
 Comparisons are performed independently within each grouping level.
@@ -198,13 +201,13 @@ framework.
 
 Under the default EPA-style profile:
 
-|                |               |                          |                |
-|----------------|---------------|--------------------------|----------------|
-| Condition      | Variance test | Recommendation           | Method         |
-| \<15% censored | p \>= alpha   | Equal variance           | ANOVA          |
-| \<15% censored | p \< alpha    | Unequal variance         | Welch          |
-| 15-90%         | Not used      | Nonparametric comparison | Kruskal-Wallis |
-| \>=90%         | Not used      | Insufficient information | No comparison  |
+|  |  |  |  |
+|----|----|----|----|
+| Condition | Additional criteria | Recommendation | Method |
+| \<15% censored | Sufficient observations and detects | Parametric comparison | ANOVA |
+| 15-90% censored | Sufficient observations and detects | Censored-data comparison | censored_nonparametric |
+| \>=90% censored | Not applicable | Insufficient information | No comparison |
+| Too few observations or detects | Not applicable | Insufficient information | No comparison |
 
 Comparisons require at least two distinct comparison groups.
 
@@ -231,8 +234,13 @@ compares locations separately within each analyte.
 compares locations separately within each well classification.
 
 Under the default EPA-style guidance profile, \`compare_groups()\`
-recommends classical ANOVA for low-censored datasets and Kruskal-Wallis
-tests for datasets with moderate or high censoring.
+recommends classical ANOVA for low-censored datasets and censored-data
+nonparametric comparison procedures for datasets with moderate or high
+censoring.
+
+The censored-data recommendation is implemented using \`cenperm2()\` for
+two-group comparisons and \`cenanova()\` for comparisons involving three
+or more groups.
 
 Explicit method-selection functions are available for users who wish to
 override the automatic recommendation framework:
