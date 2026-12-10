@@ -475,6 +475,10 @@ analyte_tbl <- tibble::tribble(
 
     is_major_ion = analyte_group == "Major Ions",
 
+    is_cation = ion_class == "cation",
+
+    is_anion = ion_class == "anion",
+
     is_trace_metal = analyte_group == "Trace Metals",
 
     is_radionuclide = analyte_group == "Radionuclides",
@@ -492,6 +496,42 @@ analyte_tbl <- tibble::tribble(
         "conductivity",
         "temperature"
       ),
+
+    is_hydrochem_major = analyte_id %in%
+      c(
+        "calcium",
+        "magnesium",
+        "sodium",
+        "potassium",
+        "chloride",
+        "sulfate",
+        "bicarbonate"
+      ),
+
+    hydrochem_component = dplyr::case_when(
+      analyte_id == "calcium" ~
+        "calcium",
+
+      analyte_id == "magnesium" ~
+        "magnesium",
+
+      analyte_id == "sodium" ~
+        "sodium",
+
+      analyte_id == "potassium" ~
+        "potassium",
+
+      analyte_id == "chloride" ~
+        "chloride",
+
+      analyte_id == "sulfate" ~
+        "sulfate",
+
+      analyte_id == "bicarbonate" ~
+        "alkalinity",
+
+      TRUE ~ NA_character_
+    ),
 
     regulatory_class = dplyr::case_when(
       is_field_parameter ~ "Field Parameters",
@@ -519,7 +559,11 @@ analyte_tbl <- tibble::tribble(
     charge,
     molecular_weight,
     meq_factor,
+    is_cation,
+    is_anion,
     is_major_ion,
+    is_hydrochem_major,
+    hydrochem_component,
     is_trace_metal,
     is_radionuclide,
     is_general_chemistry,

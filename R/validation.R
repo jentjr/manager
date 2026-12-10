@@ -796,7 +796,11 @@ validate_analyte_tbl <- function(x) {
     "short_name",
     "std_unit",
     "analyte_group",
-    "fractionable"
+    "fractionable",
+    "is_cation",
+    "is_anion",
+    "is_hydrochem_major",
+    "hydrochem_component"
   )
 
   .validate_required_cols(x, required)
@@ -833,6 +837,18 @@ validate_analyte_tbl <- function(x) {
     rlang::abort("`fractionable` must be logical.")
   }
 
+  if (!is.logical(x$is_cation)) {
+    rlang::abort("`is_cation` must be logical.")
+  }
+
+  if (!is.logical(x$is_anion)) {
+    rlang::abort("`is_anion` must be logical.")
+  }
+
+  if (!is.logical(x$is_hydrochem_major)) {
+    rlang::abort("`is_hydrochem_major` must be logical.")
+  }
+
   if (anyNA(x$fractionable)) {
     rlang::abort("`fractionable` cannot contain NA values.")
   }
@@ -847,6 +863,21 @@ validate_analyte_tbl <- function(x) {
       )
     }
   }
+
+  allowed_roles <- c(
+    "calcium",
+    "magnesium",
+    "sodium",
+    "potassium",
+    "chloride",
+    "sulfate",
+    "alkalinity"
+  )
+
+  all(
+    is.na(x$hydrochem_component) |
+      x$hydrochem_component %in% allowed_roles
+  )
 
   invalid_units <- !.is_valid_unit(x$std_unit)
 
