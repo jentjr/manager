@@ -12,18 +12,17 @@ piper_plot(df, ...)
 
 \method{piper_plot}{env_schema}(
   df,
-  analyte_matching = c("strict", "exact", "normalized"),
-  x_cation = "Calcium, dissolved",
+  x_cation = "calcium",
   x_cation_label = "Ca",
-  y_cation = "Magnesium, dissolved",
+  y_cation = "magnesium",
   y_cation_label = "Mg",
-  z_cation = c("Sodium, dissolved", "Potassium, dissolved"),
+  z_cation = c("sodium", "potassium"),
   z_cation_label = "Na + K",
-  x_anion = c("Chloride, total", "Fluoride, total"),
+  x_anion = c("chloride", "fluoride"),
   x_anion_label = "Cl + F",
-  y_anion = "Alkalinity, total (lab)",
+  y_anion = "bicarbonate",
   y_anion_label = "HCO[3] + CO[3]",
-  z_anion = "Sulfate, total",
+  z_anion = "sulfate",
   z_anion_label = "SO4",
   x_z_anion_label = "SO4 + Cl + F",
   x_y_cation_label = "Ca + Mg",
@@ -50,9 +49,6 @@ piper_plot(df, ...)
 \item{unit}{Reporting unit column.}
 
 \item{sample_date}{Sample date column.}
-
-\item{analyte_matching}{Analyte matching strategy used to resolve
-analyte names. One of `"exact"`, `"strict"`, or `"normalized"`.}
 
 \item{x_cation}{Character vector identifying analytes representing
 calcium.}
@@ -90,7 +86,7 @@ Piper diamond.}
 \item{x_y_cation_label}{Label displayed on the upper-right side of
 the Piper diamond.}
 
-\item{scale_analyte}{Optional analyte used to scale point size.}
+\item{scale_analyte}{Optional canonical analyte identifier used to scale point size.}
 
 \item{group_col}{Optional column used to assign point shape.}
 
@@ -131,26 +127,6 @@ coordinates before plotting.
 For `env_schema` objects, analyte, result, unit, sample_date, and
 location fields are obtained directly from schema mappings.
 }
-\section{Analyte Matching}{
-
-
-\describe{
-  \item{exact}{
-  Uses analyte names exactly as reported.
-  }
-
-  \item{strict}{
-  Applies text normalization while preserving analytical
-  distinctions such as dissolved versus total fractions.
-  }
-
-  \item{normalized}{
-  Resolves analyte aliases to canonical analyte names using
-  package analyte metadata.
-  }
-}
-}
-
 \section{Validation}{
 
 
@@ -158,7 +134,6 @@ Input data are validated for:
 
 \itemize{
   \item required major ions;
-  \item analyte resolution;
   \item supported analytical units;
   \item duplicate analyte measurements;
   \item completeness of major-ion chemistry.
@@ -169,11 +144,6 @@ Input data are validated for:
 data(gw)
 
 piper_plot(gw)
-
-piper_plot(
-  gw,
-  analyte_matching = "normalized"
-)
 
 piper_plot(
   gw,

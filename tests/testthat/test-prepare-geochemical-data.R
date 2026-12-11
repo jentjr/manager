@@ -21,11 +21,11 @@ make_geo_data <- function() {
     ),
 
     param_name = c(
-      "Calcium, dissolved",
-      "Calcium, dissolved",
-      "Magnesium, dissolved",
-      "Sodium, dissolved",
-      "Iron, dissolved"
+      "Calcium",
+      "Calcium",
+      "Magnesium",
+      "Sodium",
+      "Iron"
     ),
 
     analysis_result = c(
@@ -60,60 +60,66 @@ make_geo_schema <- function() {
 test_that("requires env_schema input", {
   expect_error(
     .prepare_geochemical_data(
-      tibble::tibble(),
-      analytes = "Calcium, dissolved"
+      tibble::tibble()
     ),
     "env_schema"
   )
 })
 
-test_that("filters requested analytes", {
+test_that("filters requested analyte identifiers", {
   out <- .prepare_geochemical_data(
     make_geo_schema(),
-    analytes = c(
-      "Calcium, dissolved",
-      "Magnesium, dissolved"
+    analyte_ids = c(
+      "calcium",
+      "magnesium"
     )
   )
 
-  expected <- .resolve_geochemical_analytes(
+  expect_setequal(
+    unique(out$.analyte_id),
     c(
-      "Calcium, dissolved",
-      "Magnesium, dissolved"
+      "calcium",
+      "magnesium"
     )
-  )
-
-  expect_true(
-    all(
-      out$analyte %in% expected
-    )
-  )
-
-  expect_equal(
-    sort(unique(out$analyte)),
-    sort(expected)
   )
 })
 
-test_that("additional analytes are included", {
+test_that("multiple analyte identifiers are retained", {
   out <- .prepare_geochemical_data(
     make_geo_schema(),
-    analytes = "Calcium, dissolved",
-    additional_analytes = "Magnesium, dissolved"
+    analyte_ids = c(
+      "calcium",
+      "magnesium",
+      "sodium"
+    )
+  )
+
+  expect_setequal(
+    unique(out$.analyte_id),
+    c(
+      "calcium",
+      "magnesium",
+      "sodium"
+    )
+  )
+})
+
+test_that("unknown analyte identifiers return zero rows", {
+  out <- .prepare_geochemical_data(
+    make_geo_schema(),
+    analyte_ids = "imaginary_analyte"
   )
 
   expect_equal(
-    length(
-      unique(out$analyte)
-    ),
-    2
+    nrow(out),
+    0
   )
 })
 
 test_that("duplicate analytes are averaged", {
   out <- .prepare_geochemical_data(
     make_geo_schema(),
-    analytes = "Calcium, dissolved"
+    analyte_ids = "calcium"
   )
 
   expect_equal(
@@ -136,7 +142,7 @@ test_that("aggregation occurs within location and date", {
       sample_date = as.Date(
         "2024-01-01"
       ),
-      param_name = "Calcium, dissolved",
+      param_name = "Calcium",
       analysis_result = 200,
       default_unit = "mg/L"
     )
@@ -153,7 +159,7 @@ test_that("aggregation occurs within location and date", {
 
   out <- .prepare_geochemical_data(
     x,
-    analytes = "Calcium, dissolved"
+    analyte_ids = "calcium"
   )
 
   expect_equal(
@@ -162,10 +168,27 @@ test_that("aggregation occurs within location and date", {
   )
 })
 
+test_that("returns one row per analyte identifier location and date", {
+  out <- .prepare_geochemical_data(
+    make_geo_schema()
+  )
+
+  expect_equal(
+    nrow(out),
+    dplyr::n_distinct(
+      paste(
+        out$.analyte_id,
+        out$location_id,
+        out$sample_date
+      )
+    )
+  )
+})
+
 test_that("returns analysis result column", {
   out <- .prepare_geochemical_data(
     make_geo_schema(),
-    analytes = "Calcium, dissolved"
+    analyte_ids = "calcium"
   )
 
   expect_true(
@@ -177,7 +200,7 @@ test_that("returns analysis result column", {
 test_that("returns analysis unit column", {
   out <- .prepare_geochemical_data(
     make_geo_schema(),
-    analytes = "Calcium, dissolved"
+    analyte_ids = "calcium"
   )
 
   expect_true(
@@ -189,7 +212,7 @@ test_that("returns analysis unit column", {
 test_that("returns analyte column", {
   out <- .prepare_geochemical_data(
     make_geo_schema(),
-    analytes = "Calcium, dissolved"
+    analyte_ids = "calcium"
   )
 
   expect_true(
@@ -198,24 +221,22 @@ test_that("returns analyte column", {
   )
 })
 
-test_that("analyte column contains resolved analytes", {
+test_that("returns analyte identifier column", {
   out <- .prepare_geochemical_data(
     make_geo_schema(),
-    analytes = "Calcium, dissolved"
+    analyte_ids = "calcium"
   )
 
-  expect_equal(
-    unique(out$analyte),
-    .resolve_geochemical_analytes(
-      "Calcium, dissolved"
-    )
+  expect_true(
+    ".analyte_id" %in%
+      names(out)
   )
 })
 
 test_that("analysis units remain standardized", {
   out <- .prepare_geochemical_data(
     make_geo_schema(),
-    analytes = "Calcium, dissolved"
+    analyte_ids = "calcium"
   )
 
   expect_equal(
@@ -226,62 +247,19 @@ test_that("analysis units remain standardized", {
   )
 })
 
-test_that("supports exact matching", {
-  expect_no_error(
-    .prepare_geochemical_data(
-      make_geo_schema(),
-      analytes = "Calcium, dissolved",
-      analyte_matching = "exact"
-    )
-  )
-})
-
-test_that("supports strict matching", {
-  expect_no_error(
-    .prepare_geochemical_data(
-      make_geo_schema(),
-      analytes = "Calcium, dissolved",
-      analyte_matching = "strict"
-    )
-  )
-})
-
-test_that("supports normalized matching", {
-  expect_no_error(
-    .prepare_geochemical_data(
-      make_geo_schema(),
-      analytes = "Calcium, dissolved",
-      analyte_matching = "normalized"
-    )
-  )
-})
-
-test_that("unknown analytes return zero rows", {
+test_that("preserves env_schema structure", {
   out <- .prepare_geochemical_data(
-    make_geo_schema(),
-    analytes = "Imaginary Analyte"
+    make_geo_schema()
   )
 
-  expect_equal(
-    nrow(out),
-    0
+  expect_s3_class(
+    out,
+    "env_schema"
   )
-})
 
-test_that("multiple requested analytes are retained", {
-  out <- .prepare_geochemical_data(
-    make_geo_schema(),
-    analytes = c(
-      "Calcium, dissolved",
-      "Magnesium, dissolved",
-      "Sodium, dissolved"
+  expect_no_error(
+    validate_env_schema(
+      out
     )
-  )
-
-  expect_equal(
-    length(
-      unique(out$analyte)
-    ),
-    3
   )
 })

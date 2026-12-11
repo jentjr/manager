@@ -4,13 +4,27 @@ majorIonsUI <- function(id) {
   bslib::page_sidebar(
     sidebar = bslib::sidebar(
       h4(
-        "Major Ions"
+        "Sample Filters"
       ),
 
-      checkboxInput(
-        ns("show_complete_only"),
-        "Complete Chemistry Only",
-        value = FALSE
+      pickerInput(
+        ns("locations"),
+        "Locations",
+        multiple = TRUE
+      ),
+
+      dateRangeInput(
+        ns("dates"),
+        "Sample Dates"
+      ),
+
+      radioButtons(
+        ns("completeness"),
+        "Chemistry",
+        c(
+          "All Samples",
+          "Complete Chemistry Only"
+        )
       )
     ),
 

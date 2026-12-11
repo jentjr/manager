@@ -505,6 +505,7 @@ analyte_tbl <- tibble::tribble(
         "potassium",
         "chloride",
         "sulfate",
+        "fluoride",
         "bicarbonate"
       ),
 
@@ -523,6 +524,9 @@ analyte_tbl <- tibble::tribble(
 
       analyte_id == "chloride" ~
         "chloride",
+
+      analyte_id == "fluoride" ~
+        "fluoride",
 
       analyte_id == "sulfate" ~
         "sulfate",

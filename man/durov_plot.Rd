@@ -10,12 +10,7 @@ durov_plot(df, ...)
 
 \method{durov_plot}{data.frame}(df, location, analyte, result, unit, sample_date, ...)
 
-\method{durov_plot}{env_schema}(
-  df,
-  analyte_matching = c("normalized", "strict", "exact"),
-  title = NULL,
-  ...
-)
+\method{durov_plot}{env_schema}(df, title = NULL, ...)
 }
 \arguments{
 \item{df}{A data frame or `env_schema` object.}
@@ -31,9 +26,6 @@ durov_plot(df, ...)
 \item{unit}{Reporting unit column.}
 
 \item{sample_date}{Sample date column.}
-
-\item{analyte_matching}{Analyte matching strategy. One of
-`"exact"`, `"strict"`, or `"normalized"`.}
 
 \item{title}{Optional plot title.}
 }
@@ -85,27 +77,6 @@ For `env_schema` objects, analyte, result, unit, sample_date,
 and location fields are obtained directly from schema
 mappings.
 }
-\section{Analyte Matching}{
-
-
-\describe{
-
-  \item{exact}{
-  Uses analyte names exactly as reported.
-  }
-
-  \item{strict}{
-  Applies text normalization while preserving analytical
-  distinctions such as dissolved versus total fractions.
-  }
-
-  \item{normalized}{
-  Resolves analyte aliases to canonical analyte names using
-  package analyte metadata.
-  }
-}
-}
-
 \section{Interpretation}{
 
 
@@ -131,7 +102,6 @@ Input data are validated for:
 
 \itemize{
   \item major-ion chemistry availability;
-  \item analyte resolution;
   \item supported analytical units;
   \item successful conversion to milliequivalents;
   \item completeness of major-ion chemistry.
@@ -142,11 +112,6 @@ Input data are validated for:
 data(gw)
 
 durov_plot(gw)
-
-durov_plot(
-  gw,
-  analyte_matching = "normalized"
-)
 
 durov_plot(
   gw,

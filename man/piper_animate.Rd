@@ -6,13 +6,12 @@
 \usage{
 piper_animate(
   df,
-  analyte_matching = "strict",
-  x_cation = "Calcium, dissolved",
-  y_cation = "Magnesium, dissolved",
-  z_cation = c("Sodium, dissolved", "Potassium, dissolved"),
-  x_anion = c("Chloride, total", "Fluoride, total"),
-  y_anion = "Alkalinity, total (lab)",
-  z_anion = "Sulfate, total",
+  x_cation = "calcium",
+  y_cation = "magnesium",
+  z_cation = c("sodium", "potassium"),
+  x_anion = c("chloride", "fluoride"),
+  y_anion = "bicarbonate",
+  z_anion = "sulfate",
   scale_analyte = NULL,
   group_col = NULL,
   transparency = 0.7,
@@ -40,8 +39,6 @@ piper_animate(
     \item{\code{result}}{Analytical result column.}
     \item{\code{unit}}{Reporting unit column.}
     \item{\code{sample_date}}{Sample date column.}
-    \item{\code{analyte_matching}}{Analyte matching strategy used to resolve
-analyte names. One of `"exact"`, `"strict"`, or `"normalized"`.}
     \item{\code{x_cation}}{Character vector identifying analytes representing
 calcium.}
     \item{\code{y_cation}}{Character vector identifying analytes representing
@@ -64,7 +61,7 @@ sulfate.}
 Piper diamond.}
     \item{\code{x_y_cation_label}}{Label displayed on the upper-right side of
 the Piper diamond.}
-    \item{\code{scale_analyte}}{Optional analyte used to scale point size.}
+    \item{\code{scale_analyte}}{Optional canonical analyte identifier used to scale point size.}
     \item{\code{group_col}}{Optional column used to assign point shape.}
     \item{\code{transparency}}{Point transparency.}
     \item{\code{pnt_size}}{Point size when size scaling is not used.}

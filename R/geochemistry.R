@@ -1,9 +1,125 @@
-#' Major Ion Chemistry
+#' Geochemistry Summary
+#'
+#' Creates a sample-level hydrochemical summary by combining
+#' major-ion component concentrations and charge-balance
+#' calculations.
+#'
+#' @return
+#' A data frame containing one record per location and
+#' sample-date combination.
+#'
+#' Returned variables includemajor-ion component concentrations (meq/L):
+#'
+#' \itemize{
+#'   \item calcium;
+#'   \item magnesium;
+#'   \item sodium;
+#'   \item potassium;
+#'   \item sodium_potassium;
+#'   \item chloride;
+#'   \item sulfate;
+#'   \item alkalinity;
+#'   \item complete_chemistry;
+#'   \item total_cations;
+#'   \item total_anions;
+#'   \item charge_balance_pct;
+#'   \item charge_balance_abs;
+#'   \item charge_balance_status.
+#' }
+#'
+#' @export
+geochemistry_summary <- function(df, ...) {
+  UseMethod("geochemistry_summary")
+}
+
+#' @rdname geochemistry_summary
+#'
+#' @param df A data frame or env_schema object.
+#'
+#' @export
+geochemistry_summary.data.frame <- function(
+  df,
+  location,
+  analyte,
+  result,
+  unit,
+  sample_date,
+  ...
+) {
+  df <- env_schema(
+    df,
+    location = {{ location }},
+    analyte = {{ analyte }},
+    result = {{ result }},
+    unit = {{ unit }},
+    sample_date = {{ sample_date }}
+  )
+
+  geochemistry_summary(
+    df,
+    ...
+  )
+}
+
+
+#' @rdname geochemistry_summary
+#'
+#' @param df A data frame or env_schema object.
+#'
+#' @details
+#' Geochemistry summaries combine:
+#'
+#' \itemize{
+#'   \item major-ion component concentrations;
+#'   \item chemistry completeness evaluation;
+#'   \item total cation and anion charge;
+#'   \item ionic charge-balance calculations.
+#' }
+#'
+#' One record is returned per
+#' location/sample-date combination.
+#'
+#' @return
+#' A data frame containing sample-level geochemical summaries.
+#'
+#' @export
+geochemistry_summary.env_schema <- function(
+  df,
+  ...
+) {
+  validate_env_schema(df)
+
+  chemistry_df <-
+    .prepare_hydrochemical_schema(
+      df
+    )
+
+  major <-
+    .calculate_major_ions(
+      chemistry_df
+    )
+
+  balance <-
+    .calculate_charge_balance(
+      chemistry_df
+    )
+
+  dplyr::left_join(
+    major,
+    balance,
+    by = c(
+      location_var(df),
+      sample_date_var(df)
+    )
+  )
+}
+
+#' Prepare Hydrochemistry Data
 #'
 #' Extracts, standardizes, and converts major-ion chemistry data for
 #' hydrogeochemical analysis.
 #'
-#' `major_ion_chemistry()` is an S3 generic that supports both raw
+#' `prepare_hydrochemical_data()` is an S3 generic that supports both raw
 #' data frames and `env_schema` objects.
 #'
 #' For data frames, environmental column mappings must be supplied.
@@ -24,16 +140,16 @@
 #' @examples
 #' data(gw)
 #'
-#' chem <- major_ion_chemistry(gw)
+#' chem <- prepare_hydrochemical_data(gw)
 #'
 #' chem
 #'
 #' @export
-major_ion_chemistry <- function(df, ...) {
-  UseMethod("major_ion_chemistry")
+prepare_hydrochemical_data <- function(df, ...) {
+  UseMethod("prepare_hydrochemical_data")
 }
 
-#' @rdname major_ion_chemistry
+#' @rdname prepare_hydrochemical_data
 #'
 #' @param location Location identifier column.
 #' @param analyte Analyte column.
@@ -42,13 +158,13 @@ major_ion_chemistry <- function(df, ...) {
 #' @param sample_date Sample date column.
 #'
 #' @details
-#' For data frames, `major_ion_chemistry()` first converts the
+#' For data frames, `prepare_hydrochemical_data()` first converts the
 #' supplied data to an `env_schema` object using the specified
 #' column mappings and then dispatches to
-#' [major_ion_chemistry.env_schema()].
+#' [prepare_hydrochemical_data.env_schema()].
 #'
 #' @export
-major_ion_chemistry.data.frame <- function(
+prepare_hydrochemical_data.data.frame <- function(
   df,
   location,
   analyte,
@@ -66,55 +182,29 @@ major_ion_chemistry.data.frame <- function(
     sample_date = {{ sample_date }}
   )
 
-  major_ion_chemistry(
+  prepare_hydrochemical_data(
     df,
     ...
   )
 }
 
-#' @rdname major_ion_chemistry
-#'
-#' @param analytes Major-ion analytes to retain.
-#'
-#' @param analyte_matching Analyte matching strategy. One of
-#' `"exact"`, `"strict"`, or `"normalized"`.
+#' @rdname prepare_hydrochemical_data
 #'
 #' @details
-#' `major_ion_chemistry()` serves as the primary preprocessing
+#' `prepare_hydrochemical_data()` serves as the primary preprocessing
 #' function for geochemical analyses and diagrams.
 #'
 #' The function:
 #'
 #' \itemize{
-#'   \item resolves analyte names;
-#'   \item filters requested analytes;
-#'   \item consolidates duplicate measurements;
-#'   \item standardizes analytical metadata;
+#'   \item select hydrochemical analytes;
+#'   \item aggregates duplicate measurements;
 #'   \item converts concentrations to milliequivalents per liter
 #'   (meq/L).
 #' }
 #'
 #' Duplicate measurements within a location and sample-date
 #' combination are averaged prior to conversion.
-#'
-#' @section Analyte Matching:
-#'
-#' \describe{
-#'
-#'   \item{exact}{
-#'   Uses analyte names exactly as reported.
-#'   }
-#'
-#'   \item{strict}{
-#'   Applies text normalization while preserving analytical
-#'   distinctions such as dissolved versus total fractions.
-#'   }
-#'
-#'   \item{normalized}{
-#'   Resolves analyte aliases to canonical analyte names using
-#'   package analyte metadata.
-#'   }
-#' }
 #'
 #' @section Output Structure:
 #'
@@ -128,42 +218,37 @@ major_ion_chemistry.data.frame <- function(
 #' @examples
 #' data(gw)
 #'
-#' major_ion_chemistry(gw)
-#'
-#' major_ion_chemistry(
-#'   gw,
-#'   analyte_matching = "normalized"
-#' )
+#' prepare_hydrochemical_data(gw)
 #'
 #' @export
-major_ion_chemistry.env_schema <- function(
+prepare_hydrochemical_data.env_schema <- function(
   df,
-  analytes = c(
-    "Calcium, dissolved",
-    "Magnesium, dissolved",
-    "Sodium, dissolved",
-    "Potassium, dissolved",
-    "Chloride, total",
-    "Sulfate, total",
-    "Alkalinity, total (lab)"
-  ),
-  analyte_matching = c(
-    "exact",
-    "strict",
-    "normalized"
-  ),
   ...
 ) {
   validate_env_schema(df)
 
-  analyte_matching <- rlang::arg_match(
-    analyte_matching
+  .prepare_hydrochemical_schema(
+    df = df
   )
+}
 
-  .prepare_major_ion_chemistry(
-    df = df,
-    analytes = analytes,
-    analyte_matching = analyte_matching
+#' Determine major-ion chemistry completeness
+#'
+#' @noRd
+.major_ion_completeness <- function(
+  components
+) {
+  stats::complete.cases(
+    components[,
+      c(
+        "calcium",
+        "magnesium",
+        "sodium_potassium",
+        "chloride",
+        "sulfate",
+        "alkalinity"
+      )
+    ]
   )
 }
 
@@ -227,9 +312,6 @@ major_ions.data.frame <- function(
 
 #' @rdname major_ions
 #'
-#' @param analyte_matching Analyte matching strategy. One of
-#' `"exact"`, `"strict"`, or `"normalized"`.
-#'
 #' @details
 #' Major-ion concentrations are calculated from analytical results
 #' converted to milliequivalents per liter (meq/L).
@@ -247,6 +329,11 @@ major_ions.data.frame <- function(
 #'   \item `chloride`
 #'   \item `sulfate`
 #'   \item `alkalinity`
+#'   \item `complete_chemistry`
+#'   Logical indicator showing whether all major ions
+#'   required for hydrochemical interpretation are
+#'   available for the sample.
+#'
 #' }
 #'
 #' All concentrations are expressed in milliequivalents per liter
@@ -260,27 +347,11 @@ major_ions.data.frame <- function(
 #' @export
 major_ions.env_schema <- function(
   df,
-  analyte_matching = c(
-    "exact",
-    "strict",
-    "normalized"
-  ),
   ...
 ) {
   validate_env_schema(df)
 
-  analyte_matching <- rlang::arg_match(
-    analyte_matching
-  )
-
-  chemistry_df <- .prepare_major_ion_chemistry(
-    df = df,
-    analyte_matching = analyte_matching
-  )
-
-  .calculate_major_ions(
-    chemistry_df
-  )
+  df |> .prepare_hydrochemical_schema() |> .calculate_major_ions()
 }
 
 #' Charge Balance Calculation
@@ -309,7 +380,9 @@ major_ions.env_schema <- function(
 #'   \item sample dates;
 #'   \item total cations (meq/L);
 #'   \item total anions (meq/L);
-#'   \item charge balance percentage.
+#'   \item charge_balance_pct;
+#'   \item charge_balance_abs;
+#'   \item charge_balance_status.
 #' }
 #'
 #' @examples
@@ -359,9 +432,6 @@ charge_balance.data.frame <- function(
 
 #' @rdname charge_balance
 #'
-#' @param analyte_matching Analyte matching strategy. One of
-#' `"exact"`, `"strict"`, or `"normalized"`.
-#'
 #' @details
 #' Charge balance is calculated from the sum of major dissolved
 #' cations and anions after conversion to milliequivalents per liter
@@ -395,24 +465,6 @@ charge_balance.data.frame <- function(
 #' For `env_schema` objects, analyte, result, unit, sample_date, and
 #' location fields are obtained directly from schema mappings.
 #'
-#' @section Analyte Matching:
-#'
-#' \describe{
-#'   \item{exact}{
-#'   Uses analyte names exactly as reported.
-#'   }
-#'
-#'   \item{strict}{
-#'   Applies text normalization while preserving analytical
-#'   distinctions such as dissolved versus total fractions.
-#'   }
-#'
-#'   \item{normalized}{
-#'   Resolves analyte aliases to canonical analyte names using
-#'   package analyte metadata.
-#'   }
-#' }
-#'
 #' @section Output Structure:
 #'
 #' One record is returned for each unique location and sample-date
@@ -443,6 +495,9 @@ charge_balance.data.frame <- function(
 #'   should be reviewed.
 #'   }
 #' }
+#' Samples lacking sufficient major-ion chemistry are
+#' assigned a charge_balance_status value of
+#' `"Incomplete"`.
 #'
 #' These thresholds should be interpreted in the context of project
 #' objectives, laboratory methods, and sample chemistry.
@@ -464,35 +519,16 @@ charge_balance.data.frame <- function(
 #'
 #' charge_balance(gw)
 #'
-#' charge_balance(
-#'   gw,
-#'   analyte_matching = "normalized"
-#' )
-#'
 #' @export
 charge_balance.env_schema <- function(
   df,
-  analyte_matching = c(
-    "exact",
-    "strict",
-    "normalized"
-  ),
   ...
 ) {
   validate_env_schema(df)
 
-  analyte_matching <- rlang::arg_match(
-    analyte_matching
-  )
-
-  chemistry_df <- .prepare_major_ion_chemistry(
-    df = df,
-    analyte_matching = analyte_matching
-  )
-
-  .calculate_charge_balance(
-    chemistry_df
-  )
+  df |>
+    .prepare_hydrochemical_schema() |>
+    .calculate_charge_balance()
 }
 
 #' Piper Diagram Coordinates
@@ -577,23 +613,18 @@ piper_data.data.frame <- function(
 #' @export
 piper_data.env_schema <- function(
   df,
-  analyte_matching = c(
-    "strict",
-    "exact",
-    "normalized"
-  ),
-  x_cation = "Calcium, dissolved",
-  y_cation = "Magnesium, dissolved",
+  x_cation = "calcium",
+  y_cation = "magnesium",
   z_cation = c(
-    "Sodium, dissolved",
-    "Potassium, dissolved"
+    "sodium",
+    "potassium"
   ),
   x_anion = c(
-    "Chloride, total",
-    "Fluoride, total"
+    "chloride",
+    "fluoride"
   ),
-  y_anion = "Alkalinity, total (lab)",
-  z_anion = "Sulfate, total",
+  y_anion = "bicarbonate",
+  z_anion = "sulfate",
   scale_analyte = NULL,
   ...
 ) {
@@ -601,7 +632,6 @@ piper_data.env_schema <- function(
 
   .transform_piper_data(
     df = df,
-    analyte_matching = analyte_matching,
     x_cation = x_cation,
     y_cation = y_cation,
     z_cation = z_cation,
@@ -665,9 +695,6 @@ durov_data.data.frame <- function(
 
 #' @rdname durov_data
 #'
-#' @param analyte_matching Analyte matching strategy. One of
-#' `"exact"`, `"strict"`, or `"normalized"`.
-#'
 #' @details
 #' Major-ion concentrations are converted to normalized ionic
 #' percentages and transformed into Durov projection coordinates.
@@ -694,27 +721,13 @@ durov_data.data.frame <- function(
 #' @export
 durov_data.env_schema <- function(
   df,
-  analyte_matching = c(
-    "normalized",
-    "strict",
-    "exact"
-  ),
   ...
 ) {
   validate_env_schema(df)
 
-  analyte_matching <- rlang::arg_match(
-    analyte_matching
-  )
-
-  chemistry_df <- .prepare_major_ion_chemistry(
-    df = df,
-    analyte_matching = analyte_matching
-  )
-
-  .transform_durov_data(
-    chemistry_df
-  )
+  df |>
+    .prepare_hydrochemical_schema() |>
+    .transform_durov_data()
 }
 
 #' Schoeller Diagram Data
@@ -775,9 +788,6 @@ schoeller_data.data.frame <- function(
 
 #' @rdname schoeller_data
 #'
-#' @param analyte_matching Analyte matching strategy. One of
-#' `"exact"`, `"strict"`, or `"normalized"`.
-#'
 #' @details
 #' Major-ion concentrations are converted to milliequivalents per
 #' liter (meq/L) and transformed into the categorical structure
@@ -821,34 +831,18 @@ schoeller_data.data.frame <- function(
 #' @examples
 #' data(gw)
 #'
-#' schoeller <- schoeller_data(gw)
-#'
-#' schoeller
+#' schoeller_data(gw)
 #'
 #' @export
 schoeller_data.env_schema <- function(
   df,
-  analyte_matching = c(
-    "exact",
-    "strict",
-    "normalized"
-  ),
   ...
 ) {
   validate_env_schema(df)
 
-  analyte_matching <- rlang::arg_match(
-    analyte_matching
-  )
-
-  chemistry_df <- .prepare_major_ion_chemistry(
-    df = df,
-    analyte_matching = analyte_matching
-  )
-
-  .transform_schoeller_data(
-    chemistry_df
-  )
+  df |>
+    .prepare_hydrochemical_schema() |>
+    .transform_schoeller_data()
 }
 
 #' Stiff Diagram Coordinates
@@ -939,52 +933,13 @@ stiff_data.data.frame <- function(
 #' @export
 stiff_data.env_schema <- function(
   df,
-  analyte_matching = c(
-    "exact",
-    "strict",
-    "normalized"
-  ),
-  calcium = "Calcium, dissolved",
-  magnesium = "Magnesium, dissolved",
-  sodium = "Sodium, dissolved",
-  potassium = "Potassium, dissolved",
-  chloride = "Chloride, total",
-  sulfate = "Sulfate, total",
-  alkalinity = "Alkalinity, total (lab)",
   scale_analyte = NULL,
   ...
 ) {
   validate_env_schema(df)
 
-  analyte_matching <- rlang::arg_match(
-    analyte_matching
-  )
-  chemistry_df <- .prepare_major_ion_chemistry(
-    df = df,
-    analyte_matching = analyte_matching,
-    analytes = c(
-      calcium,
-      magnesium,
-      sodium,
-      potassium,
-      chloride,
-      sulfate,
-      alkalinity
-    )
-  )
-
-  scale_df <- NULL
-
-  if (!is.null(scale_analyte)) {
-    scale_df <- .prepare_geochemical_data(
-      df = df,
-      analytes = scale_analyte
-    )
-  }
-
   .transform_stiff_data(
-    chemistry_df = chemistry_df,
-    scale_df = scale_df,
+    df = df,
     scale_analyte = scale_analyte
   )
 }
@@ -1006,6 +961,34 @@ stiff_data.env_schema <- function(
       "sodium",
       "potassium"
     ),
+
+    chloride = "chloride",
+
+    sulfate = "sulfate",
+
+    alkalinity = "bicarbonate"
+  )
+}
+
+#' Hydrochem components
+#'
+#' @noRd
+.hydrochem_components <- function() {
+  list(
+    calcium = "calcium",
+
+    magnesium = "magnesium",
+
+    sodium = "sodium",
+
+    potassium = "potassium",
+
+    sodium_potassium = c(
+      "sodium",
+      "potassium"
+    ),
+
+    fluoride = "fluoride",
 
     chloride = "chloride",
 
@@ -1148,32 +1131,64 @@ stiff_data.env_schema <- function(
 .calculate_charge_balance <- function(
   chemistry_df
 ) {
-  totals <- .create_geochemical_components(
-    chemistry_df,
-
-    list(
-      total_cations = c(
-        "calcium",
-        "magnesium",
-        "sodium",
-        "potassium"
-      ),
-
-      total_anions = c(
-        "chloride",
-        "sulfate",
-        "bicarbonate"
-      )
-    ),
-
-    value_col = analysis_result_meq_var()
+  major <- .calculate_major_ions(
+    chemistry_df
   )
 
-  totals |>
+  location_col <- location_var(chemistry_df)
+  sample_date_col <- sample_date_var(chemistry_df)
+
+  major |>
     dplyr::mutate(
-      charge_balance_pct = 100 *
-        (total_cations - total_anions) /
-        (total_cations + total_anions)
+      total_cations = calcium +
+        magnesium +
+        sodium_potassium,
+
+      total_anions = chloride +
+        sulfate +
+        alkalinity,
+
+      charge_balance_pct = dplyr::if_else(
+        complete_chemistry &
+          (total_cations + total_anions) > 0,
+        100 * (total_cations - total_anions) / (total_cations + total_anions),
+        NA_real_
+      ),
+
+      charge_balance_abs = abs(
+        charge_balance_pct
+      ),
+
+      charge_balance_status = dplyr::case_when(
+        !complete_chemistry ~ "Incomplete",
+        !is.finite(charge_balance_abs) ~ "Incomplete",
+
+        charge_balance_abs >= 10 |
+          dplyr::near(
+            charge_balance_abs,
+            10,
+            tol = 1e-8
+          ) ~ "Review",
+
+        charge_balance_abs >= 5 |
+          dplyr::near(
+            charge_balance_abs,
+            5,
+            tol = 1e-8
+          ) ~ "Acceptable",
+
+        TRUE ~ "Excellent"
+      )
+    ) |>
+    dplyr::select(
+      dplyr::all_of(
+        c(location_col, sample_date_col)
+      ),
+      total_cations,
+      total_anions,
+      charge_balance_pct,
+      charge_balance_abs,
+      charge_balance_status
     )
 }
 
@@ -1195,11 +1210,25 @@ stiff_data.env_schema <- function(
 .calculate_major_ions <- function(
   chemistry_df
 ) {
-  .create_geochemical_components(
+  result <- .create_geochemical_components(
     chemistry_df,
     .major_ion_components(),
     value_col = analysis_result_meq_var()
   )
+
+  result |>
+    dplyr::mutate(
+      complete_chemistry = .major_ion_completeness(
+        dplyr::pick(
+          calcium,
+          magnesium,
+          sodium_potassium,
+          chloride,
+          sulfate,
+          alkalinity
+        )
+      )
+    )
 }
 
 #' Calculate ternary plotting coordinates
@@ -1331,20 +1360,15 @@ stiff_data.env_schema <- function(
 
 #' Prepare geochemical chemistry data
 #'
-#' Resolves analyte names, standardizes analytical results,
-#' consolidates duplicate analyte measurements, and returns a
-#' standardized chemistry data set suitable for geochemical
-#' calculations and visualization.
+#' Filter, standardize, and summarize geochemical analytes.
 #'
-#' Results are grouped by location, sample date, analyte, and
-#' canonical analyte identifier.
+#' Results are grouped by location, sample date, and canonical
+#' analyte identifier.
 #'
 #' Duplicate measurements within a sample are averaged.
 #'
 #' @param df An env_schema object.
-#' @param analytes Target analytes to retain.
-#' @param additional_analytes Optional additional analytes.
-#' @param analyte_matching Analyte matching strategy.
+#' @param analyte_ids Canonical analyte identifiers to retain.
 #'
 #' @return
 #' A standardized env_schema object containing only the requested
@@ -1353,28 +1377,18 @@ stiff_data.env_schema <- function(
 #' @section Processing Steps:
 #'
 #' \itemize{
-#'   \item analyte names are resolved;
-#'   \item requested analytes are filtered;
-#'   \item duplicate measurements are summarized;
-#'   \item standardized analytical fields are preserved;
+#'   \item requested analyte identifiers are filtered;
+#'   \item duplicate measurements are consolidated;
+#'   \item analytical results are summarized;
+#'   \item analytical metadata are preserved;
 #'   \item schema metadata are restored.
 #' }
 #'
 #' @noRd
 .prepare_geochemical_data <- function(
   df,
-  analytes,
-  additional_analytes = NULL,
-  analyte_matching = c(
-    "exact",
-    "strict",
-    "normalized"
-  )
+  analyte_ids = NULL
 ) {
-  analyte_matching <- rlang::arg_match(
-    analyte_matching
-  )
-
   if (!inherits(df, "env_schema")) {
     rlang::abort(
       "df must inherit from 'env_schema'."
@@ -1385,59 +1399,50 @@ stiff_data.env_schema <- function(
 
   location_col <- location_var(df)
   sample_date_col <- sample_date_var(df)
+  analyte_col <- analyte_var(df)
   analyte_id_col <- analyte_id_var()
 
-  analytes <- unique(
-    c(
-      analytes,
-      additional_analytes
+  out <- df
+
+  if (!is.null(analyte_ids)) {
+    analyte_ids <- unique(
+      analyte_ids
     )
-  )
 
-  resolved_analytes <- .resolve_geochemical_analytes(
-    analytes,
-    analyte_matching
-  )
+    out <- out |>
+      dplyr::filter(
+        .data[[analyte_id_col]] %in%
+          analyte_ids
+      )
+  }
 
-  display_analyte <- analysis_analyte(
-    df,
-    analyte_matching = analyte_matching
-  )
-
-  canonical_id <- analyte_id(df)
-
-  out <- df |>
-    dplyr::mutate(
-      analyte = display_analyte,
-      !!analyte_id_col := canonical_id
-    ) |>
-    dplyr::filter(
-      analyte %in% resolved_analytes
-    ) |>
+  out <- out |>
     dplyr::group_by(
       .data[[location_col]],
       .data[[sample_date_col]],
-      analyte,
       .data[[analyte_id_col]]
     ) |>
     dplyr::summarise(
-      .original_lab_result = mean(
-        .original_lab_result,
-        na.rm = TRUE
+      !!analyte_col := dplyr::first(
+        .data[[analyte_col]]
+      ),
+
+      .original_lab_result = .safe_mean(
+        .original_lab_result
       ),
 
       .original_lab_unit = dplyr::first(
         .original_lab_unit
       ),
 
-      .analysis_result = mean(
-        .analysis_result,
-        na.rm = TRUE
+      .analysis_result = .safe_mean(
+        .analysis_result
       ),
 
       .analysis_unit = dplyr::first(
         .analysis_unit
       ),
+
       .detected = any(
         .detected,
         na.rm = TRUE
@@ -1471,7 +1476,25 @@ stiff_data.env_schema <- function(
   )
 }
 
-#' Prepare major-ion chemistry
+#' Prepare chemistry category data
+#'
+#' @param df An env_schema object.
+#' @param analyte_ids Analyte identifiers to retain.
+#'
+#' @return env_schema
+#'
+#' @noRd
+.prepare_chemistry_category <- function(
+  df,
+  analyte_ids
+) {
+  .prepare_geochemical_data(
+    df,
+    analyte_ids = analyte_ids
+  )
+}
+
+#' Prepare major ion chemistry data
 #'
 #' Extracts major-ion analytes, standardizes analytical results,
 #' and converts concentrations to milliequivalents per liter
@@ -1481,45 +1504,71 @@ stiff_data.env_schema <- function(
 #' charge-balance calculations and geochemical diagrams.
 #'
 #' @param df An env_schema object.
-#' @param analytes Major-ion analytes to retain.
-#' @param analyte_matching Analyte matching strategy.
+#' @param analyte_ids Major-ion analytes to retain.
 #'
 #' @return
 #' An env_schema object containing standardized major-ion chemistry
 #' data expressed in milliequivalents per liter (meq/L).
 #'
 #' @noRd
-.prepare_major_ion_chemistry <- function(
-  df,
-  analytes = c(
-    "Calcium, dissolved",
-    "Magnesium, dissolved",
-    "Sodium, dissolved",
-    "Potassium, dissolved",
-    "Chloride, total",
-    "Sulfate, total",
-    "Alkalinity, total (lab)"
-  ),
-  analyte_matching = c(
-    "exact",
-    "strict",
-    "normalized"
-  )
+.prepare_hydrochemical_schema <- function(
+  df
 ) {
-  analyte_matching <- rlang::arg_match(
-    analyte_matching
-  )
-
-  out <- .prepare_geochemical_data(
-    df = df,
-    analytes = analytes,
-    analyte_matching = analyte_matching
+  .prepare_chemistry_category(
+    df,
+    analyte_ids = .hydrochem_ids()
   ) |>
     convert_analytes_to_meq()
+}
 
-  .restore_geochemical_schema(
-    out,
-    df
+#' Prepare Trace Metal Chemistry Data
+#'
+#' @param df An env_schema object.
+#' @param analyte_ids Analyte identifiers to retain.
+#'
+#' @return env_schema
+#'
+#' @noRd
+.prepare_trace_metal_data <- function(
+  df
+) {
+  .prepare_chemistry_category(
+    df,
+    analyte_ids = .trace_metal_ids()
+  )
+}
+
+#' Prepare Radionuclide Chemistry Data
+#'
+#' @param df An env_schema object.
+#' @param analyte_ids Analyte identifiers to retain.
+#'
+#' @return env_schema
+#'
+#' @noRd
+.prepare_radionuclide_data <- function(
+  df
+) {
+  .prepare_chemistry_category(
+    df,
+    analyte_ids = .radionuclide_ids()
+  )
+}
+
+#' Prepare General Chemistry Data
+#'
+#' @param df An env_schema object.
+#' @param analyte_ids Analyte identifiers to retain.
+#'
+#' @return env_schema
+#'
+#' @noRd
+.prepare_general_chemistry_data <- function(
+  df
+) {
+  .prepare_chemistry_category(
+    df,
+    analyte_ids = .general_chemistry_ids()
   )
 }
 
@@ -1528,52 +1577,9 @@ stiff_data.env_schema <- function(
 .count_incomplete_major_chemistry <- function(
   chemistry_df
 ) {
-  components <- .create_geochemical_components(
-    chemistry_df,
-    .major_ion_components()
-  )
+  major <- .calculate_major_ions(chemistry_df)
 
-  sum(
-    !stats::complete.cases(
-      components[,
-        c(
-          "calcium",
-          "magnesium",
-          "sodium_potassium",
-          "chloride",
-          "sulfate",
-          "alkalinity"
-        )
-      ]
-    )
-  )
-}
-
-#' Resolve geochemical analyte names
-#'
-#' Resolves user-specified analyte names according to the selected
-#' matching strategy and returns unique canonical analyte names.
-#'
-#' @param analytes Character vector of requested analytes.
-#' @param analyte_matching Analyte matching strategy.
-#'
-#' @return
-#' Character vector of resolved analyte names.
-#'
-#' @noRd
-.resolve_geochemical_analytes <- function(
-  analytes,
-  analyte_matching = c(
-    "exact",
-    "strict",
-    "normalized"
-  )
-) {
-  .resolve_analyte_name(
-    analytes,
-    analyte_matching = analyte_matching
-  ) |>
-    unique()
+  sum(!major$complete_chemistry)
 }
 
 #' Transform chemistry data for Piper diagrams
@@ -1586,32 +1592,22 @@ stiff_data.env_schema <- function(
 #' percentages before coordinate transformation.
 #'
 #' @param df Environmental chemistry data.
-#' @param analyte_matching Analyte matching strategy.
 #' @param x_cation,y_cation,z_cation Cation components.
 #' @param x_anion,y_anion,z_anion Anion components.
-#' @param scale_analyte Optional analyte used for point scaling.
+#' @param scale_analyte Optional canonical analyte identifier used for point scaling.
 #'
 #' @return
 #' A data frame containing Piper plotting coordinates and optional
 #' scaling variables.
 #'
-#'
 #' @details
-#' Requested analytes are resolved according to the selected
-#' analyte-matching strategy during chemistry preparation.
 #' Geochemical component aggregation and Piper-coordinate
-#' calculations are subsequently performed using canonical
-#' analyte identifiers (`analyte_id`) to ensure consistent
-#' behavior across matching modes.
+#' calculations are performed using canonical analyte identifiers
+#' (`analyte_id`) to ensure consistent behavior across matching modes.
 #'
 #' @noRd
 .transform_piper_data <- function(
   df,
-  analyte_matching = c(
-    "strict",
-    "exact",
-    "normalized"
-  ),
   x_cation,
   y_cation,
   z_cation,
@@ -1622,64 +1618,26 @@ stiff_data.env_schema <- function(
 ) {
   validate_env_schema(df)
 
+  if (
+    !is.null(scale_analyte) &&
+      length(scale_analyte) != 1
+  ) {
+    rlang::abort(
+      paste(
+        "`scale_analyte` must be a single canonical analyte identifier."
+      )
+    )
+  }
+
   location_col <- location_var(df)
   sample_date_col <- sample_date_var(df)
-
-  analyte_matching <- rlang::arg_match(
-    analyte_matching
-  )
-
-  # ---------------------------------------------------
-  # Resolve requested analytes
-  # ---------------------------------------------------
-
-  x_cation_resolved <- .resolve_geochemical_analytes(
-    x_cation,
-    analyte_matching
-  )
-
-  y_cation_resolved <- .resolve_geochemical_analytes(
-    y_cation,
-    analyte_matching
-  )
-
-  z_cation_resolved <- .resolve_geochemical_analytes(
-    z_cation,
-    analyte_matching
-  )
-
-  x_anion_resolved <- .resolve_geochemical_analytes(
-    x_anion,
-    analyte_matching
-  )
-
-  y_anion_resolved <- .resolve_geochemical_analytes(
-    y_anion,
-    analyte_matching
-  )
-
-  z_anion_resolved <- .resolve_geochemical_analytes(
-    z_anion,
-    analyte_matching
-  )
-
-  requested_analytes <- unique(c(
-    x_cation_resolved,
-    y_cation_resolved,
-    z_cation_resolved,
-    x_anion_resolved,
-    y_anion_resolved,
-    z_anion_resolved
-  ))
 
   # ---------------------------------------------------
   # Build chemistry data
   # ---------------------------------------------------
 
-  chemistry_df <- .prepare_major_ion_chemistry(
-    df = df,
-    analytes = requested_analytes,
-    analyte_matching = analyte_matching
+  chemistry_df <- .prepare_hydrochemical_schema(
+    df = df
   )
 
   n_missing <- .count_incomplete_major_chemistry(
@@ -1695,86 +1653,15 @@ stiff_data.env_schema <- function(
     )
   }
 
-  analyte_col <- analyte_var(
-    chemistry_df
-  )
-
-  analyte_id_col <- analyte_id_var()
-
-  # ---------------------------------------------------
-  # Resolve plotting components to analyte IDs
-  # ---------------------------------------------------
-  #
-  # Geochemical preprocessing uses analyte matching to
-  # identify and retain the requested analytical results.
-  #
-  # Subsequent Piper calculations operate on canonical
-  # analyte identifiers rather than matched analyte names.
-  #
-  # This separation is important because analyte matching
-  # may resolve user-supplied analytes to names such as:
-  #
-  #   calcium::dissolved
-  #   chloride::total
-  #
-  # whereas geochemical component aggregation operates on
-  # analyte_id values such as:
-  #
-  #   calcium
-  #   chloride
-  #   bicarbonate
-  #
-  # Converting resolved analytes to analyte_id values
-  # ensures that Piper calculations remain consistent
-  # across exact, strict, and normalized matching modes
-  # and prevents component aggregation failures caused by
-  # mismatched analyte namespaces.
-
-  analyte_ids <- chemistry_df |>
-    dplyr::distinct(
-      .data[[analyte_col]],
-      .data[[analyte_id_col]]
-    )
-
-  # Return unique analyte_id values corresponding to the
-  # resolved analytes retained in the chemistry data set.
-  component_ids <- function(analytes) {
-    analyte_ids |>
-      dplyr::filter(
-        .data[[analyte_col]] %in% analytes
-      ) |>
-      dplyr::pull(
-        .data[[analyte_id_col]]
-      ) |>
-      unique()
-  }
-
   chemistry_df <- .create_geochemical_components(
     chemistry_df,
     list(
-      piper_x_cation = component_ids(
-        x_cation_resolved
-      ),
-
-      piper_y_cation = component_ids(
-        y_cation_resolved
-      ),
-
-      piper_z_cation = component_ids(
-        z_cation_resolved
-      ),
-
-      piper_x_anion = component_ids(
-        x_anion_resolved
-      ),
-
-      piper_y_anion = component_ids(
-        y_anion_resolved
-      ),
-
-      piper_z_anion = component_ids(
-        z_anion_resolved
-      )
+      piper_x_cation = x_cation,
+      piper_y_cation = y_cation,
+      piper_z_cation = z_cation,
+      piper_x_anion = x_anion,
+      piper_y_anion = y_anion,
+      piper_z_anion = z_anion
     )
   )
 
@@ -1783,18 +1670,11 @@ stiff_data.env_schema <- function(
   # ---------------------------------------------------
 
   scale_df <- NULL
-  scale_col <- NULL
 
   if (!is.null(scale_analyte)) {
-    scale_col <- .resolve_geochemical_analytes(
-      scale_analyte,
-      analyte_matching
-    )[1]
-
     scale_df <- .prepare_geochemical_data(
       df = df,
-      analytes = scale_analyte,
-      analyte_matching = analyte_matching
+      analyte_ids = scale_analyte
     )
   }
 
@@ -1861,11 +1741,11 @@ stiff_data.env_schema <- function(
             sample_date_col
           )
         ),
-        analyte,
+        .analyte_id,
         .analysis_result
       ) |>
       tidyr::pivot_wider(
-        names_from = analyte,
+        names_from = .analyte_id,
         values_from = .analysis_result
       )
 
@@ -1893,7 +1773,7 @@ stiff_data.env_schema <- function(
       anion_y,
       diamond_x,
       diamond_y,
-      dplyr::any_of(scale_col)
+      dplyr::any_of(unique(scale_analyte))
     )
 }
 
@@ -1991,10 +1871,9 @@ stiff_data.env_schema <- function(
 #' Cations are represented on the left side of the diagram and
 #' anions on the right side using milliequivalent concentrations.
 #'
-#' @param chemistry_df Standardized major-ion chemistry data.
-#' @param scale_df Optional scaling data.
-#' @param scale_analyte Optional analyte used for polygon
-#' colouring.
+#' @param df Environmental chemistry data.
+#' @param scale_analyte Optional canonical analyte identifier used for polygon
+#' coloring.
 #'
 #' @return
 #' A data frame containing Stiff-diagram vertices and optional
@@ -2002,32 +1881,61 @@ stiff_data.env_schema <- function(
 #'
 #' @noRd
 .transform_stiff_data <- function(
-  chemistry_df,
-  scale_df = NULL,
+  df,
   scale_analyte = NULL
 ) {
-  location_col <- location_var(chemistry_df)
+  validate_env_schema(df)
 
-  sample_date_col <- sample_date_var(chemistry_df)
-
-  .validate_required_cols(
-    chemistry_df,
-    c(
-      location_col,
-      sample_date_col,
-      analyte_id_var(),
-      analysis_result_meq_var()
+  if (
+    !is.null(scale_analyte) &&
+      length(scale_analyte) != 1
+  ) {
+    rlang::abort(
+      paste(
+        "`scale_analyte` must be a single canonical analyte identifier."
+      )
     )
-  )
-
-  if (nrow(chemistry_df) == 0) {
-    return(tibble::tibble())
   }
+
+  location_col <- location_var(df)
+  sample_date_col <- sample_date_var(df)
+
+  # ---------------------------------------------------
+  # Build chemistry data
+  # ---------------------------------------------------
+
+  chemistry_df <- .prepare_hydrochemical_schema(
+    df = df
+  )
 
   components <- .create_geochemical_components(
     chemistry_df,
     .major_ion_components()
   )
+
+  components <- components[
+    .major_ion_completeness(components),
+    ,
+    drop = FALSE
+  ]
+
+  if (nrow(components) == 0) {
+    out <- tibble::tibble(
+      !!location_col := df[[location_col]][0],
+      !!sample_date_col := df[[sample_date_col]][0],
+      vertex = integer(),
+      ion = character(),
+      stiff_x = numeric(),
+      stiff_y = numeric(),
+      label_side = character()
+    )
+
+    if (!is.null(scale_analyte)) {
+      out$scale_value <- numeric()
+    }
+
+    return(out)
+  }
 
   results <- components |>
     purrr::pmap_dfr(
@@ -2104,9 +2012,12 @@ stiff_data.env_schema <- function(
     ) |>
     dplyr::ungroup()
 
-  if (!is.null(scale_df)) {
-    scale_var <- .resolve_geochemical_analytes(
-      scale_analyte
+  scale_df <- NULL
+
+  if (!is.null(scale_analyte)) {
+    scale_df <- .prepare_geochemical_data(
+      df = df,
+      analyte_ids = scale_analyte
     )
 
     scale_values <- scale_df |>

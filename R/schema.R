@@ -1426,7 +1426,16 @@ refresh_display_results <- function(x) {
   )
 }
 
-#' @keywords internal
+#' Restore geochemical schema
+#'
+#' Restores environmental schema metadata after geochemical
+#' aggregation while preserving source-column mappings.
+#'
+#' @param x Aggregated geochemical data.
+#' @param template Original env_schema object.
+#'
+#' @return An env_schema object.
+#'
 #' @noRd
 .restore_geochemical_schema <- function(
   x,
@@ -1438,26 +1447,17 @@ refresh_display_results <- function(x) {
     validate = FALSE
   )
 
-  mapping <- attr(
-    out,
-    "env_mapping",
-    exact = TRUE
-  )
+  mapping <- schema_mapping(out)
 
-  mapping$analyte <- "analyte"
   mapping$result <- ".analysis_result"
   mapping$unit <- ".analysis_unit"
 
-  attr(
-    out,
-    "env_mapping"
-  ) <- mapping
+  attr(out, "env_mapping") <- mapping
 
   validate_env_schema(out)
 
   out
 }
-
 
 # -------------------------------------------------------------------------
 # Internal attribute helpers
@@ -1731,6 +1731,44 @@ source_metadata <- function(x) {
   meta
 }
 
+#' Return analyte identifiers for a metadata flag
+#'
+#' Returns analyte identifiers associated with a logical analyte
+#' metadata field.
+#'
+#' @param metadata_col Metadata column name.
+#' @param analyte_lookup An analyte lookup table.
+#'
+#' @return Character vector.
+#'
+#' @noRd
+.analyte_ids_by_flag <- function(
+  metadata_col,
+  analyte_lookup = analyte_tbl
+) {
+  validate_analyte_tbl(
+    analyte_lookup
+  )
+
+  if (!metadata_col %in% names(analyte_lookup)) {
+    rlang::abort(
+      paste(
+        "Unknown analyte metadata column:",
+        metadata_col
+      )
+    )
+  }
+
+  analyte_lookup |>
+    dplyr::filter(
+      .data[[metadata_col]]
+    ) |>
+    dplyr::pull(
+      analyte_id
+    ) |>
+    unique()
+}
+
 #' Return hydrochemical analyte metadata
 #'
 #' Returns hydrochemical analyte metadata from an analyte
@@ -1757,9 +1795,6 @@ source_metadata <- function(x) {
 
 #' Return hydrochemical analyte identifiers
 #'
-#' Returns canonical analyte identifiers used in core
-#' hydrochemical workflows.
-#'
 #' @param analyte_lookup An analyte lookup table.
 #'
 #' @return Character vector.
@@ -1768,19 +1803,30 @@ source_metadata <- function(x) {
 .hydrochem_ids <- function(
   analyte_lookup = analyte_tbl
 ) {
-  .hydrochem_metadata(
+  .analyte_ids_by_flag(
+    "is_hydrochem_major",
     analyte_lookup
-  ) |>
-    dplyr::pull(
-      analyte_id
-    ) |>
-    unique()
+  )
 }
 
-#' Return hydrochemical cation identifiers
+#' Return major-ion analyte identifiers
 #'
-#' Returns canonical analyte identifiers corresponding to
-#' hydrochemical cations.
+#' @param analyte_lookup An analyte lookup table.
+#'
+#' @return Character vector.
+#'
+#' @noRd
+.major_ion_ids <- function(
+  analyte_lookup = analyte_tbl
+) {
+  .analyte_ids_by_flag(
+    "is_major_ion",
+    analyte_lookup
+  )
+}
+
+
+#' Return hydrochemical cation identifiers
 #'
 #' @param analyte_lookup An analyte lookup table.
 #'
@@ -1804,9 +1850,6 @@ source_metadata <- function(x) {
 
 #' Return hydrochemical anion identifiers
 #'
-#' Returns canonical analyte identifiers corresponding to
-#' hydrochemical anions.
-#'
 #' @param analyte_lookup An analyte lookup table.
 #'
 #' @return Character vector.
@@ -1825,6 +1868,70 @@ source_metadata <- function(x) {
       analyte_id
     ) |>
     unique()
+}
+
+#' Return trace-metal analyte identifiers
+#'
+#' @param analyte_lookup An analyte lookup table.
+#'
+#' @return Character vector.
+#'
+#' @noRd
+.trace_metal_ids <- function(
+  analyte_lookup = analyte_tbl
+) {
+  .analyte_ids_by_flag(
+    "is_trace_metal",
+    analyte_lookup
+  )
+}
+
+#' Return radionuclide analyte identifiers
+#'
+#' @param analyte_lookup An analyte lookup table.
+#'
+#' @return Character vector.
+#'
+#' @noRd
+.radionuclide_ids <- function(
+  analyte_lookup = analyte_tbl
+) {
+  .analyte_ids_by_flag(
+    "is_radionuclide",
+    analyte_lookup
+  )
+}
+
+#' Return general-chemistry analyte identifiers
+#'
+#' @param analyte_lookup An analyte lookup table.
+#'
+#' @return Character vector.
+#'
+#' @noRd
+.general_chemistry_ids <- function(
+  analyte_lookup = analyte_tbl
+) {
+  .analyte_ids_by_flag(
+    "is_general_chemistry",
+    analyte_lookup
+  )
+}
+
+#' Return field-parameter analyte identifiers
+#'
+#' @param analyte_lookup An analyte lookup table.
+#'
+#' @return Character vector.
+#'
+#' @noRd
+.field_parameter_ids <- function(
+  analyte_lookup = analyte_tbl
+) {
+  .analyte_ids_by_flag(
+    "is_field_parameter",
+    analyte_lookup
+  )
 }
 
 # -------------------------------------------------------------------------

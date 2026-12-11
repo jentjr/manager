@@ -10,7 +10,7 @@ major_ions(df, ...)
 
 \method{major_ions}{data.frame}(df, location, analyte, result, unit, sample_date, ...)
 
-\method{major_ions}{env_schema}(df, analyte_matching = c("exact", "strict", "normalized"), ...)
+\method{major_ions}{env_schema}(df, ...)
 }
 \arguments{
 \item{df}{A data frame or `env_schema` object.}
@@ -26,9 +26,6 @@ major_ions(df, ...)
 \item{unit}{Reporting unit column.}
 
 \item{sample_date}{Sample date column.}
-
-\item{analyte_matching}{Analyte matching strategy. One of
-`"exact"`, `"strict"`, or `"normalized"`.}
 }
 \value{
 A data frame containing one record per location and sample-date
@@ -63,6 +60,11 @@ Returned variables include:
   \item `chloride`
   \item `sulfate`
   \item `alkalinity`
+  \item `complete_chemistry`
+  Logical indicator showing whether all major ions
+  required for hydrochemical interpretation are
+  available for the sample.
+
 }
 
 All concentrations are expressed in milliequivalents per liter

@@ -10,19 +10,7 @@ stiff_data(df, ...)
 
 \method{stiff_data}{data.frame}(df, location, analyte, result, unit, sample_date, ...)
 
-\method{stiff_data}{env_schema}(
-  df,
-  analyte_matching = c("exact", "strict", "normalized"),
-  calcium = "Calcium, dissolved",
-  magnesium = "Magnesium, dissolved",
-  sodium = "Sodium, dissolved",
-  potassium = "Potassium, dissolved",
-  chloride = "Chloride, total",
-  sulfate = "Sulfate, total",
-  alkalinity = "Alkalinity, total (lab)",
-  scale_analyte = NULL,
-  ...
-)
+\method{stiff_data}{env_schema}(df, scale_analyte = NULL, ...)
 }
 \arguments{
 \item{df}{A data frame or `env_schema` object.}
@@ -38,23 +26,6 @@ stiff_data(df, ...)
 \item{unit}{Reporting unit column.}
 
 \item{sample_date}{Sample date column.}
-
-\item{analyte_matching}{Analyte matching strategy. One of
-`"exact"`, `"strict"`, or `"normalized"`.}
-
-\item{calcium}{Calcium analyte.}
-
-\item{magnesium}{Magnesium analyte.}
-
-\item{sodium}{Sodium analyte.}
-
-\item{potassium}{Potassium analyte.}
-
-\item{chloride}{Chloride analyte.}
-
-\item{sulfate}{Sulfate analyte.}
-
-\item{alkalinity}{Alkalinity analyte.}
 
 \item{scale_analyte}{Optional analyte used to scale polygon fill.}
 }

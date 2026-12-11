@@ -1,11 +1,48 @@
-# test-piper_plot.R
-
 library(testthat)
 library(dplyr)
 
 # ------------------------------------------------------------------------------
 # Helpers
 # ------------------------------------------------------------------------------
+piper_fixture <- tibble::tribble(
+  ~location_id  , ~sample_date          , ~param_name , ~analysis_result ,
+  ~default_unit ,
+
+  "MW-01"       , as.Date("2024-01-01") ,
+  "Calcium"     , 20.039                , "mg/L"      ,
+
+  "MW-01"       , as.Date("2024-01-01") ,
+  "Magnesium"   , 12.1525               , "mg/L"      ,
+
+  "MW-01"       , as.Date("2024-01-01") ,
+  "Sodium"      , 22.9898               , "mg/L"      ,
+
+  "MW-01"       , as.Date("2024-01-01") ,
+  "Potassium"   , 39.0983               , "mg/L"      ,
+
+  "MW-01"       , as.Date("2024-01-01") ,
+  "Chloride"    , 35.453                , "mg/L"      ,
+
+  "MW-01"       , as.Date("2024-01-01") ,
+  "Fluoride"    , 18.9984               , "mg/L"      ,
+
+  "MW-01"       , as.Date("2024-01-01") ,
+  "Bicarbonate" , 61.0168               , "mg/L"      ,
+
+  "MW-01"       , as.Date("2024-01-01") ,
+  "Sulfate"     , 48.03                 , "mg/L"
+)
+
+piper_fixture_schema <- function() {
+  env_schema(
+    piper_fixture,
+    location = location_id,
+    sample_date = sample_date,
+    analyte = param_name,
+    result = analysis_result,
+    unit = default_unit
+  )
+}
 
 piper_plot_df <- function(df = gw_piper, ...) {
   piper_plot(
@@ -31,14 +68,23 @@ piper_scale_df <- function() {
     gw_piper,
 
     tibble::tribble(
-      ~location_id             , ~sample_date          , ~param_name ,
-      ~analysis_result         , ~default_unit         ,
+      ~location_id             ,
+      ~sample_date             ,
+      ~param_name              ,
+      ~analysis_result         ,
+      ~default_unit            ,
 
-      "MW-1"                   , as.Date("2020-01-01") ,
-      "Total Dissolved Solids" ,                   250 , "mg/L"      ,
+      "MW-1"                   ,
+      as.Date("2020-01-01")    ,
+      "Total Dissolved Solids" ,
+                           250 ,
+      "mg/L"                   ,
 
-      "MW-2"                   , as.Date("2020-01-01") ,
-      "Total Dissolved Solids" ,                   325 , "mg/L"
+      "MW-2"                   ,
+      as.Date("2020-01-01")    ,
+      "Total Dissolved Solids" ,
+                           325 ,
+      "mg/L"
     )
   )
 }
@@ -73,35 +119,7 @@ test_that("env_schema method returns ggplot", {
 })
 
 # ------------------------------------------------------------------------------
-# analyte matching
-# ------------------------------------------------------------------------------
-
-test_that("invalid analyte matching throws error", {
-  expect_error(
-    piper_plot_schema(
-      analyte_matching = "invalid"
-    )
-  )
-})
-
-test_that("all supported analyte matching methods work", {
-  purrr::walk(
-    c(
-      "exact",
-      "strict",
-      "normalized"
-    ),
-
-    ~ expect_no_error(
-      piper_plot_schema(
-        analyte_matching = .x
-      )
-    )
-  )
-})
-
-# ------------------------------------------------------------------------------
-# plot metadata
+# Plot metadata
 # ------------------------------------------------------------------------------
 
 test_that("title is applied", {
@@ -126,7 +144,7 @@ test_that("plotmath labels are accepted", {
 })
 
 # ------------------------------------------------------------------------------
-# grouping validation
+# Grouping validation
 # ------------------------------------------------------------------------------
 
 test_that("valid group assignments are accepted", {
@@ -173,19 +191,20 @@ test_that("multiple groups per location error", {
       df,
       group_col = "group"
     ),
+
     "must contain only one value per location"
   )
 })
 
 # ------------------------------------------------------------------------------
-# scale analyte
+# Scale analyte
 # ------------------------------------------------------------------------------
 
 test_that("scale_analyte is supported", {
   expect_no_error(
     piper_plot_schema(
       piper_scale_df(),
-      scale_analyte = "Total Dissolved Solids"
+      scale_analyte = "tds"
     )
   )
 })
@@ -193,7 +212,7 @@ test_that("scale_analyte is supported", {
 test_that("scale_analyte returns a ggplot", {
   p <- piper_plot_schema(
     piper_scale_df(),
-    scale_analyte = "Total Dissolved Solids"
+    scale_analyte = "tds"
   )
 
   expect_s3_class(
@@ -202,16 +221,30 @@ test_that("scale_analyte returns a ggplot", {
   )
 })
 
+test_that("multiple scale analytes error", {
+  expect_error(
+    piper_plot_schema(
+      piper_scale_df(),
+      scale_analyte = c(
+        "tds",
+        "chloride"
+      )
+    ),
+
+    "single canonical analyte identifier"
+  )
+})
+
 test_that("unavailable scale analyte warns", {
   expect_warning(
     piper_plot_schema(
-      scale_analyte = "Does Not Exist"
+      scale_analyte = "does_not_exist"
     )
   )
 })
 
 # ------------------------------------------------------------------------------
-# plot structure
+# Plot structure
 # ------------------------------------------------------------------------------
 
 test_that("plot contains layers", {
@@ -235,25 +268,29 @@ test_that("plot uses a coordinate system", {
 })
 
 # ------------------------------------------------------------------------------
-# piper data generation
+# Piper data generation
 # ------------------------------------------------------------------------------
 
 test_that("piper transformation returns coordinate columns", {
   piper_df <- .transform_piper_data(
     build_schema(),
-    analyte_matching = "strict",
-    x_cation = "Calcium, dissolved",
-    y_cation = "Magnesium, dissolved",
+
+    x_cation = "calcium",
+    y_cation = "magnesium",
+
     z_cation = c(
-      "Sodium, dissolved",
-      "Potassium, dissolved"
+      "sodium",
+      "potassium"
     ),
+
     x_anion = c(
-      "Chloride, total",
-      "Fluoride, total"
+      "chloride",
+      "fluoride"
     ),
-    y_anion = "Alkalinity, total (lab)",
-    z_anion = "Sulfate, total"
+
+    y_anion = "bicarbonate",
+
+    z_anion = "sulfate"
   )
 
   expect_true(
@@ -266,24 +303,19 @@ test_that("piper transformation returns coordinate columns", {
         "diamond_x",
         "diamond_y"
       ) %in%
-        names(
-          piper_df
-        )
+        names(piper_df)
     )
   )
 })
 
-test_that("strict matching produces valid Piper coordinates", {
+test_that("default piper coordinates contain complete cases", {
   out <- suppressWarnings(
-    piper_data(
-      gw,
-      analyte_matching = "strict"
-    )
+    piper_data(gw)
   )
 
   expect_gt(
     sum(
-      stats::complete.cases(
+      complete.cases(
         out[,
           c(
             "cation_x",
@@ -296,101 +328,19 @@ test_that("strict matching produces valid Piper coordinates", {
         ]
       )
     ),
+
     0
   )
 })
 
-test_that("normalized matching produces valid Piper coordinates", {
-  out <- suppressWarnings(
-    piper_data(
-      gw,
-      analyte_matching = "normalized"
-    )
-  )
-
-  expect_gt(
-    sum(
-      stats::complete.cases(
-        out[,
-          c(
-            "cation_x",
-            "cation_y",
-            "anion_x",
-            "anion_y",
-            "diamond_x",
-            "diamond_y"
-          )
-        ]
-      )
-    ),
-    0
-  )
-})
-
-test_that("strict and normalized matching give equivalent Piper coordinates", {
-  strict <- suppressWarnings(
-    piper_data(
-      gw,
-      analyte_matching = "strict"
-    )
-  )
-
-  normalized <- suppressWarnings(
-    piper_data(
-      gw,
-      analyte_matching = "normalized"
-    )
-  )
-
-  expect_equal(
-    strict$cation_x,
-    normalized$cation_x
-  )
-
-  expect_equal(
-    strict$cation_y,
-    normalized$cation_y
-  )
-
-  expect_equal(
-    strict$anion_x,
-    normalized$anion_x
-  )
-
-  expect_equal(
-    strict$anion_y,
-    normalized$anion_y
-  )
-
-  expect_equal(
-    strict$diamond_x,
-    normalized$diamond_x
-  )
-
-  expect_equal(
-    strict$diamond_y,
-    normalized$diamond_y
-  )
-})
-
-test_that("normalized matching aggregates through analyte_id", {
-  chemistry_df <- .prepare_major_ion_chemistry(
-    gw,
-    analytes = c(
-      "Calcium",
-      "Magnesium",
-      "Sodium",
-      "Potassium",
-      "Chloride",
-      "Bicarbonate",
-      "Sulfate"
-    ),
-    analyte_matching = "normalized"
+test_that("hydrochemical preparation supports component aggregation", {
+  chemistry_df <- .prepare_hydrochemical_schema(
+    gw
   )
 
   components <- .create_geochemical_components(
     chemistry_df,
-    .major_ion_components()
+    .hydrochem_components()
   )
 
   expect_gt(
@@ -418,8 +368,7 @@ test_that("piper_data supports custom analyte selections", {
   out <- suppressWarnings(
     piper_data(
       gw,
-      analyte_matching = "strict",
-      x_anion = "Chloride, total"
+      x_anion = "chloride"
     )
   )
 
@@ -433,10 +382,9 @@ test_that("custom analytes are included during Piper preparation", {
   out <- suppressWarnings(
     piper_data(
       gw,
-      analyte_matching = "strict",
       x_anion = c(
-        "Chloride, total",
-        "Fluoride, total"
+        "chloride",
+        "fluoride"
       )
     )
   )
@@ -447,11 +395,58 @@ test_that("custom analytes are included during Piper preparation", {
   )
 })
 
+test_that("custom cation analytes are supported", {
+  out <- suppressWarnings(
+    piper_data(
+      gw,
+      z_cation = c(
+        "sodium",
+        "potassium"
+      )
+    )
+  )
+
+  expect_gt(
+    sum(!is.na(out$cation_x)),
+    0
+  )
+})
+
+test_that("piper data returns finite coordinates", {
+  out <- suppressWarnings(
+    piper_data(
+      gw
+    )
+  )
+
+  expect_true(
+    all(
+      is.finite(
+        out$diamond_x
+      ) |
+        is.na(
+          out$diamond_x
+        )
+    )
+  )
+
+  expect_true(
+    all(
+      is.finite(
+        out$diamond_y
+      ) |
+        is.na(
+          out$diamond_y
+        )
+    )
+  )
+})
+
 # ------------------------------------------------------------------------------
-# regression guard
+# Regression guard
 # ------------------------------------------------------------------------------
 
-test_that("piper_plot remains constructible with major ions only", {
+test_that("piper_plot remains constructible with default hydrochemical analytes", {
   expect_no_error({
     p <- piper_plot_schema()
 
@@ -462,13 +457,12 @@ test_that("piper_plot remains constructible with major ions only", {
   })
 })
 
-test_that("strict matching produces non-missing Piper components", {
-  components <- .prepare_major_ion_chemistry(
-    build_schema(),
-    analyte_matching = "strict"
+test_that("hydrochemical preparation produces non-missing Piper components", {
+  components <- .prepare_hydrochemical_schema(
+    build_schema()
   ) |>
     .create_geochemical_components(
-      .major_ion_components()
+      .hydrochem_components()
     )
 
   expect_gt(
@@ -482,9 +476,180 @@ test_that("strict matching produces non-missing Piper components", {
   )
 })
 
+test_that("hydrochem components contain expected names", {
+  expect_setequal(
+    names(
+      .hydrochem_components()
+    ),
+
+    c(
+      "calcium",
+      "magnesium",
+      "sodium",
+      "potassium",
+      "sodium_potassium",
+      "fluoride",
+      "chloride",
+      "sulfate",
+      "alkalinity"
+    )
+  )
+})
+
 test_that("piper_data warns when chemistry is incomplete", {
   expect_warning(
     piper_data(gw),
     "insufficient major-ion chemistry"
+  )
+})
+
+test_that("known Piper coordinates are correct", {
+  out <- suppressWarnings(
+    piper_data(
+      piper_fixture_schema()
+    )
+  )
+
+  expect_equal(
+    out$cation_x,
+    62.5,
+    tolerance = 1e-4
+  )
+
+  expect_equal(
+    out$cation_y,
+    21.65063509,
+    tolerance = 1e-4
+  )
+
+  expect_equal(
+    out$anion_x,
+    182.5,
+    tolerance = 1e-4
+  )
+
+  expect_equal(
+    out$anion_y,
+    21.65063509,
+    tolerance = 1e-4
+  )
+
+  expect_equal(
+    out$diamond_x,
+    122.5,
+    tolerance = 1e-4
+  )
+
+  expect_equal(
+    out$diamond_y,
+    125.5736835,
+    tolerance = 1e-4
+  )
+})
+
+test_that("Piper component aggregation is correct", {
+  chemistry_df <-
+    .prepare_hydrochemical_schema(
+      piper_fixture_schema()
+    )
+
+  components <-
+    .create_geochemical_components(
+      chemistry_df,
+      .hydrochem_components()
+    )
+
+  expect_equal(
+    components$calcium,
+    1,
+    tolerance = 0.01
+  )
+
+  expect_equal(
+    components$magnesium,
+    1,
+    tolerance = 0.01
+  )
+
+  expect_equal(
+    components$chloride,
+    1,
+    tolerance = 0.01
+  )
+
+  expect_equal(
+    components$fluoride,
+    1,
+    tolerance = 0.01
+  )
+
+  expect_equal(
+    components$alkalinity,
+    1,
+    tolerance = 0.01
+  )
+})
+
+test_that("scale analyte column is returned", {
+  out <- suppressWarnings(
+    piper_data(
+      build_schema(
+        piper_scale_df()
+      ),
+      scale_analyte = "tds"
+    )
+  )
+
+  expect_true(
+    "tds" %in%
+      names(out)
+  )
+})
+test_that("hydrochemical component helper contains expected Piper components", {
+  expect_setequal(
+    names(
+      .hydrochem_components()
+    ),
+
+    c(
+      "calcium",
+      "magnesium",
+      "sodium",
+      "potassium",
+      "sodium_potassium",
+      "fluoride",
+      "chloride",
+      "sulfate",
+      "alkalinity"
+    )
+  )
+})
+
+test_that("fixture produces expected hydrochemical components", {
+  components <-
+    .prepare_hydrochemical_schema(
+      piper_fixture_schema()
+    ) |>
+
+    .create_geochemical_components(
+      .hydrochem_components()
+    )
+
+  expect_equal(
+    components$calcium,
+    1,
+    tolerance = 0.02
+  )
+
+  expect_equal(
+    components$chloride,
+    1,
+    tolerance = 0.02
+  )
+
+  expect_equal(
+    components$fluoride,
+    1,
+    tolerance = 0.02
   )
 })

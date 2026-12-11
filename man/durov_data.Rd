@@ -10,7 +10,7 @@ durov_data(df, ...)
 
 \method{durov_data}{data.frame}(df, location, analyte, result, unit, sample_date, ...)
 
-\method{durov_data}{env_schema}(df, analyte_matching = c("normalized", "strict", "exact"), ...)
+\method{durov_data}{env_schema}(df, ...)
 }
 \arguments{
 \item{df}{A data frame or `env_schema` object.}
@@ -26,9 +26,6 @@ durov_data(df, ...)
 \item{unit}{Reporting unit column.}
 
 \item{sample_date}{Sample date column.}
-
-\item{analyte_matching}{Analyte matching strategy. One of
-`"exact"`, `"strict"`, or `"normalized"`.}
 }
 \value{
 A data frame containing Durov plotting coordinates.

@@ -1,4 +1,13 @@
 #' @keywords internal
+.safe_mean <- function(x) {
+  if (all(is.na(x))) {
+    return(NA_real_)
+  }
+
+  mean(x, na.rm = TRUE)
+}
+
+#' @keywords internal
 .resolve_analysis_columns <- function(
   df,
   result_col = NULL,

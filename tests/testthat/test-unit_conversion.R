@@ -120,13 +120,13 @@ test_that(".standardize_ion_name is case insensitive", {
 })
 
 # ------------------------------------------------------------------------------
-# major_ion_chemistry()
+# prepare_hydrochemical_data()
 # ------------------------------------------------------------------------------
 
-test_that("major_ion_chemistry returns env_schema", {
+test_that("prepare_hydrochemical_data returns env_schema", {
   schema <- build_major_ion_schema()
 
-  result <- major_ion_chemistry(
+  result <- prepare_hydrochemical_data(
     schema
   )
 
@@ -136,10 +136,10 @@ test_that("major_ion_chemistry returns env_schema", {
   )
 })
 
-test_that("major_ion_chemistry preserves observations", {
+test_that("prepare_hydrochemical_data preserves observations", {
   schema <- build_major_ion_schema()
 
-  result <- major_ion_chemistry(
+  result <- prepare_hydrochemical_data(
     schema
   )
 
@@ -149,10 +149,10 @@ test_that("major_ion_chemistry preserves observations", {
   )
 })
 
-test_that("major_ion_chemistry creates meq field", {
+test_that("prepare_hydrochemical_data creates meq field", {
   schema <- build_major_ion_schema()
 
-  result <- major_ion_chemistry(
+  result <- prepare_hydrochemical_data(
     schema
   )
 
@@ -162,19 +162,19 @@ test_that("major_ion_chemistry creates meq field", {
   )
 })
 
-test_that("major_ion_chemistry resolves analytes", {
+test_that("prepare_hydrochemical_data resolves analytes", {
   schema <- build_major_ion_schema()
 
   expect_no_error(
-    major_ion_chemistry(
+    prepare_hydrochemical_data(
       schema,
       analyte_matching = "normalized"
     )
   )
 })
 
-test_that("major_ion_chemistry converts calcium to meq/L", {
-  chem <- major_ion_chemistry(
+test_that("prepare_hydrochemical_data converts calcium to meq/L", {
+  chem <- prepare_hydrochemical_data(
     build_simple_major_ion_schema(
       "Calcium, dissolved",
       40
@@ -210,7 +210,7 @@ test_that("multiple ions are converted to meq/L", {
     )
   )
 
-  chem <- major_ion_chemistry(
+  chem <- prepare_hydrochemical_data(
     schema
   )
 
@@ -258,7 +258,7 @@ test_that("major_ions returns one row per sample", {
     schema
   )
 
-  chemistry_df <- .prepare_major_ion_chemistry(
+  chemistry_df <- .prepare_hydrochemical_schema(
     schema
   )
 
@@ -323,7 +323,7 @@ test_that("charge_balance returns one row per sample", {
     schema
   )
 
-  chemistry_df <- .prepare_major_ion_chemistry(
+  chemistry_df <- .prepare_hydrochemical_schema(
     schema
   )
 
@@ -370,8 +370,8 @@ test_that("charge_balance handles missing ions", {
 # data.frame dispatch
 # ------------------------------------------------------------------------------
 
-test_that("major_ion_chemistry data.frame dispatch works", {
-  result <- major_ion_chemistry(
+test_that("prepare_hydrochemical_data data.frame dispatch works", {
+  result <- prepare_hydrochemical_data(
     major_ion_data,
     location = location_id,
     analyte = param_name,
@@ -455,7 +455,7 @@ test_that("stiff_data handles incomplete chemistry", {
     )
   )
 
-  expect_no_error(
+  expect_warning(
     stiff_data(schema)
   )
 })

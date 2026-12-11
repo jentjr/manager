@@ -10,7 +10,7 @@ charge_balance(df, ...)
 
 \method{charge_balance}{data.frame}(df, location, analyte, result, unit, sample_date, ...)
 
-\method{charge_balance}{env_schema}(df, analyte_matching = c("exact", "strict", "normalized"), ...)
+\method{charge_balance}{env_schema}(df, ...)
 }
 \arguments{
 \item{df}{A data frame or `env_schema` object.}
@@ -26,9 +26,6 @@ charge_balance(df, ...)
 \item{unit}{Reporting unit column.}
 
 \item{sample_date}{Sample date column.}
-
-\item{analyte_matching}{Analyte matching strategy. One of
-`"exact"`, `"strict"`, or `"normalized"`.}
 }
 \value{
 A data frame containing:
@@ -38,7 +35,9 @@ A data frame containing:
   \item sample dates;
   \item total cations (meq/L);
   \item total anions (meq/L);
-  \item charge balance percentage.
+  \item charge_balance_pct;
+  \item charge_balance_abs;
+  \item charge_balance_status.
 }
 }
 \description{
@@ -92,26 +91,6 @@ errors, or unit-conversion problems.
 For `env_schema` objects, analyte, result, unit, sample_date, and
 location fields are obtained directly from schema mappings.
 }
-\section{Analyte Matching}{
-
-
-\describe{
-  \item{exact}{
-  Uses analyte names exactly as reported.
-  }
-
-  \item{strict}{
-  Applies text normalization while preserving analytical
-  distinctions such as dissolved versus total fractions.
-  }
-
-  \item{normalized}{
-  Resolves analyte aliases to canonical analyte names using
-  package analyte metadata.
-  }
-}
-}
-
 \section{Output Structure}{
 
 
@@ -145,6 +124,9 @@ Typical charge balance error guidelines are:
   should be reviewed.
   }
 }
+Samples lacking sufficient major-ion chemistry are
+assigned a charge_balance_status value of
+`"Incomplete"`.
 
 These thresholds should be interpreted in the context of project
 objectives, laboratory methods, and sample chemistry.
@@ -172,10 +154,5 @@ charge_balance(gw)
 data(gw)
 
 charge_balance(gw)
-
-charge_balance(
-  gw,
-  analyte_matching = "normalized"
-)
 
 }

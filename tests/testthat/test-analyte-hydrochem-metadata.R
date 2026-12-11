@@ -180,6 +180,7 @@ test_that("hydrochemical major ions are limited to expected analytes", {
     "potassium",
     "chloride",
     "sulfate",
+    "fluoride",
     "bicarbonate"
   )
 

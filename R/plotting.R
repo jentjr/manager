@@ -118,7 +118,7 @@ series_plot.data.frame <- function(
 #' @param short_name Logical. If `TRUE`, analyte titles use
 #' short analyte labels when available.
 #'
-#' @param pnt Point size for plotted observations.
+#' @param point_size Point size for plotted observations.
 #'
 #' @param ncol Number of facet columns.
 #'
@@ -286,7 +286,7 @@ series_plot.env_schema <- function(
   background = NULL,
   standards = TRUE,
   short_name = FALSE,
-  pnt = 3,
+  point_size = 3,
   ncol = NULL,
   layout = c(
     "analyte",
@@ -365,15 +365,6 @@ series_plot.env_schema <- function(
 
   plot_df <- .prepare_series_data(df)
 
-  trend_data <- .prepare_trend_plot_data(
-    df = plot_df,
-    result_col = result_col,
-    trend = trend,
-    trend_label = trend_label,
-    trend_label_sig_only = trend_label_sig_only,
-    trend_conf_level = trend_conf_level
-  )
-
   if (layout %in% c("analyte", "location")) {
     return(
       split(
@@ -404,7 +395,7 @@ series_plot.env_schema <- function(
               background = background,
               standards = standards,
               short_name = short_name,
-              pnt = pnt,
+              point_size = point_size,
               ncol = ncol,
               layout = layout,
               facet_var = facet_var,
@@ -414,6 +405,15 @@ series_plot.env_schema <- function(
         )
     )
   }
+
+  trend_data <- .prepare_trend_plot_data(
+    df = .x,
+    result_col = result_col,
+    trend = trend,
+    trend_label = trend_label,
+    trend_label_sig_only = trend_label_sig_only,
+    trend_conf_level = trend_conf_level
+  )
 
   .build_series_base(
     df = plot_df,
@@ -429,7 +429,7 @@ series_plot.env_schema <- function(
     background = background,
     standards = standards,
     short_name = short_name,
-    pnt = pnt,
+    point_size = point_size,
     ncol = ncol,
     layout = layout,
     trend_data = trend_data
@@ -456,7 +456,7 @@ series_plot.env_schema <- function(
   background = NULL,
   standards = TRUE,
   short_name = FALSE,
-  pnt = 3,
+  point_size = 3,
   ncol = NULL,
   layout = "combined",
   facet_var,
@@ -534,7 +534,7 @@ series_plot.env_schema <- function(
       ggplot2::aes(
         shape = non_detect
       ),
-      size = pnt
+      size = point_size
     ) +
     ggplot2::scale_shape_manual(
       name = "Detection",
@@ -1032,7 +1032,7 @@ boxplot.data.frame <- function(
   notch = TRUE,
   plot_ci = FALSE,
   standards = FALSE,
-  pnt = 2,
+  point_size = 2,
   short_name = FALSE,
   coord_flip = FALSE,
   legend_title = NULL,
@@ -1088,13 +1088,13 @@ boxplot.data.frame <- function(
     coef = coef,
     notch = notch,
     plot_ci = plot_ci,
-    pnt = pnt
+    point_size = point_size
   )
 
   p <- .add_points(
     plot = p,
     show_points = show_points,
-    pnt = pnt
+    point_size = point_size
   )
 
   p <- .add_standards(
@@ -1164,7 +1164,7 @@ boxplot.data.frame <- function(
 #'   for the mean are displayed.
 #' @param standards Logical. If `TRUE`, applicable standards are
 #'   displayed on the plot.
-#' @param pnt Point size used for observations and summaries.
+#' @param point_size Point size used for observations and summaries.
 #' @param short_name Logical. If `TRUE`, titles use
 #'   `short_analyte_label()` values when available; otherwise
 #'   `analyte_label()` values are used.
@@ -1208,7 +1208,7 @@ boxplot.env_schema <- function(
   notch = FALSE,
   plot_ci = FALSE,
   standards = FALSE,
-  pnt = 2,
+  point_size = 2,
   short_name = FALSE,
   coord_flip = FALSE,
   legend_title = NULL,
@@ -1264,7 +1264,7 @@ boxplot.env_schema <- function(
         notch = notch,
         plot_ci = plot_ci,
         standards = standards,
-        pnt = pnt,
+        point_size = point_size,
         short_name = short_name,
         coord_flip = coord_flip,
         legend_title = legend_title,
@@ -1414,7 +1414,7 @@ boxplot.env_schema <- function(
   coef,
   notch,
   plot_ci,
-  pnt
+  point_size
 ) {
   if (isTRUE(plot_ci)) {
     boot_ci <- function(x) {
@@ -1431,7 +1431,7 @@ boxplot.env_schema <- function(
       ggplot2::geom_boxplot(
         coef = coef,
         notch = notch,
-        outlier.size = pnt
+        outlier.size = point_size
       ) +
       ggplot2::stat_summary(
         fun.data = boot_ci,
@@ -1443,14 +1443,14 @@ boxplot.env_schema <- function(
         fun = mean,
         geom = "point",
         colour = "red",
-        size = pnt
+        size = point_size
       )
   } else {
     plot +
       ggplot2::geom_boxplot(
         coef = coef,
         notch = notch,
-        outlier.size = pnt
+        outlier.size = point_size
       )
   }
 }
@@ -1462,7 +1462,7 @@ boxplot.env_schema <- function(
 .add_points <- function(
   plot,
   show_points,
-  pnt
+  point_size
 ) {
   if (!isTRUE(show_points)) {
     return(plot)
@@ -1492,7 +1492,7 @@ boxplot.env_schema <- function(
     plot <- plot +
       ggbeeswarm::geom_beeswarm(
         ggplot2::aes(shape = non_detect),
-        size = pnt,
+        size = point_size,
         orientation = "x"
       )
   } else {
@@ -1500,7 +1500,7 @@ boxplot.env_schema <- function(
       ggplot2::geom_jitter(
         ggplot2::aes(shape = non_detect),
         width = 0.20,
-        size = pnt
+        size = point_size
       )
   }
 
@@ -2150,9 +2150,6 @@ piper_plot.data.frame <- function(
 
 #' @rdname piper_plot
 #'
-#' @param analyte_matching Analyte matching strategy used to resolve
-#' analyte names. One of `"exact"`, `"strict"`, or `"normalized"`.
-#'
 #' @param x_cation Character vector identifying analytes representing
 #' calcium.
 #'
@@ -2189,13 +2186,13 @@ piper_plot.data.frame <- function(
 #' @param x_y_cation_label Label displayed on the upper-right side of
 #' the Piper diamond.
 #'
-#' @param scale_analyte Optional analyte used to scale point size.
+#' @param scale_analyte Optional canonical analyte identifier used to scale point size.
 #'
 #' @param group_col Optional column used to assign point shape.
 #'
-#' @param transparency Point transparency.
+#' @param alpha Point transparency.
 #'
-#' @param pnt_size Point size when size scaling is not used.
+#' @param point_size Point size when size scaling is not used.
 #'
 #' @param label_size Axis label size.
 #'
@@ -2213,31 +2210,12 @@ piper_plot.data.frame <- function(
 #' For `env_schema` objects, analyte, result, unit, sample_date, and
 #' location fields are obtained directly from schema mappings.
 #'
-#' @section Analyte Matching:
-#'
-#' \describe{
-#'   \item{exact}{
-#'   Uses analyte names exactly as reported.
-#'   }
-#'
-#'   \item{strict}{
-#'   Applies text normalization while preserving analytical
-#'   distinctions such as dissolved versus total fractions.
-#'   }
-#'
-#'   \item{normalized}{
-#'   Resolves analyte aliases to canonical analyte names using
-#'   package analyte metadata.
-#'   }
-#' }
-#'
 #' @section Validation:
 #'
 #' Input data are validated for:
 #'
 #' \itemize{
 #'   \item required major ions;
-#'   \item analyte resolution;
 #'   \item supported analytical units;
 #'   \item duplicate analyte measurements;
 #'   \item completeness of major-ion chemistry.
@@ -2247,11 +2225,6 @@ piper_plot.data.frame <- function(
 #' data(gw)
 #'
 #' piper_plot(gw)
-#'
-#' piper_plot(
-#'   gw,
-#'   analyte_matching = "normalized"
-#' )
 #'
 #' piper_plot(
 #'   gw,
@@ -2266,70 +2239,52 @@ piper_plot.data.frame <- function(
 #' @export
 piper_plot.env_schema <- function(
   df,
-  analyte_matching = c("strict", "exact", "normalized"),
-  x_cation = "Calcium, dissolved",
+  x_cation = "calcium",
   x_cation_label = "Ca",
-  y_cation = "Magnesium, dissolved",
+  y_cation = "magnesium",
   y_cation_label = "Mg",
   z_cation = c(
-    "Sodium, dissolved",
-    "Potassium, dissolved"
+    "sodium",
+    "potassium"
   ),
   z_cation_label = "Na + K",
   x_anion = c(
-    "Chloride, total",
-    "Fluoride, total"
+    "chloride",
+    "fluoride"
   ),
   x_anion_label = "Cl + F",
-  y_anion = "Alkalinity, total (lab)",
+  y_anion = "bicarbonate",
   y_anion_label = "HCO[3] + CO[3]",
-  z_anion = "Sulfate, total",
+  z_anion = "sulfate",
   z_anion_label = "SO4",
   x_z_anion_label = "SO4 + Cl + F",
   x_y_cation_label = "Ca + Mg",
   scale_analyte = NULL,
   group_col = NULL,
-  transparency = 0.7,
-  pnt_size = 3,
+  alpha = 0.7,
+  point_size = 3,
   label_size = 3,
   title = NULL,
   ...
 ) {
   validate_env_schema(df)
 
-  analyte_matching <- rlang::arg_match(analyte_matching)
-
   location_col <- location_var(df)
-  sample_date_col <- sample_date_var(df)
-  analyte_col <- analyte_var(df)
-  result_col <- analysis_result_var(df)
-  unit_col <- analysis_unit_var(df)
 
   scale_col <- NULL
 
   if (!is.null(scale_analyte)) {
-    scale_col <- .resolve_geochemical_analytes(
-      scale_analyte,
-      analyte_matching
-    )
-
-    if (length(scale_col) == 0) {
-      cli::cli_warn(
-        c(
-          "Unable to resolve {.val {scale_analyte}}.",
-          "i" = "Point size scaling will be disabled."
-        )
+    if (length(scale_analyte) != 1) {
+      rlang::abort(
+        "`scale_analyte` must be a single canonical analyte identifier."
       )
-
-      scale_col <- NULL
-    } else {
-      scale_col <- scale_col[1]
     }
+
+    scale_col <- scale_analyte
   }
 
   piper_df <- df |>
     piper_data(
-      analyte_matching = analyte_matching,
       x_cation = x_cation,
       y_cation = y_cation,
       z_cation = z_cation,
@@ -2398,8 +2353,8 @@ piper_plot.env_schema <- function(
     y = "cation_y",
     location_col = location_col,
     group_col = group_col,
-    alpha = transparency,
-    point_size = pnt_size
+    alpha = alpha,
+    point_size = point_size
   )
 
   # anion triangle
@@ -2410,8 +2365,8 @@ piper_plot.env_schema <- function(
     y = "anion_y",
     location_col = location_col,
     group_col = group_col,
-    alpha = transparency,
-    point_size = pnt_size
+    alpha = alpha,
+    point_size = point_size
   )
 
   # diamond
@@ -2423,8 +2378,8 @@ piper_plot.env_schema <- function(
     location_col = location_col,
     group_col = group_col,
     scale_col = scale_col,
-    alpha = transparency,
-    point_size = pnt_size
+    alpha = alpha,
+    point_size = point_size
   )
 
   piper <- .add_piper_labels(
@@ -2480,8 +2435,8 @@ piper_plot.env_schema <- function(
   location_col,
   group_col = NULL,
   scale_col = NULL,
-  transparency = 0.7,
-  pnt_size = 3,
+  alpha = 0.7,
+  point_size = 3,
   label_size = 3,
   x_cation_label = "Ca",
   y_cation_label = "Mg",
@@ -2520,8 +2475,8 @@ piper_plot.env_schema <- function(
     "cation_y",
     location_col,
     group_col,
-    point_size = pnt_size,
-    alpha = transparency
+    point_size = point_size,
+    alpha = alpha
   )
 
   p <- .add_piper_points(
@@ -2531,8 +2486,8 @@ piper_plot.env_schema <- function(
     "anion_y",
     location_col,
     group_col,
-    point_size = pnt_size,
-    alpha = transparency
+    point_size = point_size,
+    alpha = alpha
   )
 
   p <- .add_piper_points(
@@ -2543,8 +2498,8 @@ piper_plot.env_schema <- function(
     location_col,
     group_col,
     scale_col = scale_col,
-    point_size = pnt_size,
-    alpha = transparency
+    point_size = point_size,
+    alpha = alpha
   )
 
   p <- .add_piper_labels(
@@ -2678,23 +2633,22 @@ piper_plot.env_schema <- function(
 #' @export
 piper_animate <- function(
   df,
-  analyte_matching = "strict",
-  x_cation = "Calcium, dissolved",
-  y_cation = "Magnesium, dissolved",
+  x_cation = "calcium",
+  y_cation = "magnesium",
   z_cation = c(
-    "Sodium, dissolved",
-    "Potassium, dissolved"
+    "sodium",
+    "potassium"
   ),
   x_anion = c(
-    "Chloride, total",
-    "Fluoride, total"
+    "chloride",
+    "fluoride"
   ),
-  y_anion = "Alkalinity, total (lab)",
-  z_anion = "Sulfate, total",
+  y_anion = "bicarbonate",
+  z_anion = "sulfate",
   scale_analyte = NULL,
   group_col = NULL,
-  transparency = 0.7,
-  pnt_size = 3,
+  alpha = 0.7,
+  point_size = 3,
   label_size = 3,
   x_cation_label = "Ca",
   y_cation_label = "Mg",
@@ -2710,7 +2664,6 @@ piper_animate <- function(
 
   piper_df <- piper_data(
     df,
-    analyte_matching = analyte_matching,
     x_cation = x_cation,
     y_cation = y_cation,
     z_cation = z_cation,
@@ -2724,8 +2677,9 @@ piper_animate <- function(
     piper_df = piper_df,
     location_col = location_var(df),
     group_col = group_col,
-    transparency = transparency,
-    pnt_size = pnt_size,
+    scale_col = scale_analyte,
+    alpha = alpha,
+    point_size = point_size,
     label_size = label_size,
     x_cation_label = x_cation_label,
     y_cation_label = y_cation_label,
@@ -3077,29 +3031,14 @@ schoeller_plot.data.frame <- function(
 
 #' @rdname schoeller_plot
 #'
-#' @param calcium Calcium analyte.
-#'
-#' @param magnesium Magnesium analyte.
-#'
-#' @param sodium Sodium analyte.
-#'
-#' @param potassium Potassium analyte.
-#'
-#' @param chloride Chloride analyte.
-#'
-#' @param sulfate Sulfate analyte.
-#'
-#' @param alkalinity Alkalinity analyte.
-#'
-#' @param analyte_matching Analyte matching strategy. One of
-#' `"exact"`, `"strict"`, or `"normalized"`.
+#' @param df Environmental chemistry data.
 #'
 #' @param facet_var Column used for faceting. Must be either the mapped
 #' location field or mapped sample_date field. Defaults to the mapped location field.
 #'
 #' @param title Optional plot title.
 #'
-#' @param lwt Line width.
+#' @param linewidth Line width.
 #'
 #' @details
 #' Schoeller diagrams display major-ion concentrations on a
@@ -3119,24 +3058,6 @@ schoeller_plot.data.frame <- function(
 #'
 #' For `env_schema` objects, analyte, result, unit, sample_date,
 #' and location fields are determined from schema mappings.
-#'
-#' @section Analyte Matching:
-#'
-#' \describe{
-#'   \item{exact}{
-#'   Uses analyte names exactly as reported.
-#'   }
-#'
-#'   \item{strict}{
-#'   Applies text normalization while preserving analytical
-#'   distinctions such as dissolved versus total fractions.
-#'   }
-#'
-#'   \item{normalized}{
-#'   Resolves analyte aliases to canonical analyte names using
-#'   package analyte metadata.
-#'   }
-#' }
 #'
 #' @section Faceting:
 #'
@@ -3172,42 +3093,21 @@ schoeller_plot.data.frame <- function(
 #'
 #' schoeller_plot(
 #'   gw,
-#'   analyte_matching = "normalized"
-#' )
-#'
-#' schoeller_plot(
-#'   gw,
 #'   title = "Major Ion Chemistry",
-#'   lwt = 1.5
+#'   linewidth = 1.5
 #' )
 #'
 #' @export
 schoeller_plot.env_schema <- function(
   df,
-  calcium = "Calcium, dissolved",
-  magnesium = "Magnesium, dissolved",
-  sodium = "Sodium, dissolved",
-  potassium = "Potassium, dissolved",
-  chloride = "Chloride, total",
-  sulfate = "Sulfate, total",
-  alkalinity = "Alkalinity, total (lab)",
-  analyte_matching = c(
-    "exact",
-    "strict",
-    "normalized"
-  ),
   facet_var = NULL,
   title = NULL,
-  lwt = 1,
+  linewidth = 1,
   ...
 ) {
   location_col <- location_var(df)
 
   sample_date_col <- sample_date_var(df)
-
-  analyte_matching <- rlang::arg_match(
-    analyte_matching
-  )
 
   if (is.null(facet_var)) {
     facet_var <- location_col
@@ -3230,9 +3130,7 @@ schoeller_plot.env_schema <- function(
   }
 
   df_plot <- df |>
-    schoeller_data(
-      analyte_matching = analyte_matching
-    )
+    schoeller_data()
 
   p <- .build_schoeller_base(
     df_plot = df_plot,
@@ -3240,7 +3138,7 @@ schoeller_plot.env_schema <- function(
     sample_date_col = sample_date_col,
     facet_var = facet_var,
     title = title,
-    lwt = lwt
+    linewidth = linewidth
   )
 
   p
@@ -3290,7 +3188,7 @@ schoeller_animate <- function(
   sample_date_col,
   facet_var,
   title = NULL,
-  lwt = 1
+  linewidth = 1
 ) {
   group_col <- if (
     identical(
@@ -3316,7 +3214,7 @@ schoeller_animate <- function(
   ) +
 
     ggplot2::geom_line(
-      linewidth = lwt
+      linewidth = linewidth
     ) +
 
     ggplot2::scale_y_log10(
@@ -3407,22 +3305,7 @@ stiff_plot.data.frame <- function(
 
 #' @rdname stiff_plot
 #'
-#' @param analyte_matching Analyte matching strategy. One of
-#' `"exact"`, `"strict"`, or `"normalized"`.
-#'
-#' @param calcium Calcium analyte.
-#'
-#' @param magnesium Magnesium analyte.
-#'
-#' @param sodium Sodium analyte.
-#'
-#' @param potassium Potassium analyte.
-#'
-#' @param chloride Chloride analyte.
-#'
-#' @param sulfate Sulfate analyte.
-#'
-#' @param alkalinity Alkalinity analyte.
+#' @param df Environmental chemistry data.
 #'
 #' @param scale_analyte Optional analyte used to scale polygon fill.
 #'
@@ -3466,24 +3349,6 @@ stiff_plot.data.frame <- function(
 #'
 #' For `env_schema` objects, analyte, result, unit, sample_date,
 #' and location fields are obtained directly from schema mappings.
-#'
-#' @section Analyte Matching:
-#'
-#' \describe{
-#'   \item{exact}{
-#'   Uses analyte names exactly as reported.
-#'   }
-#'
-#'   \item{strict}{
-#'   Applies text normalization while preserving analytical
-#'   distinctions such as dissolved versus total fractions.
-#'   }
-#'
-#'   \item{normalized}{
-#'   Resolves analyte aliases to canonical analyte names using
-#'   package analyte metadata.
-#'   }
-#' }
 #'
 #' @section Grouping:
 #'
@@ -3539,18 +3404,6 @@ stiff_plot.data.frame <- function(
 
 stiff_plot.env_schema <- function(
   df,
-  analyte_matching = c(
-    "exact",
-    "strict",
-    "normalized"
-  ),
-  calcium = "Calcium, dissolved",
-  magnesium = "Magnesium, dissolved",
-  sodium = "Sodium, dissolved",
-  potassium = "Potassium, dissolved",
-  chloride = "Chloride, total",
-  sulfate = "Sulfate, total",
-  alkalinity = "Alkalinity, total (lab)",
   scale_analyte = NULL,
   group_var = NULL,
   group_filter = NULL,
@@ -3561,15 +3414,11 @@ stiff_plot.env_schema <- function(
   title = NULL,
   ...
 ) {
+  validate_env_schema(df)
+
   location_col <- location_var(df)
 
   sample_date_col <- sample_date_var(df)
-
-  analyte_col <- analyte_var(df)
-
-  result_col <- analysis_result_var(df)
-
-  unit_col <- analysis_unit_var(df)
 
   if (is.null(group_var)) {
     group_var <- location_col
@@ -3641,14 +3490,6 @@ stiff_plot.env_schema <- function(
         group_name = .y,
         location_col = location_col,
         sample_date_col = sample_date_col,
-        analyte_matching = analyte_matching,
-        calcium = calcium,
-        magnesium = magnesium,
-        sodium = sodium,
-        potassium = potassium,
-        chloride = chloride,
-        sulfate = sulfate,
-        alkalinity = alkalinity,
         scale_analyte = scale_analyte,
         facet_var = facet_var,
         group_var = group_var,
@@ -3681,14 +3522,6 @@ stiff_plot.env_schema <- function(
   location_col,
   sample_date_col,
   group_name,
-  analyte_matching,
-  calcium,
-  magnesium,
-  sodium,
-  potassium,
-  chloride,
-  sulfate,
-  alkalinity,
   scale_analyte,
   facet_var,
   group_var,
@@ -3697,26 +3530,8 @@ stiff_plot.env_schema <- function(
   stiff_breaks,
   title
 ) {
-  scale_df <- NULL
-
-  if (!is.null(scale_analyte)) {
-    scale_df <- .prepare_geochemical_data(
-      df = df,
-      analytes = scale_analyte
-    )
-  }
-
   stiff_data <- df |>
     stiff_data(
-      analyte_matching = analyte_matching,
-      calcium = calcium,
-      magnesium = magnesium,
-      sodium = sodium,
-      potassium = potassium,
-      chloride = chloride,
-      sulfate = sulfate,
-      alkalinity = alkalinity,
-      scale_df = scale_df,
       scale_analyte = scale_analyte
     )
 
@@ -4000,9 +3815,6 @@ durov_plot.data.frame <- function(
 
 #' @rdname durov_plot
 #'
-#' @param analyte_matching Analyte matching strategy. One of
-#' `"exact"`, `"strict"`, or `"normalized"`.
-#'
 #' @param title Optional plot title.
 #'
 #' @details
@@ -4034,25 +3846,6 @@ durov_plot.data.frame <- function(
 #' and location fields are obtained directly from schema
 #' mappings.
 #'
-#' @section Analyte Matching:
-#'
-#' \describe{
-#'
-#'   \item{exact}{
-#'   Uses analyte names exactly as reported.
-#'   }
-#'
-#'   \item{strict}{
-#'   Applies text normalization while preserving analytical
-#'   distinctions such as dissolved versus total fractions.
-#'   }
-#'
-#'   \item{normalized}{
-#'   Resolves analyte aliases to canonical analyte names using
-#'   package analyte metadata.
-#'   }
-#' }
-#'
 #' @section Interpretation:
 #'
 #' The Durov projection field is divided into nine regions
@@ -4075,7 +3868,6 @@ durov_plot.data.frame <- function(
 #'
 #' \itemize{
 #'   \item major-ion chemistry availability;
-#'   \item analyte resolution;
 #'   \item supported analytical units;
 #'   \item successful conversion to milliequivalents;
 #'   \item completeness of major-ion chemistry.
@@ -4088,22 +3880,12 @@ durov_plot.data.frame <- function(
 #'
 #' durov_plot(
 #'   gw,
-#'   analyte_matching = "normalized"
-#' )
-#'
-#' durov_plot(
-#'   gw,
 #'   title = "Hydrochemical Facies"
 #' )
 #'
 #' @export
 durov_plot.env_schema <- function(
   df,
-  analyte_matching = c(
-    "normalized",
-    "strict",
-    "exact"
-  ),
   title = NULL,
   ...
 ) {
@@ -4111,14 +3893,8 @@ durov_plot.env_schema <- function(
 
   location_col <- location_var(df)
 
-  analyte_matching <- rlang::arg_match(
-    analyte_matching
-  )
-
   plot_df <- df |>
-    durov_data(
-      analyte_matching = analyte_matching
-    )
+    durov_data()
 
   plot_df <- plot_df |>
     dplyr::filter(

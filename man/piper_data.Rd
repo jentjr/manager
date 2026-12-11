@@ -12,13 +12,12 @@ piper_data(df, ...)
 
 \method{piper_data}{env_schema}(
   df,
-  analyte_matching = c("strict", "exact", "normalized"),
-  x_cation = "Calcium, dissolved",
-  y_cation = "Magnesium, dissolved",
-  z_cation = c("Sodium, dissolved", "Potassium, dissolved"),
-  x_anion = c("Chloride, total", "Fluoride, total"),
-  y_anion = "Alkalinity, total (lab)",
-  z_anion = "Sulfate, total",
+  x_cation = "calcium",
+  y_cation = "magnesium",
+  z_cation = c("sodium", "potassium"),
+  x_anion = c("chloride", "fluoride"),
+  y_anion = "bicarbonate",
+  z_anion = "sulfate",
   scale_analyte = NULL,
   ...
 )
@@ -38,9 +37,6 @@ piper_data(df, ...)
 
 \item{sample_date}{Sample date column.}
 
-\item{analyte_matching}{Analyte matching strategy used to resolve
-analyte names. One of `"exact"`, `"strict"`, or `"normalized"`.}
-
 \item{x_cation}{Character vector identifying analytes representing
 calcium.}
 
@@ -59,7 +55,7 @@ alkalinity.}
 \item{z_anion}{Character vector identifying analytes representing
 sulfate.}
 
-\item{scale_analyte}{Optional analyte used to scale point size.}
+\item{scale_analyte}{Optional canonical analyte identifier used to scale point size.}
 }
 \value{
 A data frame containing Piper plotting coordinates.

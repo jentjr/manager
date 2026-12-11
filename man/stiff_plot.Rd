@@ -12,14 +12,13 @@ stiff_plot(df, ...)
 
 \method{stiff_plot}{env_schema}(
   df,
-  analyte_matching = c("exact", "strict", "normalized"),
-  calcium = "Calcium, dissolved",
-  magnesium = "Magnesium, dissolved",
-  sodium = "Sodium, dissolved",
-  potassium = "Potassium, dissolved",
-  chloride = "Chloride, total",
-  sulfate = "Sulfate, total",
-  alkalinity = "Alkalinity, total (lab)",
+  calcium = "calcium",
+  magnesium = "magnesium",
+  sodium = "sodium",
+  potassium = "potassium",
+  chloride = "chloride",
+  sulfate = "sulfate",
+  alkalinity = "bicarbonate",
   scale_analyte = NULL,
   group_var = NULL,
   group_filter = NULL,
@@ -45,9 +44,6 @@ stiff_plot(df, ...)
 \item{unit}{Reporting unit column.}
 
 \item{sample_date}{Sample date column.}
-
-\item{analyte_matching}{Analyte matching strategy. One of
-`"exact"`, `"strict"`, or `"normalized"`.}
 
 \item{calcium}{Calcium analyte.}
 
@@ -81,6 +77,9 @@ lines.}
 drawn through each ion category.}
 
 \item{title}{Optional plot title.}
+
+\item{analyte_matching}{Analyte matching strategy. One of
+`"exact"`, `"strict"`, or `"normalized"`.}
 }
 \value{
 A named list of ggplot objects. One Stiff diagram is produced

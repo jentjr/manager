@@ -220,7 +220,7 @@ test_that("add_boxplot_layers adds boxplot layer", {
     coef = 1.5,
     notch = FALSE,
     plot_ci = FALSE,
-    pnt = 2
+    point_size = 2
   )
 
   expect_equal(
@@ -243,7 +243,7 @@ test_that("plot_ci adds additional layers", {
     coef = 1.5,
     notch = FALSE,
     plot_ci = TRUE,
-    pnt = 2
+    point_size = 2
   )
 
   expect_equal(

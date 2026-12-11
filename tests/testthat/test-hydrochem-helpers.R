@@ -40,6 +40,7 @@ test_that(".hydrochem_ids returns expected analyte identifiers", {
       "potassium",
       "chloride",
       "sulfate",
+      "fluoride",
       "bicarbonate"
     )
   )
@@ -63,6 +64,7 @@ test_that(".anion_ids returns hydrochemical anions", {
     c(
       "chloride",
       "sulfate",
+      "fluoride",
       "bicarbonate"
     )
   )
@@ -144,6 +146,7 @@ test_that("hydrochemical metadata contains expected analytes", {
       "potassium",
       "chloride",
       "sulfate",
+      "fluoride",
       "bicarbonate"
     )
   )

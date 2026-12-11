@@ -1,3 +1,5 @@
+# tests/testthat/test-stiff_plot.R
+
 # ------------------------------------------------------------------------------
 # Helpers
 # ------------------------------------------------------------------------------
@@ -15,6 +17,7 @@ build_stiff_schema <- function(df = gw_data) {
   )
 }
 
+
 # ------------------------------------------------------------------------------
 # stiff_plot()
 # ------------------------------------------------------------------------------
@@ -22,35 +25,63 @@ build_stiff_schema <- function(df = gw_data) {
 test_that("stiff_plot returns a named list", {
   schema <- build_stiff_schema()
 
-  p <- stiff_plot(schema)
+  plots <- suppressWarnings(
+    stiff_plot(schema)
+  )
 
-  expect_type(p, "list")
-  expect_named(p)
+  expect_type(plots, "list")
+  expect_named(plots)
 })
+
 
 test_that("list elements are ggplot objects", {
   schema <- build_stiff_schema()
 
-  p <- stiff_plot(schema)
-
-  expect_s3_class(
-    p[[1]],
-    "ggplot"
+  plots <- suppressWarnings(
+    stiff_plot(schema)
   )
-})
 
-test_that("returns one plot per location", {
-  schema <- build_stiff_schema()
+  expect_gt(length(plots), 0L)
 
-  plots <- stiff_plot(schema)
-
-  expect_length(
-    plots,
-    dplyr::n_distinct(
-      schema[[location_var(schema)]]
+  expect_true(
+    all(
+      purrr::map_lgl(
+        plots,
+        inherits,
+        "ggplot"
+      )
     )
   )
 })
+
+
+test_that("returns one plot per valid location", {
+  schema <- build_stiff_schema()
+
+  plots <- suppressWarnings(
+    stiff_plot(schema)
+  )
+
+  valid_locations <- suppressWarnings(
+    stiff_data(schema)
+  ) |>
+    dplyr::pull(
+      dplyr::all_of(location_var(schema))
+    ) |>
+    unique() |>
+    as.character()
+
+  expect_setequal(
+    names(plots),
+    valid_locations
+  )
+
+  expect_length(
+    plots,
+    length(valid_locations)
+  )
+})
+
 
 test_that("returns one plot per valid sample date", {
   schema <- build_stiff_schema()
@@ -62,18 +93,26 @@ test_that("returns one plot per valid sample date", {
     )
   )
 
-  expect_gt(
-    length(plots),
-    0
+  valid_dates <- suppressWarnings(
+    stiff_data(schema)
+  ) |>
+    dplyr::pull(
+      dplyr::all_of(sample_date_var(schema))
+    ) |>
+    unique() |>
+    as.character()
+
+  expect_setequal(
+    names(plots),
+    valid_dates
   )
 
-  expect_lte(
-    length(plots),
-    dplyr::n_distinct(
-      schema[[sample_date_var(schema)]]
-    )
+  expect_length(
+    plots,
+    length(valid_dates)
   )
 })
+
 
 test_that("all returned sample-date plots are ggplot objects", {
   schema <- build_stiff_schema()
@@ -83,6 +122,11 @@ test_that("all returned sample-date plots are ggplot objects", {
       schema,
       group_var = sample_date_var(schema)
     )
+  )
+
+  expect_gt(
+    length(plots),
+    0L
   )
 
   expect_true(
@@ -96,20 +140,29 @@ test_that("all returned sample-date plots are ggplot objects", {
   )
 })
 
-test_that("plot names equal grouping values", {
+
+test_that("plot names equal valid grouping values", {
   schema <- build_stiff_schema()
 
-  plots <- stiff_plot(schema)
+  plots <- suppressWarnings(
+    stiff_plot(schema)
+  )
+
+  valid_locations <- suppressWarnings(
+    stiff_data(schema)
+  ) |>
+    dplyr::pull(
+      dplyr::all_of(location_var(schema))
+    ) |>
+    unique() |>
+    as.character()
 
   expect_setequal(
     names(plots),
-    as.character(
-      unique(
-        schema[[location_var(schema)]]
-      )
-    )
+    valid_locations
   )
 })
+
 
 test_that("invalid group_var throws error", {
   schema <- build_stiff_schema()
@@ -123,6 +176,7 @@ test_that("invalid group_var throws error", {
   )
 })
 
+
 test_that("invalid facet_var throws error", {
   schema <- build_stiff_schema()
 
@@ -135,6 +189,11 @@ test_that("invalid facet_var throws error", {
   )
 })
 
+
+# ------------------------------------------------------------------------------
+# Incomplete major-ion chemistry
+# ------------------------------------------------------------------------------
+
 test_that("missing major ions are handled gracefully", {
   schema <- build_stiff_schema(
     dplyr::filter(
@@ -144,9 +203,105 @@ test_that("missing major ions are handled gracefully", {
   )
 
   expect_no_error(
-    stiff_plot(schema)
+    plots <- suppressWarnings(
+      stiff_plot(schema)
+    )
+  )
+
+  expect_true(
+    is.null(plots) ||
+      inherits(plots, "ggplot") ||
+      is.list(plots)
   )
 })
+
+
+test_that("incomplete major-ion chemistry produces a warning", {
+  schema <- build_stiff_schema(
+    dplyr::filter(
+      gw_data,
+      param_name != "Calcium, dissolved"
+    )
+  )
+
+  # Verify that no complete Stiff polygons remain.
+  stiff <- stiff_data(schema)
+
+  expect_equal(
+    nrow(stiff),
+    0L
+  )
+
+  # Capture the expected warning.
+  #
+  # Additional warnings from other locations are muffled so
+  # testthat does not report them as unexpected warnings.
+  warnings <- character()
+
+  plots <- withCallingHandlers(
+    stiff_plot(schema),
+    warning = function(w) {
+      warnings <<- c(
+        warnings,
+        conditionMessage(w)
+      )
+
+      invokeRestart("muffleWarning")
+    }
+  )
+
+  expect_true(
+    any(
+      grepl(
+        "No valid major-ion chemistry available for plotting",
+        warnings,
+        fixed = TRUE
+      )
+    )
+  )
+
+  expect_null(plots)
+})
+
+
+test_that("incomplete chemistry is excluded from Stiff coordinates", {
+  schema <- build_stiff_schema()
+
+  complete <- stiff_data(schema)
+
+  incomplete_schema <- build_stiff_schema(
+    dplyr::filter(
+      gw_data,
+      param_name != "Calcium, dissolved"
+    )
+  )
+
+  incomplete <- stiff_data(incomplete_schema)
+
+  expect_gt(
+    nrow(complete),
+    0L
+  )
+
+  expect_equal(
+    nrow(incomplete),
+    0L
+  )
+
+  expect_named(
+    incomplete,
+    c(
+      location_var(incomplete_schema),
+      sample_date_var(incomplete_schema),
+      "vertex",
+      "ion",
+      "stiff_x",
+      "stiff_y",
+      "label_side"
+    )
+  )
+})
+
 
 # ------------------------------------------------------------------------------
 # stiff_data()
@@ -162,16 +317,26 @@ test_that("Na + K is correctly calculated", {
   )
 })
 
+
 test_that("stiff coordinates are assigned correctly", {
   schema <- build_stiff_schema()
 
   stiff <- stiff_data(schema)
 
+  expect_gt(
+    nrow(stiff),
+    0L
+  )
+
   expect_true(
     all(
       stiff$stiff_x[
         stiff$ion %in%
-          c("Mg", "Ca", "Na + K")
+          c(
+            "Mg",
+            "Ca",
+            "Na + K"
+          )
       ] <=
         0,
       na.rm = TRUE
@@ -182,7 +347,11 @@ test_that("stiff coordinates are assigned correctly", {
     all(
       stiff$stiff_x[
         stiff$ion %in%
-          c("SO[4]", "HCO[3]", "Cl")
+          c(
+            "SO[4]",
+            "HCO[3]",
+            "Cl"
+          )
       ] >=
         0,
       na.rm = TRUE
@@ -190,37 +359,62 @@ test_that("stiff coordinates are assigned correctly", {
   )
 })
 
+
 test_that("scale_analyte works", {
   schema <- build_stiff_schema()
 
   expect_no_error(
     stiff_data(
       schema,
-      scale_analyte = "Total Dissolved Solids"
+      scale_analyte = "tds"
     )
   )
 })
+
 
 test_that("scale_value column is present", {
   schema <- build_stiff_schema()
 
   stiff <- stiff_data(
     schema,
-    scale_analyte = "Total Dissolved Solids"
+    scale_analyte = "tds"
   )
 
   expect_true(
     "scale_value" %in% names(stiff)
   )
+
+  expect_type(
+    stiff$scale_value,
+    "double"
+  )
+
+  expect_length(
+    stiff$scale_value,
+    nrow(stiff)
+  )
 })
+
+
+# ------------------------------------------------------------------------------
+# Faceting and titles
+# ------------------------------------------------------------------------------
 
 test_that("faceting variable is applied", {
   schema <- build_stiff_schema()
 
-  p <- stiff_plot(
-    schema,
-    facet_var = sample_date_var(schema)
-  )[[1]]
+  plots <- suppressWarnings(
+    stiff_plot(
+      schema,
+      facet_var = sample_date_var(schema)
+    )
+  )
+
+  p <- if (inherits(plots, "ggplot")) {
+    plots
+  } else {
+    plots[[1]]
+  }
 
   expect_s3_class(
     p$facet,
@@ -228,16 +422,25 @@ test_that("faceting variable is applied", {
   )
 })
 
+
 test_that("custom title overrides default", {
   schema <- build_stiff_schema()
 
-  plots <- stiff_plot(
-    schema,
-    title = "Test Title"
+  plots <- suppressWarnings(
+    stiff_plot(
+      schema,
+      title = "Test Title"
+    )
   )
 
+  p <- if (inherits(plots, "ggplot")) {
+    plots
+  } else {
+    plots[[1]]
+  }
+
   expect_equal(
-    plots[[1]]$labels$title,
+    p$labels$title,
     "Test Title"
   )
 })

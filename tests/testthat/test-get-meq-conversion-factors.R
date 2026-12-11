@@ -13,50 +13,51 @@ test_that(".get_meq_conversion_factors returns expected columns", {
   )
 })
 
-test_that(".get_meq_conversion_factors normalizes units", {
-  lookup <- tibble::tibble(
-    analyte_id = "test ion",
-    analyte = "Test ION",
-    normalized_analyte = "test ion",
-    short_name = "TI",
-    analyte_group = "Major Ion",
-    aliases = list(character()),
-    std_unit = " MG/L ",
-    ion_class = "cation",
-    charge = 1,
-    molecular_weight = 1,
-    meq_factor = 1,
-    fractionable = FALSE
-  )
+test_that(".get_meq_conversion_factors normalizes standard units", {
+  lookup <- analyte_tbl
+
+  lookup$std_unit[
+    lookup$analyte_id == "calcium"
+  ] <- " MG/L "
 
   result <- .get_meq_conversion_factors(
     lookup
   )
 
   expect_equal(
-    result$std_unit,
+    result$std_unit[
+      result$analyte_id == "calcium"
+    ],
     "mg/L"
   )
 })
 
-test_that(".get_meq_conversion_factors normalizes std_unit", {
-  lookup <- tibble::tibble(
-    analyte_id = "test_ion",
-    analyte = "Test Ion",
-    normalized_analyte = "test ion",
-    short_name = "TI",
-    analyte_group = "Major Ion",
-    std_unit = " MG/L ",
-    meq_factor = 1,
-    fractionable = FALSE
-  )
+test_that(".get_meq_conversion_factors preserves analyte ids", {
+  result <- .get_meq_conversion_factors()
 
-  result <- .get_meq_conversion_factors(
-    lookup = lookup
+  expect_true(
+    all(
+      !is.na(
+        result$analyte_id
+      )
+    )
   )
+})
 
-  expect_equal(
-    result$std_unit,
-    .normalize_unit(" MG/L ")
+test_that("hydrochemical analytes have meq factors", {
+  result <- .get_meq_conversion_factors()
+
+  hydrochem <- result |>
+    dplyr::filter(
+      analyte_id %in%
+        .hydrochem_ids()
+    )
+
+  expect_false(
+    any(
+      is.na(
+        hydrochem$meq_factor
+      )
+    )
   )
 })

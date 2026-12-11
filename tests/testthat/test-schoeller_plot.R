@@ -10,7 +10,7 @@ make_chemistry_df <- function(df) {
     unit = default_unit
   )
 
-  .prepare_major_ion_chemistry(schema)
+  .prepare_hydrochemical_schema(schema)
 }
 
 test_that(".transform_schoeller_data() returns expected Schoeller ions", {
@@ -132,7 +132,7 @@ test_that("empty dataframe returns empty result", {
     unit = default_unit
   )
 
-  chemistry_df <- .prepare_major_ion_chemistry(
+  chemistry_df <- .prepare_hydrochemical_schema(
     schema
   )
 

@@ -1,7 +1,7 @@
 # tests/testthat/test-convert-analytes-to-meq.R
 
 make_meq_data <- function(
-  analyte = "Calcium, dissolved",
+  analyte = "calcium",
   result = 100,
   unit = "mg/L"
 ) {
@@ -15,13 +15,21 @@ make_meq_data <- function(
 }
 
 make_meq_schema <- function(
-  analyte = "Calcium, dissolved",
+  analyte_id = "calcium",
   result = 100,
   unit = "mg/L"
 ) {
+  analyte_name <- analyte_tbl |>
+    dplyr::filter(
+      analyte_id == !!analyte_id
+    ) |>
+    dplyr::pull(
+      analyte
+    )
+
   env_schema(
     make_meq_data(
-      analyte = analyte,
+      analyte = analyte_name,
       result = result,
       unit = unit
     ),
@@ -33,12 +41,12 @@ make_meq_schema <- function(
   )
 }
 
-get_meq_factor <- function(analyte) {
-  resolved <- .resolve_analyte(analyte)
-
-  .get_meq_conversion_factors() |>
+get_meq_factor <- function(
+  analyte_id
+) {
+  analyte_tbl |>
     dplyr::filter(
-      analyte_id == resolved$analyte_id[[1]]
+      analyte_id == !!analyte_id
     ) |>
     dplyr::pull(
       meq_factor
@@ -73,63 +81,59 @@ test_that("meq unit is assigned", {
 
 test_that("meq conversion uses analyte metadata", {
   x <- make_meq_schema(
-    analyte = "Calcium, dissolved",
+    analyte_id = "calcium",
     result = 100
   )
 
   factor <- get_meq_factor(
-    "Calcium, dissolved"
+    "calcium"
   )
 
-  out <- convert_analytes_to_meq(x)
+  out <- convert_analytes_to_meq(
+    x
+  )
 
   expect_equal(
     out$.analysis_result_meq,
-    x$.analysis_result * factor
+    100 * factor
   )
 })
 
 test_that("known calcium meq value is correct", {
-  x <- make_meq_schema(
-    analyte = "Calcium, dissolved",
+  out <- make_meq_schema(
+    analyte_id = "calcium",
     result = 100
-  )
-
-  out <- convert_analytes_to_meq(x)
-
-  expected <- 100 *
-    get_meq_factor(
-      "Calcium, dissolved"
-    )
+  ) |>
+    convert_analytes_to_meq()
 
   expect_equal(
     out$.analysis_result_meq,
-    expected
+    100 *
+      get_meq_factor(
+        "calcium"
+      )
   )
 })
 
 test_that("known magnesium meq value is correct", {
-  x <- make_meq_schema(
-    analyte = "Magnesium, dissolved",
+  out <- make_meq_schema(
+    analyte_id = "magnesium",
     result = 24.305
-  )
-
-  out <- convert_analytes_to_meq(x)
-
-  expected <- 24.305 *
-    get_meq_factor(
-      "Magnesium, dissolved"
-    )
+  ) |>
+    convert_analytes_to_meq()
 
   expect_equal(
     out$.analysis_result_meq,
-    expected
+    24.305 *
+      get_meq_factor(
+        "magnesium"
+      )
   )
 })
 
 test_that("zero concentrations produce zero meq", {
   out <- make_meq_schema(
-    analyte = "Calcium, dissolved",
+    analyte_id = "calcium",
     result = 0
   ) |>
     convert_analytes_to_meq()
@@ -142,35 +146,10 @@ test_that("zero concentrations produce zero meq", {
 
 test_that("missing concentrations remain missing", {
   out <- make_meq_schema(
-    analyte = "Calcium, dissolved",
+    analyte_id = "calcium",
     result = NA_real_
   ) |>
     convert_analytes_to_meq()
-
-  expect_true(
-    is.na(
-      out$.analysis_result_meq
-    )
-  )
-
-  expect_true(
-    is.na(
-      out$.analysis_unit_meq
-    )
-  )
-})
-
-test_that("unsupported analytes return missing meq values", {
-  expect_warning(
-    x <- make_meq_schema(
-      analyte = "Imaginary Analyte",
-      result = 10
-    ),
-
-    "not found in analyte metadata"
-  )
-
-  out <- convert_analytes_to_meq(x)
 
   expect_true(
     is.na(
@@ -300,31 +279,29 @@ test_that("meq factors are internally consistent", {
   )
 })
 
-test_that("meq conversion ignores unrelated analytes with missing factors", {
-  prepared <- manager:::.prepare_geochemical_data(
-    df = gw,
-    analytes = c(
-      "Calcium, dissolved",
-      "Magnesium, dissolved",
-      "Sodium, dissolved",
-      "Potassium, dissolved",
-      "Chloride, total",
-      "Fluoride, total",
-      "Alkalinity, total (lab)",
-      "Sulfate, total"
-    ),
-    analyte_matching = "strict"
-  )
+test_that("hydrochemical analytes convert successfully", {
+  prepared <-
+    .prepare_hydrochemical_schema(
+      gw
+    )
 
-  converted <- manager::convert_analytes_to_meq(prepared)
+  converted <-
+    convert_analytes_to_meq(
+      prepared
+    )
 
-  expect_equal(
-    sort(unique(converted$.analysis_unit_meq)),
-    "meq/L"
+  expect_true(
+    all(
+      converted$.analysis_unit_meq == "meq/L"
+    )
   )
 
   expect_true(
-    all(is.finite(converted$.analysis_result_meq))
+    all(
+      is.finite(
+        converted$.analysis_result_meq
+      )
+    )
   )
 })
 

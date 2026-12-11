@@ -10,24 +10,10 @@ schoeller_plot(df, ...)
 
 \method{schoeller_plot}{data.frame}(df, location, analyte, result, unit, sample_date, ...)
 
-\method{schoeller_plot}{env_schema}(
-  df,
-  calcium = "Calcium, dissolved",
-  magnesium = "Magnesium, dissolved",
-  sodium = "Sodium, dissolved",
-  potassium = "Potassium, dissolved",
-  chloride = "Chloride, total",
-  sulfate = "Sulfate, total",
-  alkalinity = "Alkalinity, total (lab)",
-  analyte_matching = c("exact", "strict", "normalized"),
-  facet_var = NULL,
-  title = NULL,
-  lwt = 1,
-  ...
-)
+\method{schoeller_plot}{env_schema}(df, facet_var = NULL, title = NULL, lwt = 1, ...)
 }
 \arguments{
-\item{df}{A data frame or `env_schema` object.}
+\item{df}{Environmental chemistry data.}
 
 \item{...}{Additional arguments passed to methods.}
 
@@ -40,23 +26,6 @@ schoeller_plot(df, ...)
 \item{unit}{Reporting unit column.}
 
 \item{sample_date}{Sample date column.}
-
-\item{calcium}{Calcium analyte.}
-
-\item{magnesium}{Magnesium analyte.}
-
-\item{sodium}{Sodium analyte.}
-
-\item{potassium}{Potassium analyte.}
-
-\item{chloride}{Chloride analyte.}
-
-\item{sulfate}{Sulfate analyte.}
-
-\item{alkalinity}{Alkalinity analyte.}
-
-\item{analyte_matching}{Analyte matching strategy. One of
-`"exact"`, `"strict"`, or `"normalized"`.}
 
 \item{facet_var}{Column used for faceting. Must be either the mapped
 location field or mapped sample_date field. Defaults to the mapped location field.}
@@ -101,26 +70,6 @@ resulting profile.
 For `env_schema` objects, analyte, result, unit, sample_date,
 and location fields are determined from schema mappings.
 }
-\section{Analyte Matching}{
-
-
-\describe{
-  \item{exact}{
-  Uses analyte names exactly as reported.
-  }
-
-  \item{strict}{
-  Applies text normalization while preserving analytical
-  distinctions such as dissolved versus total fractions.
-  }
-
-  \item{normalized}{
-  Resolves analyte aliases to canonical analyte names using
-  package analyte metadata.
-  }
-}
-}
-
 \section{Faceting}{
 
 
@@ -155,11 +104,6 @@ schoeller_plot(gw)
 schoeller_plot(
   gw,
   facet_var = sample_date_var(gw)
-)
-
-schoeller_plot(
-  gw,
-  analyte_matching = "normalized"
 )
 
 schoeller_plot(

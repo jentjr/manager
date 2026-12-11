@@ -10,7 +10,7 @@ schoeller_data(df, ...)
 
 \method{schoeller_data}{data.frame}(df, location, analyte, result, unit, sample_date, ...)
 
-\method{schoeller_data}{env_schema}(df, analyte_matching = c("exact", "strict", "normalized"), ...)
+\method{schoeller_data}{env_schema}(df, ...)
 }
 \arguments{
 \item{df}{A data frame or `env_schema` object.}
@@ -26,9 +26,6 @@ schoeller_data(df, ...)
 \item{unit}{Reporting unit column.}
 
 \item{sample_date}{Sample date column.}
-
-\item{analyte_matching}{Analyte matching strategy. One of
-`"exact"`, `"strict"`, or `"normalized"`.}
 }
 \value{
 A tidy data frame containing Schoeller-diagram plotting data.
@@ -90,8 +87,6 @@ date.
 \examples{
 data(gw)
 
-schoeller <- schoeller_data(gw)
-
-schoeller
+schoeller_data(gw)
 
 }
