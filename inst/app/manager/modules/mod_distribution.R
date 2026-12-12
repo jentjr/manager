@@ -172,7 +172,7 @@ distributionServer <- function(
           ),
 
           censored = list(
-            method = "pr_plot",
+            method = "proucl",
             alpha = input$alpha,
             choices = censored_choices,
             censoring.side = "left"
