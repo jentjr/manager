@@ -209,14 +209,14 @@ test_that("returns analysis unit column", {
   )
 })
 
-test_that("returns analyte column", {
+test_that("returns analyte_var() column", {
   out <- .prepare_geochemical_data(
     make_geo_schema(),
     analyte_ids = "calcium"
   )
 
   expect_true(
-    "analyte" %in%
+    analyte_var(make_geo_schema()) %in%
       names(out)
   )
 })
