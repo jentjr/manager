@@ -144,7 +144,7 @@ test_that("all chemistry category preparations return env_schema", {
 test_that("all chemistry category preparations return valid env_schema objects", {
   expect_no_error(
     validate_env_schema(
-      .prepare_hydrochemical_data(gw)
+      prepare_hydrochemical_data(gw)
     )
   )
 
