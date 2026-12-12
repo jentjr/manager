@@ -1576,23 +1576,22 @@ handle_descriptive_only <- function(
 .default_distribution_config <- function() {
   list(
     parametric = list(
-      method = "sf",
+      method = "proucl",
       alpha = 0.05,
       choices = c(
         "norm",
         "lnorm",
-        "gamma",
-        "weibull"
+        "gamma"
       )
     ),
 
     censored = list(
-      method = "pr_plot",
+      method = "proucl",
       alpha = 0.05,
       choices = c(
+        "norm",
         "lnorm",
-        "gamma",
-        "weibull"
+        "gamma"
       ),
       censoring.side = "left"
     )
