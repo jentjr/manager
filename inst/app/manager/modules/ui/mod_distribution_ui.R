@@ -50,7 +50,7 @@ distributionUI <- function(id) {
             "ProUCL Algorithm" = "proucl"
           ),
 
-          selected = "sf"
+          selected = "proucl"
         ),
 
         checkboxGroupInput(
@@ -60,13 +60,13 @@ distributionUI <- function(id) {
           choices = c(
             "Normal" = "norm",
             "Lognormal" = "lnorm",
-            "Gamma" = "gamma",
-            "Weibull" = "weibull"
+            "Gamma" = "gamma"
           ),
 
           selected = c(
             "norm",
-            "lnorm"
+            "lnorm",
+            "gamma"
           )
         ),
 
