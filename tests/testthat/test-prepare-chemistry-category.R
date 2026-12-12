@@ -1,7 +1,7 @@
 # tests/testthat/test-prepare-chemistry-category.R
 
-test_that(".prepare_hydrochemical_data selects hydrochemical analytes", {
-  prepared <- .prepare_hydrochemical_data(
+test_that("prepare_hydrochemical_data selects hydrochemical analytes", {
+  prepared <- prepare_hydrochemical_data(
     gw
   )
 
@@ -17,8 +17,8 @@ test_that(".prepare_hydrochemical_data selects hydrochemical analytes", {
   )
 })
 
-test_that(".prepare_hydrochemical_data returns only hydrochemical analytes", {
-  prepared <- .prepare_hydrochemical_data(
+test_that("prepare_hydrochemical_data returns only hydrochemical analytes", {
+  prepared <- prepare_hydrochemical_data(
     gw
   )
 
@@ -35,8 +35,8 @@ test_that(".prepare_hydrochemical_data returns only hydrochemical analytes", {
   )
 })
 
-test_that(".prepare_hydrochemical_data produces meq columns", {
-  prepared <- .prepare_hydrochemical_data(
+test_that("prepare_hydrochemical_data produces meq columns", {
+  prepared <- prepare_hydrochemical_data(
     gw
   )
 
@@ -51,8 +51,8 @@ test_that(".prepare_hydrochemical_data produces meq columns", {
   )
 })
 
-test_that(".prepare_hydrochemical_data assigns meq units", {
-  prepared <- .prepare_hydrochemical_data(
+test_that("prepare_hydrochemical_data assigns meq units", {
+  prepared <- prepare_hydrochemical_data(
     gw
   )
 
@@ -121,7 +121,7 @@ test_that(".prepare_general_chemistry_data selects general chemistry analytes", 
 
 test_that("all chemistry category preparations return env_schema", {
   expect_s3_class(
-    .prepare_hydrochemical_data(gw),
+    prepare_hydrochemical_data(gw),
     "env_schema"
   )
 
