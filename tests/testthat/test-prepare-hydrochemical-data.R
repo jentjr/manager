@@ -1,6 +1,6 @@
-test_that(".prepare_hydrochemical_data selects hydrochemical analytes", {
+test_that("prepare_hydrochemical_data selects hydrochemical analytes", {
   prepared <-
-    .prepare_hydrochemical_data(
+    prepare_hydrochemical_data(
       gw
     )
 
@@ -12,9 +12,9 @@ test_that(".prepare_hydrochemical_data selects hydrochemical analytes", {
   )
 })
 
-test_that(".prepare_hydrochemical_data creates meq columns", {
+test_that("prepare_hydrochemical_data creates meq columns", {
   prepared <-
-    .prepare_hydrochemical_data(
+    prepare_hydrochemical_data(
       gw
     )
 
@@ -29,9 +29,9 @@ test_that(".prepare_hydrochemical_data creates meq columns", {
   )
 })
 
-test_that(".prepare_hydrochemical_data assigns meq units", {
+test_that("prepare_hydrochemical_data assigns meq units", {
   prepared <-
-    .prepare_hydrochemical_data(
+    prepare_hydrochemical_data(
       gw
     )
 
@@ -52,6 +52,7 @@ test_that("hydrochemical ids match expected analytes", {
       "potassium",
       "chloride",
       "sulfate",
+      "fluoride",
       "bicarbonate"
     )
   )
