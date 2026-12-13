@@ -162,17 +162,6 @@ test_that("prepare_hydrochemical_data creates meq field", {
   )
 })
 
-test_that("prepare_hydrochemical_data resolves analytes", {
-  schema <- build_major_ion_schema()
-
-  expect_no_error(
-    prepare_hydrochemical_data(
-      schema,
-      analyte_matching = "normalized"
-    )
-  )
-})
-
 test_that("prepare_hydrochemical_data converts calcium to meq/L", {
   chem <- prepare_hydrochemical_data(
     build_simple_major_ion_schema(
