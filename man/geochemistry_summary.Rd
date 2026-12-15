@@ -19,7 +19,7 @@ geochemistry_summary(df, ...)
 A data frame containing one record per location and
 sample-date combination.
 
-Returned variables includemajor-ion component concentrations (meq/L):
+Returned variables include major-ion component concentrations (meq/L):
 
 \itemize{
   \item calcium;

@@ -12,28 +12,14 @@ schoeller_plot(df, ...)
 schoeller_plot(df, location, analyte, result, unit, sample_date, ...)
 
 # S3 method for class 'env_schema'
-schoeller_plot(
-  df,
-  calcium = "Calcium, dissolved",
-  magnesium = "Magnesium, dissolved",
-  sodium = "Sodium, dissolved",
-  potassium = "Potassium, dissolved",
-  chloride = "Chloride, total",
-  sulfate = "Sulfate, total",
-  alkalinity = "Alkalinity, total (lab)",
-  analyte_matching = c("exact", "strict", "normalized"),
-  facet_var = NULL,
-  title = NULL,
-  lwt = 1,
-  ...
-)
+schoeller_plot(df, facet_var = NULL, title = NULL, linewidth = 1, ...)
 ```
 
 ## Arguments
 
 - df:
 
-  A data frame or \`env_schema\` object.
+  Environmental chemistry data.
 
 - ...:
 
@@ -59,39 +45,6 @@ schoeller_plot(
 
   Sample date column.
 
-- calcium:
-
-  Calcium analyte.
-
-- magnesium:
-
-  Magnesium analyte.
-
-- sodium:
-
-  Sodium analyte.
-
-- potassium:
-
-  Potassium analyte.
-
-- chloride:
-
-  Chloride analyte.
-
-- sulfate:
-
-  Sulfate analyte.
-
-- alkalinity:
-
-  Alkalinity analyte.
-
-- analyte_matching:
-
-  Analyte matching strategy. One of \`"exact"\`, \`"strict"\`, or
-  \`"normalized"\`.
-
 - facet_var:
 
   Column used for faceting. Must be either the mapped location field or
@@ -101,7 +54,7 @@ schoeller_plot(
 
   Optional plot title.
 
-- lwt:
+- linewidth:
 
   Line width.
 
@@ -136,22 +89,6 @@ Missing analytes are permitted and omitted from the resulting profile.
 
 For \`env_schema\` objects, analyte, result, unit, sample_date, and
 location fields are determined from schema mappings.
-
-## Analyte Matching
-
-- exact:
-
-  Uses analyte names exactly as reported.
-
-- strict:
-
-  Applies text normalization while preserving analytical distinctions
-  such as dissolved versus total fractions.
-
-- normalized:
-
-  Resolves analyte aliases to canonical analyte names using package
-  analyte metadata.
 
 ## Faceting
 
@@ -194,14 +131,8 @@ schoeller_plot(
 
 schoeller_plot(
   gw,
-  analyte_matching = "normalized"
-)
-
-
-schoeller_plot(
-  gw,
   title = "Major Ion Chemistry",
-  lwt = 1.5
+  linewidth = 1.5
 )
 
 ```

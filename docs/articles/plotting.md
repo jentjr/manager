@@ -92,7 +92,7 @@ library(manager)
 data(gw)
 
 gw
-#> # A tibble: 5,878 × 45
+#> # A tibble: 5,878 × 49
 #>    location_id param_name    sample_date analysis_result default_unit lt_measure
 #>  * <chr>       <chr>         <date>                <dbl> <chr>        <chr>     
 #>  1 MW-2        Magnesium, d… 2008-10-28            36.3  mg/L         NA        
@@ -106,7 +106,7 @@ gw
 #>  9 MW-2        Beryllium, d… 2008-10-28             0.5  ug/L         <         
 #> 10 MW-2        Boron, disso… 2008-10-28             2.34 mg/L         NA        
 #> # ℹ 5,868 more rows
-#> # ℹ 39 more variables: .analysis_result <dbl>, .analysis_unit <chr>,
+#> # ℹ 43 more variables: .analysis_result <dbl>, .analysis_unit <chr>,
 #> #   .censored <lgl>, .source_analyte <chr>, .normalized_input <chr>,
 #> #   .analyte <chr>, .analyte_id <chr>, .normalized_analyte <chr>,
 #> #   .fraction <chr>, .is_known_analyte <lgl>, .result_type <chr>,
@@ -179,7 +179,7 @@ gw_schema <- env_schema(
 )
 
 gw_schema
-#> # A tibble: 2,372 × 45
+#> # A tibble: 2,372 × 49
 #>    location_id param_name    sample_date analysis_result default_unit lt_measure
 #>  * <chr>       <chr>         <date>                <dbl> <chr>        <chr>     
 #>  1 MW-2        Magnesium, d… 2008-10-28            36.3  mg/L         NA        
@@ -193,7 +193,7 @@ gw_schema
 #>  9 MW-2        Beryllium, d… 2008-10-28             0.5  ug/L         <         
 #> 10 MW-2        Boron, disso… 2008-10-28             2.34 mg/L         NA        
 #> # ℹ 2,362 more rows
-#> # ℹ 39 more variables: .analysis_result <dbl>, .analysis_unit <chr>,
+#> # ℹ 43 more variables: .analysis_result <dbl>, .analysis_unit <chr>,
 #> #   .censored <lgl>, .source_analyte <chr>, .normalized_input <chr>,
 #> #   .analyte <chr>, .analyte_id <chr>, .normalized_analyte <chr>,
 #> #   .fraction <chr>, .is_known_analyte <lgl>, .result_type <chr>,
@@ -260,22 +260,11 @@ plots[[1]]
 gw |>
   filter(param_name %in% c("Chloride, total", "Sulfate, total", "Total Dissolved Solids")) |>
   series_plot(
-    plot_type = "combined"
+    layout = "combined"
     )
-#> $`Chloride, total`
 ```
 
 ![](plotting_files/figure-html/series-combined-1.png)
-
-    #> 
-    #> $`Sulfate, total`
-
-![](plotting_files/figure-html/series-combined-2.png)
-
-    #> 
-    #> $`Total Dissolved Solids`
-
-![](plotting_files/figure-html/series-combined-3.png)
 
 ### Standards Overlay
 
@@ -416,7 +405,7 @@ gw |>
     )
   ) |>
   piper_plot(
-    group_col = "aquifer_unit"
+    shape_col = "aquifer_unit"
     )
 ```
 
@@ -426,14 +415,7 @@ Create an interactive animation:
 
 ``` r
 
-piper_time_plot(gw)
-```
-
-Export animation:
-
-``` r
-
-piper_time_html(gw)
+piper_animate(gw)
 ```
 
 ## Schoeller Diagrams
@@ -522,22 +504,6 @@ plots[[1]]
 
 ![](plotting_files/figure-html/stiff-lines-1.png)
 
-## Stiff Diagram Animations
-
-Interactive display:
-
-``` r
-
-stiff_time_plot(gw)
-```
-
-HTML export:
-
-``` r
-
-stiff_time_html(gw)
-```
-
 ## Durov Diagrams
 
 ### Basic Durov Diagram
@@ -547,33 +513,8 @@ stiff_time_html(gw)
 durov_plot(gw)
 ```
 
-![](plotting_files/figure-html/durov-basic-1.png)
-
-### Normalized Matching
-
-``` r
-
-durov_plot(
-  gw,
-  analyte_matching = "normalized"
-)
-```
-
-![](plotting_files/figure-html/durov-normalized-1.png)
-
-### Exact Matching
-
-``` r
-
-durov_plot(
-  gw,
-  analyte_matching = "exact"
-)
-```
-
-![](plotting_files/figure-html/durov-exact-1.png)
-
-## Regulatory Standards
+![](plotting_files/figure-html/durov-basic-1.png) \# Regulatory
+Standards
 
 Several plotting functions support standards overlays.
 
@@ -725,15 +666,15 @@ sessionInfo()
 #> [17] desc_1.4.3         lifecycle_1.0.5    compiler_4.6.2     farver_2.1.2      
 #> [21] stringr_1.6.0      textshaping_1.1.0  vipor_0.4.7        htmltools_0.5.9   
 #> [25] sass_0.5.0         yaml_2.3.12        htmlTable_2.5.0    Formula_1.2-6     
-#> [29] pillar_1.11.1      pkgdown_2.2.1      jquerylib_0.1.4    cachem_1.1.0      
-#> [33] viridis_0.6.5      Hmisc_5.3-1        rpart_4.1.27       tidyselect_1.2.1  
-#> [37] digest_0.6.39      stringi_1.8.9      purrr_1.2.2        labeling_0.4.3    
-#> [41] cowplot_1.2.0      fastmap_1.2.0      grid_4.6.2         colorspace_2.1-4  
-#> [45] cli_3.6.6          magrittr_2.0.5     base64enc_0.1-6    utf8_1.2.6        
-#> [49] foreign_0.8-92     withr_3.0.3        scales_1.4.0       backports_1.5.1   
-#> [53] ggbeeswarm_0.7.3   rmarkdown_2.32     otel_0.3.0         nnet_7.3-21       
-#> [57] gridExtra_2.3.1    ragg_1.5.2         evaluate_1.0.5     knitr_1.52        
-#> [61] EnvStats_4.0.0     viridisLite_0.4.3  rlang_1.3.0        Rcpp_1.1.2        
-#> [65] glue_1.8.1         rstudioapi_0.19.0  jsonlite_2.0.0     R6_2.6.1          
-#> [69] systemfonts_1.3.4  fs_2.1.0           units_1.0-1
+#> [29] tidyr_1.3.2        pillar_1.11.1      pkgdown_2.2.1      jquerylib_0.1.4   
+#> [33] cachem_1.1.0       Hmisc_5.3-1        viridis_0.6.5      rpart_4.1.27      
+#> [37] tidyselect_1.2.1   digest_0.6.39      stringi_1.8.9      purrr_1.2.2       
+#> [41] labeling_0.4.3     cowplot_1.2.0      fastmap_1.2.0      grid_4.6.2        
+#> [45] colorspace_2.1-4   cli_3.6.6          magrittr_2.0.5     base64enc_0.1-6   
+#> [49] utf8_1.2.6         foreign_0.8-92     withr_3.0.3        scales_1.4.0      
+#> [53] backports_1.5.1    ggbeeswarm_0.7.3   rmarkdown_2.32     otel_0.3.0        
+#> [57] nnet_7.3-21        gridExtra_2.3.1    ragg_1.5.2         evaluate_1.0.5    
+#> [61] knitr_1.52         EnvStats_4.0.0     viridisLite_0.4.3  rlang_1.3.0       
+#> [65] Rcpp_1.1.2         glue_1.8.1         rstudioapi_0.19.0  jsonlite_2.0.0    
+#> [69] R6_2.6.1           systemfonts_1.3.4  fs_2.1.0           units_1.0-1
 ```

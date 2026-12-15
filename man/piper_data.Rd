@@ -15,7 +15,7 @@ piper_data(df, ...)
   x_cation = "calcium",
   y_cation = "magnesium",
   z_cation = c("sodium", "potassium"),
-  x_anion = c("chloride", "fluoride"),
+  x_anion = "chloride",
   y_anion = "bicarbonate",
   z_anion = "sulfate",
   scale_analyte = NULL,
@@ -37,25 +37,21 @@ piper_data(df, ...)
 
 \item{sample_date}{Sample date column.}
 
-\item{x_cation}{Character vector identifying analytes representing
-calcium.}
+\item{x_cation}{Character vector identifying analytes representing calcium.}
 
-\item{y_cation}{Character vector identifying analytes representing
-magnesium.}
+\item{y_cation}{Character vector identifying analytes representing magnesium.}
 
-\item{z_cation}{Character vector identifying analytes representing
-sodium and potassium.}
+\item{z_cation}{Character vector identifying analytes representing sodium and potassium.}
 
-\item{x_anion}{Character vector identifying analytes representing
-chloride and fluoride.}
+\item{x_anion}{Character vector identifying analytes representing chloride.}
 
-\item{y_anion}{Character vector identifying analytes representing
-alkalinity.}
+\item{y_anion}{Character vector identifying analytes representing bicarbonate.}
 
-\item{z_anion}{Character vector identifying analytes representing
-sulfate.}
+\item{z_anion}{Character vector identifying analytes representing sulfate.}
 
-\item{scale_analyte}{Optional canonical analyte identifier used to scale point size.}
+\item{scale_analyte}{Optional canonical analyte identifier
+used to scale point size according to standardized
+analytical concentrations.}
 }
 \value{
 A data frame containing Piper plotting coordinates.

@@ -14,8 +14,13 @@ durov_plot(df, location, analyte, result, unit, sample_date, ...)
 # S3 method for class 'env_schema'
 durov_plot(
   df,
-  analyte_matching = c("normalized", "strict", "exact"),
-  title = NULL,
+  show_grid = TRUE,
+  grid_interval = 20,
+  show_field_numbers = FALSE,
+  show_percentage_labels = FALSE,
+  percentage_label_size = 2.5,
+  point_size = 3,
+  title = "Groundwater Hydrochemical Composition",
   ...
 )
 ```
@@ -49,11 +54,6 @@ durov_plot(
 - sample_date:
 
   Sample date column.
-
-- analyte_matching:
-
-  Analyte matching strategy. One of \`"exact"\`, \`"strict"\`, or
-  \`"normalized"\`.
 
 - title:
 
@@ -102,22 +102,6 @@ The central Durov field may be used to evaluate:
 For \`env_schema\` objects, analyte, result, unit, sample_date, and
 location fields are obtained directly from schema mappings.
 
-## Analyte Matching
-
-- exact:
-
-  Uses analyte names exactly as reported.
-
-- strict:
-
-  Applies text normalization while preserving analytical distinctions
-  such as dissolved versus total fractions.
-
-- normalized:
-
-  Resolves analyte aliases to canonical analyte names using package
-  analyte metadata.
-
 ## Interpretation
 
 The Durov projection field is divided into nine regions representing
@@ -138,8 +122,6 @@ Input data are validated for:
 
 - major-ion chemistry availability;
 
-- analyte resolution;
-
 - supported analytical units;
 
 - successful conversion to milliequivalents;
@@ -152,13 +134,6 @@ Input data are validated for:
 data(gw)
 
 durov_plot(gw)
-#> Warning: 2 sample(s) contained insufficient major-ion chemistry.
-
-
-durov_plot(
-  gw,
-  analyte_matching = "normalized"
-)
 #> Warning: 2 sample(s) contained insufficient major-ion chemistry.
 
 

@@ -14,20 +14,13 @@ stiff_plot(df, location, analyte, result, unit, sample_date, ...)
 # S3 method for class 'env_schema'
 stiff_plot(
   df,
-  analyte_matching = c("exact", "strict", "normalized"),
-  calcium = "Calcium, dissolved",
-  magnesium = "Magnesium, dissolved",
-  sodium = "Sodium, dissolved",
-  potassium = "Potassium, dissolved",
-  chloride = "Chloride, total",
-  sulfate = "Sulfate, total",
-  alkalinity = "Alkalinity, total (lab)",
   scale_analyte = NULL,
   group_var = NULL,
   group_filter = NULL,
   facet_var = NULL,
   stiff_limit = NULL,
   stiff_breaks = 1,
+  ncol = 3,
   lines = FALSE,
   title = NULL,
   ...
@@ -38,7 +31,7 @@ stiff_plot(
 
 - df:
 
-  A data frame or \`env_schema\` object.
+  Environmental chemistry data.
 
 - ...:
 
@@ -63,39 +56,6 @@ stiff_plot(
 - sample_date:
 
   Sample date column.
-
-- analyte_matching:
-
-  Analyte matching strategy. One of \`"exact"\`, \`"strict"\`, or
-  \`"normalized"\`.
-
-- calcium:
-
-  Calcium analyte.
-
-- magnesium:
-
-  Magnesium analyte.
-
-- sodium:
-
-  Sodium analyte.
-
-- potassium:
-
-  Potassium analyte.
-
-- chloride:
-
-  Chloride analyte.
-
-- sulfate:
-
-  Sulfate analyte.
-
-- alkalinity:
-
-  Alkalinity analyte.
 
 - scale_analyte:
 
@@ -173,22 +133,6 @@ characteristics, making Stiff diagrams useful for evaluating:
 For \`env_schema\` objects, analyte, result, unit, sample_date, and
 location fields are obtained directly from schema mappings.
 
-## Analyte Matching
-
-- exact:
-
-  Uses analyte names exactly as reported.
-
-- strict:
-
-  Applies text normalization while preserving analytical distinctions
-  such as dissolved versus total fractions.
-
-- normalized:
-
-  Resolves analyte aliases to canonical analyte names using package
-  analyte metadata.
-
 ## Grouping
 
 \`group_var\` controls how data are divided into separate Stiff
@@ -220,6 +164,9 @@ another indicator parameter alongside hydrochemical facies.
 data(gw)
 
 stiff_plot(gw)
+#> Warning: 2 sample(s) contained insufficient major-ion chemistry.
+#> Warning: 1 sample(s) contained insufficient major-ion chemistry.
+#> Warning: 1 sample(s) contained insufficient major-ion chemistry.
 #> $`MW-1`
 
 #> 
@@ -249,6 +196,9 @@ stiff_plot(
   gw,
   lines = TRUE
 )
+#> Warning: 2 sample(s) contained insufficient major-ion chemistry.
+#> Warning: 1 sample(s) contained insufficient major-ion chemistry.
+#> Warning: 1 sample(s) contained insufficient major-ion chemistry.
 #> $`MW-1`
 
 #> 
@@ -278,6 +228,9 @@ stiff_plot(
   gw,
   scale_analyte = "Total Dissolved Solids"
 )
+#> Warning: 2 sample(s) contained insufficient major-ion chemistry.
+#> Warning: 1 sample(s) contained insufficient major-ion chemistry.
+#> Warning: 1 sample(s) contained insufficient major-ion chemistry.
 #> $`MW-1`
 
 #> 
@@ -307,6 +260,9 @@ stiff_plot(
   gw,
   group_var = sample_date_var(gw)
 )
+#> Warning: 2 sample(s) contained insufficient major-ion chemistry.
+#> Warning: 2 sample(s) contained insufficient major-ion chemistry.
+#> Warning: No valid major-ion chemistry available for plotting.
 #> Warning: No valid major-ion chemistry available for plotting.
 #> $`2007-12-20`
 
@@ -357,9 +313,6 @@ stiff_plot(
 
 #> 
 #> $`2012-04-03`
-
-#> 
-#> $`2012-06-20`
 
 #> 
 #> $`2012-08-22`

@@ -12,26 +12,20 @@ stiff_plot(df, ...)
 
 \method{stiff_plot}{env_schema}(
   df,
-  calcium = "calcium",
-  magnesium = "magnesium",
-  sodium = "sodium",
-  potassium = "potassium",
-  chloride = "chloride",
-  sulfate = "sulfate",
-  alkalinity = "bicarbonate",
   scale_analyte = NULL,
   group_var = NULL,
   group_filter = NULL,
   facet_var = NULL,
   stiff_limit = NULL,
   stiff_breaks = 1,
+  ncol = 3,
   lines = FALSE,
   title = NULL,
   ...
 )
 }
 \arguments{
-\item{df}{A data frame or `env_schema` object.}
+\item{df}{Environmental chemistry data.}
 
 \item{...}{Additional arguments passed to methods.}
 
@@ -44,20 +38,6 @@ stiff_plot(df, ...)
 \item{unit}{Reporting unit column.}
 
 \item{sample_date}{Sample date column.}
-
-\item{calcium}{Calcium analyte.}
-
-\item{magnesium}{Magnesium analyte.}
-
-\item{sodium}{Sodium analyte.}
-
-\item{potassium}{Potassium analyte.}
-
-\item{chloride}{Chloride analyte.}
-
-\item{sulfate}{Sulfate analyte.}
-
-\item{alkalinity}{Alkalinity analyte.}
 
 \item{scale_analyte}{Optional analyte used to scale polygon fill.}
 
@@ -77,9 +57,6 @@ lines.}
 drawn through each ion category.}
 
 \item{title}{Optional plot title.}
-
-\item{analyte_matching}{Analyte matching strategy. One of
-`"exact"`, `"strict"`, or `"normalized"`.}
 }
 \value{
 A named list of ggplot objects. One Stiff diagram is produced
@@ -126,26 +103,6 @@ characteristics, making Stiff diagrams useful for evaluating:
 For `env_schema` objects, analyte, result, unit, sample_date,
 and location fields are obtained directly from schema mappings.
 }
-\section{Analyte Matching}{
-
-
-\describe{
-  \item{exact}{
-  Uses analyte names exactly as reported.
-  }
-
-  \item{strict}{
-  Applies text normalization while preserving analytical
-  distinctions such as dissolved versus total fractions.
-  }
-
-  \item{normalized}{
-  Resolves analyte aliases to canonical analyte names using
-  package analyte metadata.
-  }
-}
-}
-
 \section{Grouping}{
 
 

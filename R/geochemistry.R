@@ -8,7 +8,7 @@
 #' A data frame containing one record per location and
 #' sample-date combination.
 #'
-#' Returned variables includemajor-ion component concentrations (meq/L):
+#' Returned variables include major-ion component concentrations (meq/L):
 #'
 #' \itemize{
 #'   \item calcium;
@@ -619,10 +619,7 @@ piper_data.env_schema <- function(
     "sodium",
     "potassium"
   ),
-  x_anion = c(
-    "chloride",
-    "fluoride"
-  ),
+  x_anion = "chloride",
   y_anion = "bicarbonate",
   z_anion = "sulfate",
   scale_analyte = NULL,
@@ -639,6 +636,114 @@ piper_data.env_schema <- function(
     y_anion = y_anion,
     z_anion = z_anion,
     scale_analyte = scale_analyte
+  )
+}
+
+#' Piper Hydrochemical Facies
+#'
+#' Classifies groundwater samples using normalized major-ion
+#' percentages derived from Piper diagram coordinates.
+#'
+#' @param df A data frame or env_schema object.
+#' @param ... Additional arguments passed to methods.
+#'
+#' @return
+#' A data frame containing ionic percentages and hydrochemical
+#' facies classifications.
+#'
+#' @export
+piper_facies <- function(df, ...) {
+  UseMethod("piper_facies")
+}
+
+#' @rdname piper_facies
+#'
+#' @param location Location identifier column.
+#' @param analyte Analyte column.
+#' @param result Analytical result column.
+#' @param unit Reporting unit column.
+#' @param sample_date Sample date column.
+#'
+#' @export
+piper_facies.data.frame <- function(
+  df,
+  location,
+  analyte,
+  result,
+  unit,
+  sample_date,
+  ...
+) {
+  df <- env_schema(
+    df,
+    location = {{ location }},
+    analyte = {{ analyte }},
+    result = {{ result }},
+    unit = {{ unit }},
+    sample_date = {{ sample_date }}
+  )
+
+  piper_facies(
+    df,
+    ...
+  )
+}
+
+#' @rdname piper_facies
+#'
+#' @param threshold Minimum ionic percentage required for
+#'   a component to be classified as dominant.
+#'
+#' @param x_cation,y_cation,z_cation Cation components.
+#' @param x_anion,y_anion,z_anion Anion components.
+#'
+#' @details
+#' Classification is based on normalized ionic percentages.
+#'
+#' Cation and anion dominance are evaluated independently.
+#'
+#' Samples without valid Piper coordinates receive missing
+#' facies classifications.
+#'
+#' @export
+piper_facies.env_schema <- function(
+  df,
+  threshold = 50,
+  x_cation = "calcium",
+  y_cation = "magnesium",
+  z_cation = c(
+    "sodium",
+    "potassium"
+  ),
+  x_anion = "chloride",
+  y_anion = "bicarbonate",
+  z_anion = "sulfate",
+  ...
+) {
+  validate_env_schema(df)
+
+  # Validate the threshold even when the input has no samples.
+  .classify_hydrochemical_component(
+    left = numeric(),
+    top = numeric(),
+    right = numeric(),
+    labels = c("A", "B", "C"),
+    threshold = threshold
+  )
+
+  coordinates <- piper_data(
+    df,
+    x_cation = x_cation,
+    y_cation = y_cation,
+    z_cation = z_cation,
+    x_anion = x_anion,
+    y_anion = y_anion,
+    z_anion = z_anion
+  )
+
+  .transform_piper_facies(
+    piper_df = coordinates,
+    threshold = threshold
   )
 }
 
@@ -1258,29 +1363,37 @@ stiff_data.env_schema <- function(
   x_offset = 0,
   prefix = NULL
 ) {
-  total <- rowSums(
-    cbind(
-      left,
-      top,
-      right
-    ),
-    na.rm = TRUE
-  )
+  n <- length(left)
 
-  total[total <= 0] <- NA_real_
+  if (length(top) != n || length(right) != n) {
+    rlang::abort(
+      "Ternary components must have equal lengths."
+    )
+  }
 
-  left_pct <- 100 * left / total
+  components <- cbind(left = left, top = top, righ = right)
 
-  top_pct <- 100 * top / total
+  valid <- rowSums(
+    is.finite(components) & components >= 0
+  ) ==
+    3L
 
-  right_pct <- 100 * right / total
+  total <- rowSums(components)
+
+  valid <- valid & is.finite(total) & total > 0
+
+  percentages <- matrix(NA_real_, nrow = n, ncol = 3)
+
+  if (any(valid)) {
+    percentages[valid, ] <- 100 * components[valid, drop = FALSE] / total[valid]
+  }
 
   out <- tibble::tibble(
-    left_pct = left_pct,
+    left_pct = percentages[, 1],
 
-    top_pct = top_pct,
+    top_pct = percentages[, 2],
 
-    right_pct = right_pct,
+    right_pct = percentages[, 3],
 
     x = x_offset +
       right_pct +
@@ -1777,58 +1890,162 @@ stiff_data.env_schema <- function(
     )
 }
 
-#' Transform chemistry for Schoeller diagrams
+#' Transform Piper Coordinates to Hydrochemical Facies
 #'
-#' Converts major-ion chemistry into Schoeller-diagram plotting
-#' data.
+#' @param piper_df Piper coordinate data.
+#' @param threshold Dominance threshold.
 #'
-#' Sodium and potassium are combined into a single "Na + K"
-#' category consistent with standard Schoeller diagram practice.
+#' @return Data frame containing ionic percentages and facies.
 #'
-#' @param chemistry_df Standardized major-ion chemistry data.
+#' @noRd
+.transform_piper_facies <- function(
+  piper_df,
+  threshold = 50
+) {
+  .validate_required_cols(
+    piper_df,
+    c(
+      "cation_x",
+      "cation_y",
+      "anion_x",
+      "anion_y"
+    )
+  )
+
+  cations <- .inverse_ternary_coordinates(
+    x = piper_df$cation_x,
+    y = piper_df$cation_y
+  )
+
+  anions <- .inverse_ternary_coordinates(
+    x = piper_df$anion_x,
+    y = piper_df$anion_y,
+    x_offset = 120
+  )
+
+  cation_facies <- .classify_hydrochemical_component(
+    left = cations$left_pct,
+    top = cations$top_pct,
+    right = cations$right_pct,
+    labels = c(
+      "Calcium",
+      "Magnesium",
+      "Sodium-Potassium"
+    ),
+    threshold = threshold
+  )
+
+  anion_facies <- .classify_hydrochemical_component(
+    left = anions$left_pct,
+    top = anions$top_pct,
+    right = anions$right_pct,
+    labels = c(
+      "Bicarbonate",
+      "Sulfate",
+      "Chloride"
+    ),
+    threshold = threshold
+  )
+
+  cation_facies[
+    cation_facies == "Mixed"
+  ] <- "Mixed Cations"
+
+  anion_facies[
+    anion_facies == "Mixed"
+  ] <- "Mixed Anions"
+
+  water_type <- dplyr::if_else(
+    !is.na(cation_facies) &
+      !is.na(anion_facies),
+    paste(
+      cation_facies,
+      anion_facies,
+      sep = "-"
+    ),
+    NA_character_
+  )
+
+  dplyr::bind_cols(
+    piper_df,
+
+    tibble::tibble(
+      calcium_pct = cations$left_pct,
+      magnesium_pct = cations$top_pct,
+      sodium_potassium_pct = cations$right_pct,
+
+      bicarbonate_pct = anions$left_pct,
+      sulfate_pct = anions$top_pct,
+      chloride_pct = anions$right_pct,
+
+      cation_facies = cation_facies,
+      anion_facies = anion_facies,
+      water_type = water_type
+    )
+  )
+}
+
+#' Transform Chemistry for Schoeller Diagrams
 #'
-#' @return
-#' A tidy data frame containing Schoeller-axis categories and
-#' milliequivalent concentrations.
+#' Converts standardized major-ion chemistry into
+#' sample-level Schoeller plotting data.
+#'
+#' Missing ions are retained as NA values.
+#'
+#' @param chemistry_df Standardized hydrochemical data.
+#'
+#' @return A tibble containing Schoeller coordinates.
 #'
 #' @noRd
 .transform_schoeller_data <- function(
   chemistry_df
 ) {
-  location_col <- location_var(
-    chemistry_df
-  )
+  location_col <- location_var(chemistry_df)
+  sample_date_col <- sample_date_var(chemistry_df)
 
-  sample_date_col <- sample_date_var(
-    chemistry_df
-  )
-  analyte_id_col <- analyte_id_var()
+  analyte_col <- analyte_id_var()
+  result_col <- analysis_result_meq_var()
 
-  analysis_result_meq_col <- analysis_result_meq_var()
+  keys <- c(
+    location_col,
+    sample_date_col
+  )
 
   .validate_required_cols(
     chemistry_df,
-    c(
-      location_col,
-      sample_date_col,
-      analyte_id_var(),
-      analysis_result_meq_var()
-    )
+    c(keys, analyte_col, result_col)
   )
 
-  chemistry_df |>
+  axis_levels <- c(
+    "Ca",
+    "Mg",
+    "Na + K",
+    "Cl",
+    "SO4",
+    "Alk"
+  )
+
+  # Preserve observed sample combinations.
+  samples <- chemistry_df |>
+    dplyr::ungroup() |>
+    dplyr::distinct(
+      dplyr::across(
+        dplyr::all_of(keys)
+      )
+    )
+
+  # Aggregate concentrations by sample and ion.
+  results <- chemistry_df |>
+    dplyr::ungroup() |>
     dplyr::mutate(
       schoeller_axis = dplyr::case_when(
-        .data[[analyte_id_col]] == "calcium" ~ "Ca",
-        .data[[analyte_id_col]] == "magnesium" ~ "Mg",
-        .data[[analyte_id_col]] == "chloride" ~ "Cl",
-        .data[[analyte_id_col]] == "sulfate" ~ "SO4",
-        .data[[analyte_id_col]] == "bicarbonate" ~ "Alk",
-        .data[[analyte_id_col]] %in%
-          c(
-            "sodium",
-            "potassium"
-          ) ~ "Na + K",
+        .data[[analyte_col]] == "calcium" ~ "Ca",
+        .data[[analyte_col]] == "magnesium" ~ "Mg",
+        .data[[analyte_col]] %in%
+          c("sodium", "potassium") ~ "Na + K",
+        .data[[analyte_col]] == "chloride" ~ "Cl",
+        .data[[analyte_col]] == "sulfate" ~ "SO4",
+        .data[[analyte_col]] == "bicarbonate" ~ "Alk",
         TRUE ~ NA_character_
       )
     ) |>
@@ -1836,30 +2053,51 @@ stiff_data.env_schema <- function(
       !is.na(schoeller_axis)
     ) |>
     dplyr::group_by(
-      .data[[location_col]],
-      .data[[sample_date_col]],
+      dplyr::across(
+        dplyr::all_of(keys)
+      ),
       schoeller_axis
     ) |>
     dplyr::summarise(
-      analysis_result = sum(
-        .data[[analysis_result_meq_col]],
-        na.rm = TRUE
-      ),
+      analysis_result = {
+        x <- .data[[result_col]]
+
+        if (all(is.na(x))) {
+          NA_real_
+        } else {
+          sum(x, na.rm = TRUE)
+        }
+      },
       .groups = "drop"
+    )
+
+  # Generate exactly six ion categories per sample.
+  skeleton <- tidyr::crossing(
+    samples,
+    schoeller_axis = axis_levels
+  )
+
+  skeleton |>
+    dplyr::left_join(
+      results,
+      by = c(
+        stats::setNames(keys, keys),
+        "schoeller_axis"
+      ),
+      relationship = "one-to-one"
     ) |>
     dplyr::mutate(
       schoeller_axis = factor(
         schoeller_axis,
-        levels = c(
-          "Ca",
-          "Mg",
-          "Na + K",
-          "Cl",
-          "SO4",
-          "Alk"
-        ),
+        levels = axis_levels,
         ordered = TRUE
       )
+    ) |>
+    dplyr::arrange(
+      dplyr::across(
+        dplyr::all_of(keys)
+      ),
+      schoeller_axis
     )
 }
 
@@ -1913,8 +2151,23 @@ stiff_data.env_schema <- function(
     .major_ion_components()
   )
 
+  complete <- .major_ion_completeness(
+    components
+  )
+
+  n_incomplete <- sum(!complete)
+
+  if (n_incomplete > 0L) {
+    cli::cli_warn(
+      paste0(
+        n_incomplete,
+        " sample(s) contained insufficient major-ion chemistry."
+      )
+    )
+  }
+
   components <- components[
-    .major_ion_completeness(components),
+    complete,
     ,
     drop = FALSE
   ]
@@ -1956,43 +2209,35 @@ stiff_data.env_schema <- function(
           !!location_col := loc_value,
           !!sample_date_col := date_value,
 
-          vertex = c(
-            1,
-            2,
-            3,
-            4,
-            5,
-            6,
-            7
-          ),
+          vertex = 1:7,
 
           ion = c(
             "Na + K",
-            "Cl",
-            "HCO[3]",
-            "SO[4]",
-            "Mg",
             "Ca",
+            "Mg",
+            "SO[4]",
+            "HCO[3]",
+            "Cl",
             "Na + K"
           ),
 
           stiff_x = c(
             -sodium_potassium,
-            chloride,
-            alkalinity,
-            sulfate,
-            -magnesium,
             -calcium,
+            -magnesium,
+            sulfate,
+            alkalinity,
+            chloride,
             -sodium_potassium
           ),
 
           stiff_y = c(
             3,
+            2,
+            1,
+            1,
+            2,
             3,
-            2,
-            1,
-            1,
-            2,
             3
           )
         ) |>
@@ -2049,22 +2294,14 @@ stiff_data.env_schema <- function(
     )
 }
 
-#' Transform chemistry for Durov diagrams
+#' Transform Chemistry for Durov Diagrams
 #'
-#' Converts major-ion chemistry into cation-triangle,
-#' anion-triangle, and Durov-field coordinates.
+#' Converts major-ion chemistry into normalized
+#' Durov coordinates.
 #'
-#' Ionic concentrations are normalized to percentages before
-#' transformation into Durov plotting coordinates.
+#' @param chemistry_df Standardized major-ion chemistry.
 #'
-#' Samples lacking sufficient major-ion chemistry are omitted from
-#' the resulting projection field.
-#'
-#' @param chemistry_df Standardized major-ion chemistry data.
-#'
-#' @return
-#' A data frame containing ternary coordinates, Durov projection
-#' coordinates, and major-ion component summaries.
+#' @return A data frame containing Durov coordinates.
 #'
 #' @noRd
 .transform_durov_data <- function(
@@ -2075,73 +2312,320 @@ stiff_data.env_schema <- function(
     .major_ion_components()
   )
 
-  n_missing <- .count_incomplete_major_chemistry(
-    chemistry_df
+  complete <- .major_ion_completeness(
+    components
   )
 
-  if (n_missing > 0) {
+  n_incomplete <- sum(!complete)
+
+  if (n_incomplete > 0L) {
     cli::cli_warn(
       paste0(
-        n_missing,
+        n_incomplete,
         " sample(s) contained insufficient major-ion chemistry."
       )
     )
   }
 
-  cations <- .calculate_cation_triangle(
-    left = components$calcium,
-    top = components$magnesium,
-    right = components$sodium_potassium
+  # Preserve incomplete samples in the output.
+  # Their coordinates remain NA.
+
+  cations <- .calculate_durov_cation(
+    calcium = components$calcium,
+    magnesium = components$magnesium,
+    sodium_potassium = components$sodium_potassium
   )
 
-  anions <- .calculate_anion_triangle(
-    left = components$alkalinity,
-    top = components$sulfate,
-    right = components$chloride
+  anions <- .calculate_durov_anion(
+    bicarbonate = components$alkalinity,
+    sulfate = components$sulfate,
+    chloride = components$chloride
   )
 
-  h <- sqrt(3) / 2 * 100
+  geometry <- .durov_geometry_spec()
 
-  square <- tibble::tibble(
-    durov_x = cations$cation_right_pct,
+  durov_x <- anions$anion_x - 100
 
-    durov_y = 100 - anions$anion_right_pct,
+  durov_y <- cations$cation_y
 
-    durov_x_plot = 60 + cations$cation_right_pct,
+  durov_x_plot <- geometry$square_xmin +
+    geometry$square_size * durov_x / 100
 
-    durov_y_plot = h + (100 - anions$anion_right_pct)
-  )
+  durov_y_plot <- geometry$square_ymin +
+    geometry$square_size * durov_y / 100
 
   result <- dplyr::bind_cols(
     components,
     cations,
     anions,
-    square
+    tibble::tibble(
+      durov_x = durov_x,
+      durov_y = durov_y,
+      durov_x_plot = durov_x_plot,
+      durov_y_plot = durov_y_plot
+    )
   )
 
-  required_cols <- c(
-    location_var(chemistry_df),
-    sample_date_var(chemistry_df),
-    "durov_x_plot",
-    "durov_y_plot"
+  result
+}
+
+#' Calculate Durov Cation Coordinates
+#'
+#' @param calcium Calcium concentration in meq/L.
+#' @param magnesium Magnesium concentration in meq/L.
+#' @param sodium_potassium Sodium plus potassium in meq/L.
+#'
+#' @return Tibble containing normalized percentages and coordinates.
+#'
+#' @noRd
+.calculate_durov_cation <- function(
+  calcium,
+  magnesium,
+  sodium_potassium
+) {
+  ternary <- .calculate_ternary_coordinates(
+    left = calcium,
+    top = magnesium,
+    right = sodium_potassium
   )
 
-  missing_cols <- setdiff(
-    required_cols,
-    names(result)
+  geometry <- .durov_geometry_spec()
+
+  h <- geometry$triangle_height
+  x0 <- geometry$square_xmin
+  y0 <- geometry$square_ymin
+  s <- geometry$square_size
+
+  tibble::tibble(
+    cation_calcium_pct = ternary$left_pct,
+    cation_magnesium_pct = ternary$top_pct,
+    cation_sodium_potassium_pct = ternary$right_pct,
+
+    cation_x = x0 -
+      h * ternary$right_pct / 100,
+
+    cation_y = y0 +
+      s * ternary$top_pct / 100 +
+      s / 2 * ternary$right_pct / 100
+  )
+}
+
+#' Calculate Durov Anion Coordinates
+#'
+#' @param bicarbonate Bicarbonate concentration in meq/L.
+#' @param sulfate Sulfate concentration in meq/L.
+#' @param chloride Chloride concentration in meq/L.
+#'
+#' @return Tibble containing normalized percentages and coordinates.
+#'
+#' @noRd
+.calculate_durov_anion <- function(
+  bicarbonate,
+  sulfate,
+  chloride
+) {
+  ternary <- .calculate_ternary_coordinates(
+    left = bicarbonate,
+    top = sulfate,
+    right = chloride
   )
 
-  if (length(missing_cols) > 0) {
+  geometry <- .durov_geometry_spec()
+
+  h <- geometry$triangle_height
+  x0 <- geometry$square_xmin
+  y1 <- geometry$square_ymax
+  s <- geometry$square_size
+
+  tibble::tibble(
+    anion_bicarbonate_pct = ternary$left_pct,
+    anion_sulfate_pct = ternary$top_pct,
+    anion_chloride_pct = ternary$right_pct,
+
+    anion_x = x0 +
+      s * ternary$top_pct / 100 +
+      s / 2 * ternary$right_pct / 100,
+
+    anion_y = y1 +
+      h * ternary$right_pct / 100
+  )
+}
+
+#' Durov Geometry Specification
+#'
+#' Defines the common geometric parameters used by
+#' Durov coordinate calculations and plotting.
+#'
+#' @noRd
+.durov_geometry_spec <- function() {
+  list(
+    square_xmin = 100,
+    square_xmax = 200,
+    square_ymin = 0,
+    square_ymax = 100,
+    square_size = 100,
+    triangle_height = 50 * sqrt(3)
+  )
+}
+
+#' Classify Dominant Hydrochemical Component
+#'
+#' Identifies a dominant component from three normalized
+#' ionic percentages.
+#'
+#' A component is dominant when its percentage meets the
+#' specified threshold and exceeds the other components.
+#'
+#' Tied or incomplete compositions are not assigned an
+#' individual dominant component.
+#'
+#' @param left,top,right Numeric percentage vectors.
+#' @param labels Character vector of three component labels.
+#' @param threshold Minimum percentage for dominance.
+#'
+#' @return Character vector.
+#'
+#' @noRd
+.classify_hydrochemical_component <- function(
+  left,
+  top,
+  right,
+  labels,
+  threshold = 50
+) {
+  if (
+    !is.numeric(threshold) ||
+      length(threshold) != 1L ||
+      !is.finite(threshold) ||
+      threshold <= 100 / 3 ||
+      threshold > 100
+  ) {
     rlang::abort(
-      paste(
-        "Durov transform is missing required columns:",
-        paste(
-          missing_cols,
-          collapse = ", "
-        )
-      )
+      "`threshold` must be greater than 100/3 and no greater than 100."
     )
   }
 
+  if (
+    !is.character(labels) ||
+      length(labels) != 3L ||
+      anyNA(labels)
+  ) {
+    rlang::abort(
+      "`labels` must contain three non-missing names."
+    )
+  }
+
+  n <- length(left)
+
+  if (
+    length(top) != n ||
+      length(right) != n
+  ) {
+    rlang::abort(
+      "Hydrochemical percentage vectors must have equal lengths."
+    )
+  }
+
+  components <- cbind(
+    left,
+    top,
+    right
+  )
+
+  valid <- rowSums(
+    is.finite(components) &
+      components >= 0 &
+      components <= 100
+  ) ==
+    3L
+
+  valid <- valid &
+    is.finite(rowSums(components)) &
+    abs(rowSums(components) - 100) < 1e-6
+
+  result <- rep(
+    NA_character_,
+    n
+  )
+
+  if (!any(valid)) {
+    return(result)
+  }
+
+  valid_components <- components[
+    valid,
+    ,
+    drop = FALSE
+  ]
+
+  maximum <- apply(
+    valid_components,
+    1,
+    max
+  )
+
+  winners <- valid_components >= maximum - 1e-8
+
+  unique_winner <- rowSums(
+    winners
+  ) ==
+    1L
+
+  dominant <- maximum >= threshold - 1e-8 &
+    unique_winner
+
+  classification <- rep(
+    "Mixed",
+    nrow(valid_components)
+  )
+
+  if (any(dominant)) {
+    index <- max.col(
+      valid_components[
+        dominant,
+        ,
+        drop = FALSE
+      ],
+      ties.method = "first"
+    )
+
+    classification[dominant] <- labels[index]
+  }
+
+  result[valid] <- classification
+
   result
+}
+
+#' Recover Ternary Percentages
+#'
+#' Converts Cartesian ternary coordinates back into
+#' normalized ionic percentages.
+#'
+#' @param x,y Ternary plotting coordinates.
+#' @param x_offset Horizontal triangle offset.
+#'
+#' @return Tibble containing left, top, and right percentages.
+#'
+#' @noRd
+.inverse_ternary_coordinates <- function(
+  x,
+  y,
+  x_offset = 0
+) {
+  top <- 2 * y / sqrt(3)
+
+  right <- x -
+    x_offset -
+    top / 2
+
+  left <- 100 -
+    top -
+    right
+
+  tibble::tibble(
+    left_pct = left,
+    top_pct = top,
+    right_pct = right
+  )
 }

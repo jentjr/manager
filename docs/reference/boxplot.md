@@ -31,7 +31,7 @@ boxplot(
   notch = FALSE,
   plot_ci = FALSE,
   standards = FALSE,
-  pnt = 2,
+  point_size = 2,
   short_name = FALSE,
   coord_flip = FALSE,
   legend_title = NULL,
@@ -105,7 +105,7 @@ boxplot(
 
   Logical. If \`TRUE\`, applicable standards are displayed on the plot.
 
-- pnt:
+- point_size:
 
   Point size used for observations and summaries.
 

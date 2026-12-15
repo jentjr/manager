@@ -99,6 +99,8 @@
   : Estimate Distributions Using Statistical Decision Guidance
 - [`factor_analysis()`](https://jentjr.github.io/manager/reference/factor_analysis.md)
   : Factor Analysis
+- [`geochemistry_summary()`](https://jentjr.github.io/manager/reference/geochemistry_summary.md)
+  : Geochemistry Summary
 - [`grubbs_test()`](https://jentjr.github.io/manager/reference/grubbs_test.md)
   : Grubbs Test
 - [`guidance_options()`](https://jentjr.github.io/manager/reference/guidance_options.md)
@@ -119,8 +121,6 @@
   : Return location values
 - [`major_ions()`](https://jentjr.github.io/manager/reference/major_ions.md)
   : Major Ion Components
-- [`major_ion_chemistry()`](https://jentjr.github.io/manager/reference/major_ion_chemistry.md)
-  : Major Ion Chemistry
 - [`manager()`](https://jentjr.github.io/manager/reference/manager.md) :
   Function to launch shiny app for MANAGER
 - [`matrix_data()`](https://jentjr.github.io/manager/reference/matrix_data.md)
@@ -145,12 +145,16 @@
   : Animate Piper Diagrams
 - [`piper_data()`](https://jentjr.github.io/manager/reference/piper_data.md)
   : Piper Diagram Coordinates
+- [`piper_facies()`](https://jentjr.github.io/manager/reference/piper_facies.md)
+  : Piper Hydrochemical Facies
 - [`piper_plot()`](https://jentjr.github.io/manager/reference/piper_plot.md)
   : Piper Diagram
 - [`pred_int()`](https://jentjr.github.io/manager/reference/pred_int.md)
   : Calculate prediction intervals
 - [`pred_int_sim()`](https://jentjr.github.io/manager/reference/pred_int_sim.md)
   : Calculate simultaneous prediction intervals
+- [`prepare_hydrochemical_data()`](https://jentjr.github.io/manager/reference/prepare_hydrochemical_data.md)
+  : Prepare Hydrochemistry Data
 - [`print(`*`<environmental_analysis_result>`*`)`](https://jentjr.github.io/manager/reference/print.environmental_analysis_result.md)
   : Print an environmental analysis result
 - [`print(`*`<statistical_decision>`*`)`](https://jentjr.github.io/manager/reference/print.statistical_decision.md)

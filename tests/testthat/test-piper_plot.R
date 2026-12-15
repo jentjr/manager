@@ -2,94 +2,6 @@ library(testthat)
 library(dplyr)
 
 # ------------------------------------------------------------------------------
-# Helpers
-# ------------------------------------------------------------------------------
-piper_fixture <- tibble::tribble(
-  ~location_id  , ~sample_date          , ~param_name , ~analysis_result ,
-  ~default_unit ,
-
-  "MW-01"       , as.Date("2024-01-01") ,
-  "Calcium"     , 20.039                , "mg/L"      ,
-
-  "MW-01"       , as.Date("2024-01-01") ,
-  "Magnesium"   , 12.1525               , "mg/L"      ,
-
-  "MW-01"       , as.Date("2024-01-01") ,
-  "Sodium"      , 22.9898               , "mg/L"      ,
-
-  "MW-01"       , as.Date("2024-01-01") ,
-  "Potassium"   , 39.0983               , "mg/L"      ,
-
-  "MW-01"       , as.Date("2024-01-01") ,
-  "Chloride"    , 35.453                , "mg/L"      ,
-
-  "MW-01"       , as.Date("2024-01-01") ,
-  "Fluoride"    , 18.9984               , "mg/L"      ,
-
-  "MW-01"       , as.Date("2024-01-01") ,
-  "Bicarbonate" , 61.0168               , "mg/L"      ,
-
-  "MW-01"       , as.Date("2024-01-01") ,
-  "Sulfate"     , 48.03                 , "mg/L"
-)
-
-piper_fixture_schema <- function() {
-  env_schema(
-    piper_fixture,
-    location = location_id,
-    sample_date = sample_date,
-    analyte = param_name,
-    result = analysis_result,
-    unit = default_unit
-  )
-}
-
-piper_plot_df <- function(df = gw_piper, ...) {
-  piper_plot(
-    df,
-    location = location_id,
-    sample_date = sample_date,
-    analyte = param_name,
-    result = analysis_result,
-    unit = default_unit,
-    ...
-  )
-}
-
-piper_plot_schema <- function(df = gw_piper, ...) {
-  piper_plot(
-    build_schema(df),
-    ...
-  )
-}
-
-piper_scale_df <- function() {
-  bind_rows(
-    gw_piper,
-
-    tibble::tribble(
-      ~location_id             ,
-      ~sample_date             ,
-      ~param_name              ,
-      ~analysis_result         ,
-      ~default_unit            ,
-
-      "MW-1"                   ,
-      as.Date("2020-01-01")    ,
-      "Total Dissolved Solids" ,
-                           250 ,
-      "mg/L"                   ,
-
-      "MW-2"                   ,
-      as.Date("2020-01-01")    ,
-      "Total Dissolved Solids" ,
-                           325 ,
-      "mg/L"
-    )
-  )
-}
-
-# ------------------------------------------------------------------------------
 # S3 dispatch
 # ------------------------------------------------------------------------------
 
@@ -168,31 +80,32 @@ test_that("valid group assignments are accepted", {
   )
 })
 
-test_that("multiple groups per location error", {
+test_that("conflicting shape values within a sample error", {
   df <- gw_piper
 
   df$group <- "A"
 
-  first_location <- unique(
-    df$location_id
-  )[1]
+  first_location <- df$location_id[1]
+  first_date <- df$sample_date[1]
 
-  df$group[
-    df$location_id == first_location
-  ] <- rep(
-    c("A", "B"),
-    length.out = sum(
-      df$location_id == first_location
-    )
+  idx <- which(
+    df$location_id == first_location &
+      df$sample_date == first_date
   )
+
+  expect_gt(
+    length(idx),
+    1L
+  )
+
+  df$group[idx[1]] <- "B"
 
   expect_error(
     piper_plot_schema(
       df,
-      group_col = "group"
+      shape_col = "group"
     ),
-
-    "must contain only one value per location"
+    "conflicting values"
   )
 })
 
@@ -524,6 +437,54 @@ test_that("known Piper coordinates are correct", {
 
   expect_equal(
     out$anion_x,
+    170,
+    tolerance = 1e-4
+  )
+
+  expect_equal(
+    out$anion_y,
+    28.86751346,
+    tolerance = 1e-4
+  )
+
+  expect_equal(
+    out$diamond_x,
+    118.33333333,
+    tolerance = 1e-4
+  )
+
+  expect_equal(
+    out$diamond_y,
+    118.35637757,
+    tolerance = 1e-4
+  )
+})
+
+test_that("Piper coordinates correctly include fluoride when requested", {
+  out <- suppressWarnings(
+    piper_data(
+      piper_fixture_schema(),
+      x_anion = c(
+        "chloride",
+        "fluoride"
+      )
+    )
+  )
+
+  expect_equal(
+    out$cation_x,
+    62.5,
+    tolerance = 1e-4
+  )
+
+  expect_equal(
+    out$cation_y,
+    21.65063509,
+    tolerance = 1e-4
+  )
+
+  expect_equal(
+    out$anion_x,
     182.5,
     tolerance = 1e-4
   )
@@ -651,5 +612,111 @@ test_that("fixture produces expected hydrochemical components", {
     components$fluoride,
     1,
     tolerance = 0.02
+  )
+})
+
+test_that("missing scaling analytes retain visible Piper points", {
+  df <- suppressWarnings(
+    piper_data(
+      gw,
+      scale_analyte = "tds"
+    )
+  )
+
+  prepared <- .prepare_piper_point_sizes(
+    df,
+    scale_analyte = "tds"
+  )
+
+  expect_true(
+    all(
+      is.finite(
+        prepared$.piper_size_value
+      )
+    )
+  )
+
+  expect_true(
+    all(
+      prepared$.piper_size_value >= 0
+    )
+  )
+
+  expect_equal(
+    nrow(prepared),
+    nrow(df)
+  )
+})
+
+test_that("Piper plot supports optional facies labels", {
+  p <- suppressWarnings(
+    piper_plot(
+      gw,
+      show_facies = TRUE
+    )
+  )
+
+  expect_s3_class(
+    p,
+    "ggplot"
+  )
+
+  expect_no_error(
+    ggplot2::ggplot_build(p)
+  )
+})
+
+test_that("Piper animation supports unique facies labels", {
+  p <- suppressWarnings(
+    piper_animate(
+      gw,
+      facies_labels = "unique"
+    )
+  )
+
+  expect_s3_class(
+    p,
+    "gganim"
+  )
+})
+
+test_that("Piper animation supports all facies labels", {
+  p <- suppressWarnings(
+    piper_animate(
+      gw,
+      facies_labels = "all"
+    )
+  )
+
+  expect_s3_class(
+    p,
+    "gganim"
+  )
+})
+
+
+test_that("Piper facies returns sample-level classifications", {
+  result <- suppressWarnings(
+    piper_facies(gw)
+  )
+
+  expect_true(
+    all(
+      c(
+        "cation_facies",
+        "anion_facies",
+        "water_type"
+      ) %in%
+        names(result)
+    )
+  )
+
+  expect_equal(
+    nrow(result),
+    nrow(
+      suppressWarnings(
+        piper_data(gw)
+      )
+    )
   )
 })

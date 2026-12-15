@@ -11,7 +11,7 @@ charge_balance(df, ...)
 charge_balance(df, location, analyte, result, unit, sample_date, ...)
 
 # S3 method for class 'env_schema'
-charge_balance(df, analyte_matching = c("exact", "strict", "normalized"), ...)
+charge_balance(df, ...)
 ```
 
 ## Arguments
@@ -44,11 +44,6 @@ charge_balance(df, analyte_matching = c("exact", "strict", "normalized"), ...)
 
   Sample date column.
 
-- analyte_matching:
-
-  Analyte matching strategy. One of \`"exact"\`, \`"strict"\`, or
-  \`"normalized"\`.
-
 ## Value
 
 A data frame containing:
@@ -61,7 +56,11 @@ A data frame containing:
 
 - total anions (meq/L);
 
-- charge balance percentage.
+- charge_balance_pct;
+
+- charge_balance_abs;
+
+- charge_balance_status.
 
 ## Details
 
@@ -111,22 +110,6 @@ unit-conversion problems.
 For \`env_schema\` objects, analyte, result, unit, sample_date, and
 location fields are obtained directly from schema mappings.
 
-## Analyte Matching
-
-- exact:
-
-  Uses analyte names exactly as reported.
-
-- strict:
-
-  Applies text normalization while preserving analytical distinctions
-  such as dissolved versus total fractions.
-
-- normalized:
-
-  Resolves analyte aliases to canonical analyte names using package
-  analyte metadata.
-
 ## Output Structure
 
 One record is returned for each unique location and sample-date
@@ -156,6 +139,9 @@ Typical charge balance error guidelines are:
   May indicate incomplete chemistry or analytical issues and should be
   reviewed.
 
+Samples lacking sufficient major-ion chemistry are assigned a
+charge_balance_status value of \`"Incomplete"\`.
+
 These thresholds should be interpreted in the context of project
 objectives, laboratory methods, and sample chemistry.
 
@@ -179,9 +165,9 @@ Input data are validated for:
 data(gw)
 
 charge_balance(gw)
-#> # A tibble: 150 × 5
+#> # A tibble: 150 × 7
 #>    location_id sample_date total_cations total_anions charge_balance_pct
-#>    <chr>       <date>              <dbl>        <dbl>              <dbl>
+#>  * <chr>       <date>              <dbl>        <dbl>              <dbl>
 #>  1 MW-1        2007-12-20           5.82         4.84               9.16
 #>  2 MW-1        2008-02-20           5.87         3.99              19.1 
 #>  3 MW-1        2008-04-24           8.70         6.34              15.6 
@@ -193,13 +179,14 @@ charge_balance(gw)
 #>  9 MW-1        2009-04-29           9.72         8.52               6.54
 #> 10 MW-1        2009-10-21           9.32         8.36               5.45
 #> # ℹ 140 more rows
+#> # ℹ 2 more variables: charge_balance_abs <dbl>, charge_balance_status <chr>
 
 data(gw)
 
 charge_balance(gw)
-#> # A tibble: 150 × 5
+#> # A tibble: 150 × 7
 #>    location_id sample_date total_cations total_anions charge_balance_pct
-#>    <chr>       <date>              <dbl>        <dbl>              <dbl>
+#>  * <chr>       <date>              <dbl>        <dbl>              <dbl>
 #>  1 MW-1        2007-12-20           5.82         4.84               9.16
 #>  2 MW-1        2008-02-20           5.87         3.99              19.1 
 #>  3 MW-1        2008-04-24           8.70         6.34              15.6 
@@ -211,23 +198,5 @@ charge_balance(gw)
 #>  9 MW-1        2009-04-29           9.72         8.52               6.54
 #> 10 MW-1        2009-10-21           9.32         8.36               5.45
 #> # ℹ 140 more rows
-
-charge_balance(
-  gw,
-  analyte_matching = "normalized"
-)
-#> # A tibble: 150 × 5
-#>    location_id sample_date total_cations total_anions charge_balance_pct
-#>    <chr>       <date>              <dbl>        <dbl>              <dbl>
-#>  1 MW-1        2007-12-20           5.82         4.84               9.16
-#>  2 MW-1        2008-02-20           5.87         3.99              19.1 
-#>  3 MW-1        2008-04-24           8.70         6.34              15.6 
-#>  4 MW-1        2008-06-18           9.73         6.69              18.5 
-#>  5 MW-1        2008-08-26          10.2          6.69              21.0 
-#>  6 MW-1        2008-10-28          10.7          4.66              39.1 
-#>  7 MW-1        2008-12-16           9.34         6.75              16.1 
-#>  8 MW-1        2009-02-25          10.2          8.91               6.90
-#>  9 MW-1        2009-04-29           9.72         8.52               6.54
-#> 10 MW-1        2009-10-21           9.32         8.36               5.45
-#> # ℹ 140 more rows
+#> # ℹ 2 more variables: charge_balance_abs <dbl>, charge_balance_status <chr>
 ```

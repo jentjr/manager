@@ -53,13 +53,12 @@
 <span><span class="co"># S3 method for class 'env_schema'</span></span>
 <span><span class="fu">piper_data</span><span class="op">(</span></span>
 <span>  <span class="va">df</span>,</span>
-<span>  analyte_matching <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"strict"</span>, <span class="st">"exact"</span>, <span class="st">"normalized"</span><span class="op">)</span>,</span>
-<span>  x_cation <span class="op">=</span> <span class="st">"Calcium, dissolved"</span>,</span>
-<span>  y_cation <span class="op">=</span> <span class="st">"Magnesium, dissolved"</span>,</span>
-<span>  z_cation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Sodium, dissolved"</span>, <span class="st">"Potassium, dissolved"</span><span class="op">)</span>,</span>
-<span>  x_anion <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Chloride, total"</span>, <span class="st">"Fluoride, total"</span><span class="op">)</span>,</span>
-<span>  y_anion <span class="op">=</span> <span class="st">"Alkalinity, total (lab)"</span>,</span>
-<span>  z_anion <span class="op">=</span> <span class="st">"Sulfate, total"</span>,</span>
+<span>  x_cation <span class="op">=</span> <span class="st">"calcium"</span>,</span>
+<span>  y_cation <span class="op">=</span> <span class="st">"magnesium"</span>,</span>
+<span>  z_cation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sodium"</span>, <span class="st">"potassium"</span><span class="op">)</span>,</span>
+<span>  x_anion <span class="op">=</span> <span class="st">"chloride"</span>,</span>
+<span>  y_anion <span class="op">=</span> <span class="st">"bicarbonate"</span>,</span>
+<span>  z_anion <span class="op">=</span> <span class="st">"sulfate"</span>,</span>
 <span>  scale_analyte <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -97,43 +96,34 @@
 <dd><p>Sample date column.</p></dd>
 
 
-<dt id="arg-analyte-matching">analyte_matching<a class="anchor" aria-label="anchor" href="#arg-analyte-matching"></a></dt>
-<dd><p>Analyte matching strategy used to resolve
-analyte names. One of `"exact"`, `"strict"`, or `"normalized"`.</p></dd>
-
-
 <dt id="arg-x-cation">x_cation<a class="anchor" aria-label="anchor" href="#arg-x-cation"></a></dt>
-<dd><p>Character vector identifying analytes representing
-calcium.</p></dd>
+<dd><p>Character vector identifying analytes representing calcium.</p></dd>
 
 
 <dt id="arg-y-cation">y_cation<a class="anchor" aria-label="anchor" href="#arg-y-cation"></a></dt>
-<dd><p>Character vector identifying analytes representing
-magnesium.</p></dd>
+<dd><p>Character vector identifying analytes representing magnesium.</p></dd>
 
 
 <dt id="arg-z-cation">z_cation<a class="anchor" aria-label="anchor" href="#arg-z-cation"></a></dt>
-<dd><p>Character vector identifying analytes representing
-sodium and potassium.</p></dd>
+<dd><p>Character vector identifying analytes representing sodium and potassium.</p></dd>
 
 
 <dt id="arg-x-anion">x_anion<a class="anchor" aria-label="anchor" href="#arg-x-anion"></a></dt>
-<dd><p>Character vector identifying analytes representing
-chloride and fluoride.</p></dd>
+<dd><p>Character vector identifying analytes representing chloride.</p></dd>
 
 
 <dt id="arg-y-anion">y_anion<a class="anchor" aria-label="anchor" href="#arg-y-anion"></a></dt>
-<dd><p>Character vector identifying analytes representing
-alkalinity.</p></dd>
+<dd><p>Character vector identifying analytes representing bicarbonate.</p></dd>
 
 
 <dt id="arg-z-anion">z_anion<a class="anchor" aria-label="anchor" href="#arg-z-anion"></a></dt>
-<dd><p>Character vector identifying analytes representing
-sulfate.</p></dd>
+<dd><p>Character vector identifying analytes representing sulfate.</p></dd>
 
 
 <dt id="arg-scale-analyte">scale_analyte<a class="anchor" aria-label="anchor" href="#arg-scale-analyte"></a></dt>
-<dd><p>Optional analyte used to scale point size.</p></dd>
+<dd><p>Optional canonical analyte identifier
+used to scale point size according to standardized
+analytical concentrations.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -172,16 +162,16 @@ combination.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 150 × 8</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    location_id sample_date cation_x cation_y anion_x anion_y diamond_x diamond_y</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> MW-1        2007-12-20      29.7     25.7    149.   19.0       87.2      125.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> MW-1        2008-02-20      25.6     23.9    151.   22.5       87.9      132.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> MW-1        2008-04-24      21.4     24.9    146.   27.2       84.1      134.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> MW-1        2008-06-18      21.9     27.8    148.   31.2       85.8      138.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> MW-1        2008-08-26      22.3     29.1    147.   31.5       85.5      139.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> MW-1        2008-10-28      21.9     29.8    137.    5.79      72.7      118.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> MW-1        2007-12-20      29.7     25.7    148.   19.0       87.1      125.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> MW-1        2008-02-20      25.6     23.9    151.   22.6       87.8      132.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> MW-1        2008-04-24      21.4     24.9    145.   27.3       84.0      133.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> MW-1        2008-06-18      21.9     27.8    148.   31.2       85.7      138.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> MW-1        2008-08-26      22.3     29.1    147.   31.5       85.4      138.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> MW-1        2008-10-28      21.9     29.8    137.    5.81      72.6      118.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> MW-1        2008-12-16      21.5     29.5    147.   29.9       84.5      138.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> MW-1        2009-02-25      21.5     29.5    141.   21.2       78.6      128.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> MW-1        2009-04-29      21.5     29.2    139.   21.3       78.2      127.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> MW-1        2009-10-21      22.1     29.2    141.   23.0       79.7      129.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> MW-1        2009-02-25      21.5     29.5    140.   21.2       78.6      128.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> MW-1        2009-04-29      21.5     29.2    139.   21.4       78.1      127.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> MW-1        2009-10-21      22.1     29.2    141.   23.1       79.6      129.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 140 more rows</span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

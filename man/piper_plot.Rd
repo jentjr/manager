@@ -13,23 +13,30 @@ piper_plot(df, ...)
 \method{piper_plot}{env_schema}(
   df,
   x_cation = "calcium",
-  x_cation_label = "Ca",
+  x_cation_label = "Ca^{\\"2+\\"}",
   y_cation = "magnesium",
-  y_cation_label = "Mg",
+  y_cation_label = "Mg^{\\"2+\\"}",
   z_cation = c("sodium", "potassium"),
-  z_cation_label = "Na + K",
-  x_anion = c("chloride", "fluoride"),
-  x_anion_label = "Cl + F",
+  z_cation_label = "Na^{\\"+\\"} + K^{\\"+\\"}",
+  x_anion = "chloride",
+  x_anion_label = "Cl^{\\"-\\"}",
   y_anion = "bicarbonate",
-  y_anion_label = "HCO[3] + CO[3]",
+  y_anion_label = "HCO[3]^{\\"-\\"}",
   z_anion = "sulfate",
-  z_anion_label = "SO4",
-  x_z_anion_label = "SO4 + Cl + F",
-  x_y_cation_label = "Ca + Mg",
+  z_anion_label = "SO[4]^{\\"2-\\"}",
+  x_z_anion_label = "SO[4]^{\\"2-\\"} + Cl^{\\"-\\"}",
+  x_y_cation_label = "Ca^{\\"2+\\"} + Mg^{\\"2+\\"}",
+  facies_labels = c("none", "unique", "all"),
+  facies_threshold = 50,
+  facies_label_size = 2.5,
+  grid_interval = 20,
+  percentage_label_size = 2.5,
   scale_analyte = NULL,
-  group_col = NULL,
-  transparency = 0.7,
-  pnt_size = 3,
+  color_col = NULL,
+  shape_col = NULL,
+  alpha = 0.7,
+  point_size = 3,
+  max_point_size = 8,
   label_size = 3,
   title = NULL,
   ...
@@ -50,33 +57,27 @@ piper_plot(df, ...)
 
 \item{sample_date}{Sample date column.}
 
-\item{x_cation}{Character vector identifying analytes representing
-calcium.}
+\item{x_cation}{Character vector identifying analytes representing calcium.}
 
 \item{x_cation_label}{Label for the calcium axis.}
 
-\item{y_cation}{Character vector identifying analytes representing
-magnesium.}
+\item{y_cation}{Character vector identifying analytes representing magnesium.}
 
 \item{y_cation_label}{Label for the magnesium axis.}
 
-\item{z_cation}{Character vector identifying analytes representing
-sodium and potassium.}
+\item{z_cation}{Character vector identifying analytes representing sodium and potassium.}
 
 \item{z_cation_label}{Label for the sodium plus potassium axis.}
 
-\item{x_anion}{Character vector identifying analytes representing
-chloride and fluoride.}
+\item{x_anion}{Character vector identifying analytes representing chloride.}
 
-\item{x_anion_label}{Label for the chloride plus fluoride axis.}
+\item{x_anion_label}{Label for the chloride axis.}
 
-\item{y_anion}{Character vector identifying analytes representing
-alkalinity.}
+\item{y_anion}{Character vector identifying analytes representing bicarbonate.}
 
 \item{y_anion_label}{Label for the bicarbonate/carbonate axis.}
 
-\item{z_anion}{Character vector identifying analytes representing
-sulfate.}
+\item{z_anion}{Character vector identifying analytes representing sulfate.}
 
 \item{z_anion_label}{Label for the sulfate axis.}
 
@@ -86,13 +87,43 @@ Piper diamond.}
 \item{x_y_cation_label}{Label displayed on the upper-right side of
 the Piper diamond.}
 
-\item{scale_analyte}{Optional canonical analyte identifier used to scale point size.}
+\item{facies_labels}{Controls hydrochemical facies
+  annotations in the Piper diamond.
 
-\item{group_col}{Optional column used to assign point shape.}
+  One of:
 
-\item{transparency}{Point transparency.}
+  \describe{
+    \item{none}{No facies labels.}
+    \item{unique}{One label per distinct water type.}
+    \item{all}{One label per classified sample.}
+  }}
 
-\item{pnt_size}{Point size when size scaling is not used.}
+\item{facies_threshold}{Minimum percentage required
+to classify a dominant ionic component.}
+
+\item{facies_label_size}{Text size for facies labels.}
+
+\item{grid_interval}{Numeric percentage interval used to generate
+Piper gridlines. Default is 20.}
+
+\item{scale_analyte}{Optional canonical analyte identifier
+used to scale point size according to standardized
+analytical concentrations.}
+
+\item{color_col}{Optional column used to map point color.
+Defaults to the mapped location column. Supports
+categorical and numeric variables.}
+
+\item{shape_col}{Optional column used to map point shape.
+Values are treated as categorical.}
+
+\item{alpha}{Point transparency between 0 and 1.}
+
+\item{point_size}{Minimum point size when analyte scaling
+is enabled, or constant point size otherwise.}
+
+\item{max_point_size}{Maximum point size when
+scale_analyte is supplied.}
 
 \item{label_size}{Axis label size.}
 
@@ -126,6 +157,17 @@ coordinates before plotting.
 
 For `env_schema` objects, analyte, result, unit, sample_date, and
 location fields are obtained directly from schema mappings.
+Color and shape mappings are resolved at the
+location/sample-date level.
+
+When scale_analyte is supplied, concentrations are
+obtained using the canonical analyte identifier and
+standardized analytical results.
+
+Point-size scaling is applied consistently to the
+cation triangle, anion triangle, and central diamond.
+
+Missing scaling-analyte concentrations use point_size.
 }
 \section{Validation}{
 
@@ -147,12 +189,12 @@ piper_plot(gw)
 
 piper_plot(
   gw,
-  scale_analyte = "Total Dissolved Solids"
+  scale_analyte = "tds"
 )
 
 piper_plot(
   gw,
-  x_cation_label = "Ca~phantom()^+2"
+  x_cation_label = "Ca^{\"2+\"}"
 )
 
 }

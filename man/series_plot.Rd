@@ -34,7 +34,7 @@ series_plot(df, ...)
   background = NULL,
   standards = TRUE,
   short_name = FALSE,
-  pnt = 3,
+  point_size = 3,
   ncol = NULL,
   layout = c("analyte", "location", "combined"),
   ...
@@ -96,7 +96,7 @@ standards are displayed.}
 \item{short_name}{Logical. If `TRUE`, analyte titles use
 short analyte labels when available.}
 
-\item{pnt}{Point size for plotted observations.}
+\item{point_size}{Point size for plotted observations.}
 
 \item{ncol}{Number of facet columns.}
 

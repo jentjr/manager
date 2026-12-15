@@ -11,7 +11,7 @@ durov_data(df, ...)
 durov_data(df, location, analyte, result, unit, sample_date, ...)
 
 # S3 method for class 'env_schema'
-durov_data(df, analyte_matching = c("normalized", "strict", "exact"), ...)
+durov_data(df, ...)
 ```
 
 ## Arguments
@@ -43,11 +43,6 @@ durov_data(df, analyte_matching = c("normalized", "strict", "exact"), ...)
 - sample_date:
 
   Sample date column.
-
-- analyte_matching:
-
-  Analyte matching strategy. One of \`"exact"\`, \`"strict"\`, or
-  \`"normalized"\`.
 
 ## Value
 
@@ -101,8 +96,9 @@ durov_data(gw)
 #> 10 MW-1        2009-10-21     5.69      3.14  0.478   0.0128             0.491
 #> # ℹ 140 more rows
 #> # ℹ 17 more variables: chloride <dbl>, sulfate <dbl>, alkalinity <dbl>,
-#> #   cation_left_pct <dbl>, cation_top_pct <dbl>, cation_right_pct <dbl>,
-#> #   cation_x <dbl>, cation_y <dbl>, anion_left_pct <dbl>, anion_top_pct <dbl>,
-#> #   anion_right_pct <dbl>, anion_x <dbl>, anion_y <dbl>, durov_x <dbl>,
+#> #   cation_calcium_pct <dbl>, cation_magnesium_pct <dbl>,
+#> #   cation_sodium_potassium_pct <dbl>, cation_x <dbl>, cation_y <dbl>,
+#> #   anion_bicarbonate_pct <dbl>, anion_sulfate_pct <dbl>,
+#> #   anion_chloride_pct <dbl>, anion_x <dbl>, anion_y <dbl>, durov_x <dbl>,
 #> #   durov_y <dbl>, durov_x_plot <dbl>, durov_y_plot <dbl>
 ```

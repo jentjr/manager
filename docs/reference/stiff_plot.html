@@ -56,20 +56,13 @@ major-ion water chemistry.</p>
 <span><span class="co"># S3 method for class 'env_schema'</span></span>
 <span><span class="fu">stiff_plot</span><span class="op">(</span></span>
 <span>  <span class="va">df</span>,</span>
-<span>  analyte_matching <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"exact"</span>, <span class="st">"strict"</span>, <span class="st">"normalized"</span><span class="op">)</span>,</span>
-<span>  calcium <span class="op">=</span> <span class="st">"Calcium, dissolved"</span>,</span>
-<span>  magnesium <span class="op">=</span> <span class="st">"Magnesium, dissolved"</span>,</span>
-<span>  sodium <span class="op">=</span> <span class="st">"Sodium, dissolved"</span>,</span>
-<span>  potassium <span class="op">=</span> <span class="st">"Potassium, dissolved"</span>,</span>
-<span>  chloride <span class="op">=</span> <span class="st">"Chloride, total"</span>,</span>
-<span>  sulfate <span class="op">=</span> <span class="st">"Sulfate, total"</span>,</span>
-<span>  alkalinity <span class="op">=</span> <span class="st">"Alkalinity, total (lab)"</span>,</span>
 <span>  scale_analyte <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  group_var <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  group_filter <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  facet_var <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  stiff_limit <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  stiff_breaks <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  ncol <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>  lines <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  title <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
@@ -81,7 +74,7 @@ major-ion water chemistry.</p>
 
 
 <dl><dt id="arg-df">df<a class="anchor" aria-label="anchor" href="#arg-df"></a></dt>
-<dd><p>A data frame or `env_schema` object.</p></dd>
+<dd><p>Environmental chemistry data.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -106,39 +99,6 @@ major-ion water chemistry.</p>
 
 <dt id="arg-sample-date">sample_date<a class="anchor" aria-label="anchor" href="#arg-sample-date"></a></dt>
 <dd><p>Sample date column.</p></dd>
-
-
-<dt id="arg-analyte-matching">analyte_matching<a class="anchor" aria-label="anchor" href="#arg-analyte-matching"></a></dt>
-<dd><p>Analyte matching strategy. One of
-`"exact"`, `"strict"`, or `"normalized"`.</p></dd>
-
-
-<dt id="arg-calcium">calcium<a class="anchor" aria-label="anchor" href="#arg-calcium"></a></dt>
-<dd><p>Calcium analyte.</p></dd>
-
-
-<dt id="arg-magnesium">magnesium<a class="anchor" aria-label="anchor" href="#arg-magnesium"></a></dt>
-<dd><p>Magnesium analyte.</p></dd>
-
-
-<dt id="arg-sodium">sodium<a class="anchor" aria-label="anchor" href="#arg-sodium"></a></dt>
-<dd><p>Sodium analyte.</p></dd>
-
-
-<dt id="arg-potassium">potassium<a class="anchor" aria-label="anchor" href="#arg-potassium"></a></dt>
-<dd><p>Potassium analyte.</p></dd>
-
-
-<dt id="arg-chloride">chloride<a class="anchor" aria-label="anchor" href="#arg-chloride"></a></dt>
-<dd><p>Chloride analyte.</p></dd>
-
-
-<dt id="arg-sulfate">sulfate<a class="anchor" aria-label="anchor" href="#arg-sulfate"></a></dt>
-<dd><p>Sulfate analyte.</p></dd>
-
-
-<dt id="arg-alkalinity">alkalinity<a class="anchor" aria-label="anchor" href="#arg-alkalinity"></a></dt>
-<dd><p>Alkalinity analyte.</p></dd>
 
 
 <dt id="arg-scale-analyte">scale_analyte<a class="anchor" aria-label="anchor" href="#arg-scale-analyte"></a></dt>
@@ -207,26 +167,6 @@ characteristics, making Stiff diagrams useful for evaluating:</p>
 and location fields are obtained directly from schema mappings.</p>
     </div>
     <div class="section level2">
-    <h2 id="analyte-matching">Analyte Matching<a class="anchor" aria-label="anchor" href="#analyte-matching"></a></h2>
-
-
-
-<dl><dt>exact</dt>
-<dd><p>Uses analyte names exactly as reported.</p></dd>
-
-
-  <dt>strict</dt>
-<dd><p>Applies text normalization while preserving analytical
-  distinctions such as dissolved versus total fractions.</p></dd>
-
-
-  <dt>normalized</dt>
-<dd><p>Resolves analyte aliases to canonical analyte names using
-  package analyte metadata.</p></dd>
-
-
-</dl></div>
-    <div class="section level2">
     <h2 id="grouping">Grouping<a class="anchor" aria-label="anchor" href="#grouping"></a></h2>
 
 
@@ -263,6 +203,9 @@ or another indicator parameter alongside hydrochemical facies.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">gw</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">stiff_plot</span><span class="op">(</span><span class="va">gw</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>2 sample(s) contained insufficient major-ion chemistry.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>1 sample(s) contained insufficient major-ion chemistry.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>1 sample(s) contained insufficient major-ion chemistry.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`MW-1`</span>
 <span class="r-plt img"><img src="stiff_plot-1.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -292,6 +235,9 @@ or another indicator parameter alongside hydrochemical facies.</p>
 <span class="r-in"><span>  <span class="va">gw</span>,</span></span>
 <span class="r-in"><span>  lines <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>2 sample(s) contained insufficient major-ion chemistry.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>1 sample(s) contained insufficient major-ion chemistry.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>1 sample(s) contained insufficient major-ion chemistry.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`MW-1`</span>
 <span class="r-plt img"><img src="stiff_plot-9.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -321,6 +267,9 @@ or another indicator parameter alongside hydrochemical facies.</p>
 <span class="r-in"><span>  <span class="va">gw</span>,</span></span>
 <span class="r-in"><span>  scale_analyte <span class="op">=</span> <span class="st">"Total Dissolved Solids"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>2 sample(s) contained insufficient major-ion chemistry.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>1 sample(s) contained insufficient major-ion chemistry.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>1 sample(s) contained insufficient major-ion chemistry.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`MW-1`</span>
 <span class="r-plt img"><img src="stiff_plot-17.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -350,6 +299,9 @@ or another indicator parameter alongside hydrochemical facies.</p>
 <span class="r-in"><span>  <span class="va">gw</span>,</span></span>
 <span class="r-in"><span>  group_var <span class="op">=</span> <span class="fu"><a href="schema_accessors.html">sample_date_var</a></span><span class="op">(</span><span class="va">gw</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>2 sample(s) contained insufficient major-ion chemistry.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>2 sample(s) contained insufficient major-ion chemistry.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>No valid major-ion chemistry available for plotting.</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>No valid major-ion chemistry available for plotting.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`2007-12-20`</span>
 <span class="r-plt img"><img src="stiff_plot-25.png" alt="" width="700" height="433"></span>
@@ -402,23 +354,20 @@ or another indicator parameter alongside hydrochemical facies.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`2012-04-03`</span>
 <span class="r-plt img"><img src="stiff_plot-41.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`2012-06-20`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`2012-08-22`</span>
 <span class="r-plt img"><img src="stiff_plot-42.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`2012-08-22`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`2012-10-03`</span>
 <span class="r-plt img"><img src="stiff_plot-43.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`2012-10-03`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`2012-11-14`</span>
 <span class="r-plt img"><img src="stiff_plot-44.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`2012-11-14`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`2013-04-10`</span>
 <span class="r-plt img"><img src="stiff_plot-45.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`2013-04-10`</span>
-<span class="r-plt img"><img src="stiff_plot-46.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`2013-10-02`</span>
-<span class="r-plt img"><img src="stiff_plot-47.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="stiff_plot-46.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

@@ -28,7 +28,7 @@ boxplot(df, ...)
   notch = FALSE,
   plot_ci = FALSE,
   standards = FALSE,
-  pnt = 2,
+  point_size = 2,
   short_name = FALSE,
   coord_flip = FALSE,
   legend_title = NULL,
@@ -72,7 +72,7 @@ for the mean are displayed.}
 \item{standards}{Logical. If `TRUE`, applicable standards are
 displayed on the plot.}
 
-\item{pnt}{Point size used for observations and summaries.}
+\item{point_size}{Point size used for observations and summaries.}
 
 \item{short_name}{Logical. If `TRUE`, titles use
 `short_analyte_label()` values when available; otherwise

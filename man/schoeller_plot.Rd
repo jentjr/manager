@@ -10,7 +10,7 @@ schoeller_plot(df, ...)
 
 \method{schoeller_plot}{data.frame}(df, location, analyte, result, unit, sample_date, ...)
 
-\method{schoeller_plot}{env_schema}(df, facet_var = NULL, title = NULL, lwt = 1, ...)
+\method{schoeller_plot}{env_schema}(df, facet_var = NULL, title = NULL, linewidth = 1, ...)
 }
 \arguments{
 \item{df}{Environmental chemistry data.}
@@ -32,7 +32,7 @@ location field or mapped sample_date field. Defaults to the mapped location fiel
 
 \item{title}{Optional plot title.}
 
-\item{lwt}{Line width.}
+\item{linewidth}{Line width.}
 }
 \value{
 A ggplot object.
@@ -109,7 +109,7 @@ schoeller_plot(
 schoeller_plot(
   gw,
   title = "Major Ion Chemistry",
-  lwt = 1.5
+  linewidth = 1.5
 )
 
 }

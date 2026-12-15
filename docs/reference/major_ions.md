@@ -12,7 +12,7 @@ major_ions(df, ...)
 major_ions(df, location, analyte, result, unit, sample_date, ...)
 
 # S3 method for class 'env_schema'
-major_ions(df, analyte_matching = c("exact", "strict", "normalized"), ...)
+major_ions(df, ...)
 ```
 
 ## Arguments
@@ -44,11 +44,6 @@ major_ions(df, analyte_matching = c("exact", "strict", "normalized"), ...)
 - sample_date:
 
   Sample date column.
-
-- analyte_matching:
-
-  Analyte matching strategy. One of \`"exact"\`, \`"strict"\`, or
-  \`"normalized"\`.
 
 ## Value
 
@@ -87,6 +82,10 @@ Returned variables include:
 
 - \`alkalinity\`
 
+- \`complete_chemistry\` Logical indicator showing whether all major
+  ions required for hydrochemical interpretation are available for the
+  sample.
+
 All concentrations are expressed in milliequivalents per liter (meq/L).
 
 ## Examples
@@ -95,9 +94,9 @@ All concentrations are expressed in milliequivalents per liter (meq/L).
 data(gw)
 
 major_ions(gw)
-#> # A tibble: 150 × 10
+#> # A tibble: 150 × 11
 #>    location_id sample_date calcium magnesium sodium potassium sodium_potassium
-#>  * <chr>       <date>        <dbl>     <dbl>  <dbl>     <dbl>            <dbl>
+#>    <chr>       <date>        <dbl>     <dbl>  <dbl>     <dbl>            <dbl>
 #>  1 MW-1        2007-12-20     3.23      1.73  0.779   0.0831             0.862
 #>  2 MW-1        2008-02-20     3.56      1.62  0.609   0.0864             0.695
 #>  3 MW-1        2008-04-24     5.59      2.50  0.605   0.00256            0.607
@@ -109,5 +108,6 @@ major_ions(gw)
 #>  9 MW-1        2009-04-29     5.99      3.28  0.439   0.0153             0.455
 #> 10 MW-1        2009-10-21     5.69      3.14  0.478   0.0128             0.491
 #> # ℹ 140 more rows
-#> # ℹ 3 more variables: chloride <dbl>, sulfate <dbl>, alkalinity <dbl>
+#> # ℹ 4 more variables: chloride <dbl>, sulfate <dbl>, alkalinity <dbl>,
+#> #   complete_chemistry <lgl>
 ```

@@ -35,7 +35,7 @@ series_plot(
   background = NULL,
   standards = TRUE,
   short_name = FALSE,
-  pnt = 3,
+  point_size = 3,
   ncol = NULL,
   layout = c("analyte", "location", "combined"),
   ...
@@ -134,7 +134,7 @@ series_plot(
   Logical. If \`TRUE\`, analyte titles use short analyte labels when
   available.
 
-- pnt:
+- point_size:
 
   Point size for plotted observations.
 
@@ -338,7 +338,10 @@ series_plot(
   gw,
   trend = "lm"
 )
-#> Error in .compute_trend(df = .x, sample_date_col = sample_date_col, result_col = result_col,     censored_col = censored_col, method = method, censored_method = censored_method,     conf.level = conf.level): `method = "lm"` is not supported for censored data.
+#> Error in map2(.x, vec_index(.x), .f, ...): ℹ In index: 2.
+#> ℹ With name: Aluminum, dissolved.
+#> Caused by error in `.compute_trend()` at manager/R/stats.R:1789:9:
+#> ! `method = "lm"` is not supported for censored data.
 #> ℹ Use `method = "mann_kendall"` with `censored_method = "cenken"`.
 
 series_plot(

@@ -11,19 +11,7 @@ stiff_data(df, ...)
 stiff_data(df, location, analyte, result, unit, sample_date, ...)
 
 # S3 method for class 'env_schema'
-stiff_data(
-  df,
-  analyte_matching = c("exact", "strict", "normalized"),
-  calcium = "Calcium, dissolved",
-  magnesium = "Magnesium, dissolved",
-  sodium = "Sodium, dissolved",
-  potassium = "Potassium, dissolved",
-  chloride = "Chloride, total",
-  sulfate = "Sulfate, total",
-  alkalinity = "Alkalinity, total (lab)",
-  scale_analyte = NULL,
-  ...
-)
+stiff_data(df, scale_analyte = NULL, ...)
 ```
 
 ## Arguments
@@ -55,39 +43,6 @@ stiff_data(
 - sample_date:
 
   Sample date column.
-
-- analyte_matching:
-
-  Analyte matching strategy. One of \`"exact"\`, \`"strict"\`, or
-  \`"normalized"\`.
-
-- calcium:
-
-  Calcium analyte.
-
-- magnesium:
-
-  Magnesium analyte.
-
-- sodium:
-
-  Sodium analyte.
-
-- potassium:
-
-  Potassium analyte.
-
-- chloride:
-
-  Chloride analyte.
-
-- sulfate:
-
-  Sulfate analyte.
-
-- alkalinity:
-
-  Alkalinity analyte.
 
 - scale_analyte:
 
@@ -132,18 +87,19 @@ returned.
 data(gw)
 
 stiff_data(gw)
-#> # A tibble: 1,050 × 7
+#> Warning: 2 sample(s) contained insufficient major-ion chemistry.
+#> # A tibble: 1,036 × 7
 #>    location_id sample_date vertex ion    stiff_x stiff_y label_side
-#>    <chr>       <date>       <dbl> <chr>    <dbl>   <dbl> <chr>     
+#>    <chr>       <date>       <int> <chr>    <dbl>   <dbl> <chr>     
 #>  1 MW-1        2007-12-20       1 Na + K  -0.862       3 left      
-#>  2 MW-1        2007-12-20       2 Cl       0.846       3 right     
-#>  3 MW-1        2007-12-20       3 HCO[3]   2.93        2 right     
+#>  2 MW-1        2007-12-20       2 Ca      -3.23        2 left      
+#>  3 MW-1        2007-12-20       3 Mg      -1.73        1 left      
 #>  4 MW-1        2007-12-20       4 SO[4]    1.06        1 right     
-#>  5 MW-1        2007-12-20       5 Mg      -1.73        1 left      
-#>  6 MW-1        2007-12-20       6 Ca      -3.23        2 left      
+#>  5 MW-1        2007-12-20       5 HCO[3]   2.93        2 right     
+#>  6 MW-1        2007-12-20       6 Cl       0.846       3 right     
 #>  7 MW-1        2007-12-20       7 Na + K  -0.862       3 left      
 #>  8 MW-1        2008-02-20       1 Na + K  -0.695       3 left      
-#>  9 MW-1        2008-02-20       2 Cl       0.705       3 right     
-#> 10 MW-1        2008-02-20       3 HCO[3]   2.25        2 right     
-#> # ℹ 1,040 more rows
+#>  9 MW-1        2008-02-20       2 Ca      -3.56        2 left      
+#> 10 MW-1        2008-02-20       3 Mg      -1.62        1 left      
+#> # ℹ 1,026 more rows
 ```

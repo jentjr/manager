@@ -10,7 +10,17 @@ durov_plot(df, ...)
 
 \method{durov_plot}{data.frame}(df, location, analyte, result, unit, sample_date, ...)
 
-\method{durov_plot}{env_schema}(df, title = NULL, ...)
+\method{durov_plot}{env_schema}(
+  df,
+  show_grid = TRUE,
+  grid_interval = 20,
+  show_field_numbers = FALSE,
+  show_percentage_labels = FALSE,
+  percentage_label_size = 2.5,
+  point_size = 3,
+  title = "Groundwater Hydrochemical Composition",
+  ...
+)
 }
 \arguments{
 \item{df}{A data frame or `env_schema` object.}

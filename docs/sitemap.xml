@@ -105,6 +105,7 @@
 <url><loc>https://jentjr.github.io/manager/reference/factor_analysis.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/from_csv.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/from_excel.html</loc></url>
+<url><loc>https://jentjr.github.io/manager/reference/geochemistry_summary.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/grubbs_test.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/guidance_options.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/guidance_profile.html</loc></url>
@@ -119,6 +120,8 @@
 <url><loc>https://jentjr.github.io/manager/reference/levene_test.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/location.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/major_ions.html</loc></url>
+<url><loc>https://jentjr.github.io/manager/reference/major_ion_chemistry.data.frame.html</loc></url>
+<url><loc>https://jentjr.github.io/manager/reference/major_ion_chemistry.env_schema.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/major_ion_chemistry.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/manager.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/matrix_data.html</loc></url>
@@ -134,11 +137,13 @@
 <url><loc>https://jentjr.github.io/manager/reference/pca_loading_crossplot.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/piper_animate.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/piper_data.html</loc></url>
+<url><loc>https://jentjr.github.io/manager/reference/piper_facies.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/piper_plot.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/piper_time_html.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/piper_time_plot.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/pred_int.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/pred_int_sim.html</loc></url>
+<url><loc>https://jentjr.github.io/manager/reference/prepare_hydrochemical_data.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/print.environmental_analysis_result.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/print.statistical_decision.html</loc></url>
 <url><loc>https://jentjr.github.io/manager/reference/qualifier_table.html</loc></url>

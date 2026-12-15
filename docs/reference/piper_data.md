@@ -13,13 +13,12 @@ piper_data(df, location, analyte, result, unit, sample_date, ...)
 # S3 method for class 'env_schema'
 piper_data(
   df,
-  analyte_matching = c("strict", "exact", "normalized"),
-  x_cation = "Calcium, dissolved",
-  y_cation = "Magnesium, dissolved",
-  z_cation = c("Sodium, dissolved", "Potassium, dissolved"),
-  x_anion = c("Chloride, total", "Fluoride, total"),
-  y_anion = "Alkalinity, total (lab)",
-  z_anion = "Sulfate, total",
+  x_cation = "calcium",
+  y_cation = "magnesium",
+  z_cation = c("sodium", "potassium"),
+  x_anion = "chloride",
+  y_anion = "bicarbonate",
+  z_anion = "sulfate",
   scale_analyte = NULL,
   ...
 )
@@ -55,11 +54,6 @@ piper_data(
 
   Sample date column.
 
-- analyte_matching:
-
-  Analyte matching strategy used to resolve analyte names. One of
-  \`"exact"\`, \`"strict"\`, or \`"normalized"\`.
-
 - x_cation:
 
   Character vector identifying analytes representing calcium.
@@ -75,12 +69,11 @@ piper_data(
 
 - x_anion:
 
-  Character vector identifying analytes representing chloride and
-  fluoride.
+  Character vector identifying analytes representing chloride.
 
 - y_anion:
 
-  Character vector identifying analytes representing alkalinity.
+  Character vector identifying analytes representing bicarbonate.
 
 - z_anion:
 
@@ -88,7 +81,8 @@ piper_data(
 
 - scale_analyte:
 
-  Optional analyte used to scale point size.
+  Optional canonical analyte identifier used to scale point size
+  according to standardized analytical concentrations.
 
 ## Value
 
@@ -130,15 +124,15 @@ piper_data(gw)
 #> # A tibble: 150 × 8
 #>    location_id sample_date cation_x cation_y anion_x anion_y diamond_x diamond_y
 #>  * <chr>       <date>         <dbl>    <dbl>   <dbl>   <dbl>     <dbl>     <dbl>
-#>  1 MW-1        2007-12-20      29.7     25.7    149.   19.0       87.2      125.
-#>  2 MW-1        2008-02-20      25.6     23.9    151.   22.5       87.9      132.
-#>  3 MW-1        2008-04-24      21.4     24.9    146.   27.2       84.1      134.
-#>  4 MW-1        2008-06-18      21.9     27.8    148.   31.2       85.8      138.
-#>  5 MW-1        2008-08-26      22.3     29.1    147.   31.5       85.5      139.
-#>  6 MW-1        2008-10-28      21.9     29.8    137.    5.79      72.7      118.
+#>  1 MW-1        2007-12-20      29.7     25.7    148.   19.0       87.1      125.
+#>  2 MW-1        2008-02-20      25.6     23.9    151.   22.6       87.8      132.
+#>  3 MW-1        2008-04-24      21.4     24.9    145.   27.3       84.0      133.
+#>  4 MW-1        2008-06-18      21.9     27.8    148.   31.2       85.7      138.
+#>  5 MW-1        2008-08-26      22.3     29.1    147.   31.5       85.4      138.
+#>  6 MW-1        2008-10-28      21.9     29.8    137.    5.81      72.6      118.
 #>  7 MW-1        2008-12-16      21.5     29.5    147.   29.9       84.5      138.
-#>  8 MW-1        2009-02-25      21.5     29.5    141.   21.2       78.6      128.
-#>  9 MW-1        2009-04-29      21.5     29.2    139.   21.3       78.2      127.
-#> 10 MW-1        2009-10-21      22.1     29.2    141.   23.0       79.7      129.
+#>  8 MW-1        2009-02-25      21.5     29.5    140.   21.2       78.6      128.
+#>  9 MW-1        2009-04-29      21.5     29.2    139.   21.4       78.1      127.
+#> 10 MW-1        2009-10-21      22.1     29.2    141.   23.1       79.6      129.
 #> # ℹ 140 more rows
 ```

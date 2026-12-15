@@ -14,25 +14,31 @@ piper_plot(df, location, analyte, result, unit, sample_date, ...)
 # S3 method for class 'env_schema'
 piper_plot(
   df,
-  analyte_matching = c("strict", "exact", "normalized"),
-  x_cation = "Calcium, dissolved",
-  x_cation_label = "Ca",
-  y_cation = "Magnesium, dissolved",
-  y_cation_label = "Mg",
-  z_cation = c("Sodium, dissolved", "Potassium, dissolved"),
-  z_cation_label = "Na + K",
-  x_anion = c("Chloride, total", "Fluoride, total"),
-  x_anion_label = "Cl + F",
-  y_anion = "Alkalinity, total (lab)",
-  y_anion_label = "HCO[3] + CO[3]",
-  z_anion = "Sulfate, total",
-  z_anion_label = "SO4",
-  x_z_anion_label = "SO4 + Cl + F",
-  x_y_cation_label = "Ca + Mg",
+  x_cation = "calcium",
+  x_cation_label = "Ca^{\"2+\"}",
+  y_cation = "magnesium",
+  y_cation_label = "Mg^{\"2+\"}",
+  z_cation = c("sodium", "potassium"),
+  z_cation_label = "Na^{\"+\"} + K^{\"+\"}",
+  x_anion = "chloride",
+  x_anion_label = "Cl^{\"-\"}",
+  y_anion = "bicarbonate",
+  y_anion_label = "HCO[3]^{\"-\"}",
+  z_anion = "sulfate",
+  z_anion_label = "SO[4]^{\"2-\"}",
+  x_z_anion_label = "SO[4]^{\"2-\"} + Cl^{\"-\"}",
+  x_y_cation_label = "Ca^{\"2+\"} + Mg^{\"2+\"}",
+  facies_labels = c("none", "unique", "all"),
+  facies_threshold = 50,
+  facies_label_size = 2.5,
+  grid_interval = 20,
+  percentage_label_size = 2.5,
   scale_analyte = NULL,
-  group_col = NULL,
-  transparency = 0.7,
-  pnt_size = 3,
+  color_col = NULL,
+  shape_col = NULL,
+  alpha = 0.7,
+  point_size = 3,
+  max_point_size = 8,
   label_size = 3,
   title = NULL,
   ...
@@ -69,11 +75,6 @@ piper_plot(
 
   Sample date column.
 
-- analyte_matching:
-
-  Analyte matching strategy used to resolve analyte names. One of
-  \`"exact"\`, \`"strict"\`, or \`"normalized"\`.
-
 - x_cation:
 
   Character vector identifying analytes representing calcium.
@@ -101,16 +102,15 @@ piper_plot(
 
 - x_anion:
 
-  Character vector identifying analytes representing chloride and
-  fluoride.
+  Character vector identifying analytes representing chloride.
 
 - x_anion_label:
 
-  Label for the chloride plus fluoride axis.
+  Label for the chloride axis.
 
 - y_anion:
 
-  Character vector identifying analytes representing alkalinity.
+  Character vector identifying analytes representing bicarbonate.
 
 - y_anion_label:
 
@@ -132,21 +132,64 @@ piper_plot(
 
   Label displayed on the upper-right side of the Piper diamond.
 
+- facies_labels:
+
+  Controls hydrochemical facies annotations in the Piper diamond.
+
+  One of:
+
+  none
+
+  : No facies labels.
+
+  unique
+
+  : One label per distinct water type.
+
+  all
+
+  : One label per classified sample.
+
+- facies_threshold:
+
+  Minimum percentage required to classify a dominant ionic component.
+
+- facies_label_size:
+
+  Text size for facies labels.
+
+- grid_interval:
+
+  Numeric percentage interval used to generate Piper gridlines. Default
+  is 20.
+
 - scale_analyte:
 
-  Optional analyte used to scale point size.
+  Optional canonical analyte identifier used to scale point size
+  according to standardized analytical concentrations.
 
-- group_col:
+- color_col:
 
-  Optional column used to assign point shape.
+  Optional column used to map point color. Defaults to the mapped
+  location column. Supports categorical and numeric variables.
 
-- transparency:
+- shape_col:
 
-  Point transparency.
+  Optional column used to map point shape. Values are treated as
+  categorical.
 
-- pnt_size:
+- alpha:
 
-  Point size when size scaling is not used.
+  Point transparency between 0 and 1.
+
+- point_size:
+
+  Minimum point size when analyte scaling is enabled, or constant point
+  size otherwise.
+
+- max_point_size:
+
+  Maximum point size when scale_analyte is supplied.
 
 - label_size:
 
@@ -180,31 +223,22 @@ normalized to ionic percentages, and transformed into Piper coordinates
 before plotting.
 
 For \`env_schema\` objects, analyte, result, unit, sample_date, and
-location fields are obtained directly from schema mappings.
+location fields are obtained directly from schema mappings. Color and
+shape mappings are resolved at the location/sample-date level.
 
-## Analyte Matching
+When scale_analyte is supplied, concentrations are obtained using the
+canonical analyte identifier and standardized analytical results.
 
-- exact:
+Point-size scaling is applied consistently to the cation triangle, anion
+triangle, and central diamond.
 
-  Uses analyte names exactly as reported.
-
-- strict:
-
-  Applies text normalization while preserving analytical distinctions
-  such as dissolved versus total fractions.
-
-- normalized:
-
-  Resolves analyte aliases to canonical analyte names using package
-  analyte metadata.
+Missing scaling-analyte concentrations use point_size.
 
 ## Validation
 
 Input data are validated for:
 
 - required major ions;
-
-- analyte resolution;
 
 - supported analytical units;
 
@@ -223,21 +257,14 @@ piper_plot(gw)
 
 piper_plot(
   gw,
-  analyte_matching = "normalized"
+  scale_analyte = "tds"
 )
 #> Warning: 2 sample(s) contained insufficient major-ion chemistry.
 
 
 piper_plot(
   gw,
-  scale_analyte = "Total Dissolved Solids"
-)
-#> Warning: 2 sample(s) contained insufficient major-ion chemistry.
-
-
-piper_plot(
-  gw,
-  x_cation_label = "Ca~phantom()^+2"
+  x_cation_label = "Ca^{\"2+\"}"
 )
 #> Warning: 2 sample(s) contained insufficient major-ion chemistry.
 

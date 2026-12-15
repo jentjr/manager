@@ -1,32 +1,39 @@
 # Animate Piper Diagrams
 
-Creates a frame-by-frame Piper diagram animation through time.
+Creates an animated Piper diagram showing changes in hydrochemical
+composition through sampling events.
 
 ## Usage
 
 ``` r
 piper_animate(
   df,
-  analyte_matching = "strict",
-  x_cation = "Calcium, dissolved",
-  y_cation = "Magnesium, dissolved",
-  z_cation = c("Sodium, dissolved", "Potassium, dissolved"),
-  x_anion = c("Chloride, total", "Fluoride, total"),
-  y_anion = "Alkalinity, total (lab)",
-  z_anion = "Sulfate, total",
+  x_cation = "calcium",
+  y_cation = "magnesium",
+  z_cation = c("sodium", "potassium"),
+  x_anion = "chloride",
+  y_anion = "bicarbonate",
+  z_anion = "sulfate",
+  facies_labels = c("none", "unique", "all"),
+  facies_threshold = 50,
+  facies_label_size = 2.5,
   scale_analyte = NULL,
-  group_col = NULL,
-  transparency = 0.7,
-  pnt_size = 3,
+  color_col = NULL,
+  shape_col = NULL,
+  grid_interval = 20,
+  alpha = 0.7,
+  point_size = 3,
+  max_point_size = 8,
   label_size = 3,
-  x_cation_label = "Ca",
-  y_cation_label = "Mg",
-  z_cation_label = "Na + K",
-  x_anion_label = "Cl + F",
-  y_anion_label = "HCO[3] + CO[3]",
-  z_anion_label = "SO4",
-  x_z_anion_label = "SO4 + Cl + F",
-  x_y_cation_label = "Ca + Mg",
+  percentage_label_size = 2.5,
+  x_cation_label = "Ca^{\"2+\"}",
+  y_cation_label = "Mg^{\"2+\"}",
+  z_cation_label = "Na^{\"+\"} + K^{\"+\"}",
+  x_anion_label = "Cl^{\"-\"}",
+  y_anion_label = "HCO[3]^{\"-\"}",
+  z_anion_label = "SO[4]^{\"2-\"}",
+  x_z_anion_label = "SO[4]^{\"2-\"} + Cl^{\"-\"}",
+  x_y_cation_label = "Ca^{\"2+\"} + Mg^{\"2+\"}",
   title = NULL
 )
 ```
@@ -35,7 +42,11 @@ piper_animate(
 
 - df:
 
-  An \`env_schema\` object.
+  An env_schema object.
+
+- grid_interval:
+
+  Percentage grid spacing.
 
 - ...:
 
@@ -62,11 +73,6 @@ piper_animate(
 
   : Sample date column.
 
-  `analyte_matching`
-
-  : Analyte matching strategy used to resolve analyte names. One of
-    \`"exact"\`, \`"strict"\`, or \`"normalized"\`.
-
   `x_cation`
 
   : Character vector identifying analytes representing calcium.
@@ -82,12 +88,11 @@ piper_animate(
 
   `x_anion`
 
-  : Character vector identifying analytes representing chloride and
-    fluoride.
+  : Character vector identifying analytes representing chloride.
 
   `y_anion`
 
-  : Character vector identifying analytes representing alkalinity.
+  : Character vector identifying analytes representing bicarbonate.
 
   `z_anion`
 
@@ -107,7 +112,7 @@ piper_animate(
 
   `x_anion_label`
 
-  : Label for the chloride plus fluoride axis.
+  : Label for the chloride axis.
 
   `y_anion_label`
 
@@ -125,21 +130,59 @@ piper_animate(
 
   : Label displayed on the upper-right side of the Piper diamond.
 
+  `facies_labels`
+
+  : Controls hydrochemical facies annotations in the Piper diamond.
+
+    One of:
+
+    none
+
+    : No facies labels.
+
+    unique
+
+    : One label per distinct water type.
+
+    all
+
+    : One label per classified sample.
+
+  `facies_threshold`
+
+  : Minimum percentage required to classify a dominant ionic component.
+
+  `facies_label_size`
+
+  : Text size for facies labels.
+
   `scale_analyte`
 
-  : Optional analyte used to scale point size.
+  : Optional canonical analyte identifier used to scale point size
+    according to standardized analytical concentrations.
 
-  `group_col`
+  `color_col`
 
-  : Optional column used to assign point shape.
+  : Optional column used to map point color. Defaults to the mapped
+    location column. Supports categorical and numeric variables.
 
-  `transparency`
+  `shape_col`
 
-  : Point transparency.
+  : Optional column used to map point shape. Values are treated as
+    categorical.
 
-  `pnt_size`
+  `alpha`
 
-  : Point size when size scaling is not used.
+  : Point transparency between 0 and 1.
+
+  `point_size`
+
+  : Minimum point size when analyte scaling is enabled, or constant
+    point size otherwise.
+
+  `max_point_size`
+
+  : Maximum point size when scale_analyte is supplied.
 
   `label_size`
 
@@ -148,3 +191,12 @@ piper_animate(
   `title`
 
   : Optional plot title.
+
+## Value
+
+A gganimate plot object.
+
+## Details
+
+Static and animated diagrams share the same plotting framework, chemical
+labels, and point aesthetics.

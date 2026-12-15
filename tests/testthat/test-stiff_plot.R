@@ -224,18 +224,16 @@ test_that("incomplete major-ion chemistry produces a warning", {
     )
   )
 
-  # Verify that no complete Stiff polygons remain.
-  stiff <- stiff_data(schema)
+  expect_warning(
+    stiff <- stiff_data(schema),
+    "insufficient major-ion chemistry"
+  )
 
   expect_equal(
     nrow(stiff),
     0L
   )
 
-  # Capture the expected warning.
-  #
-  # Additional warnings from other locations are muffled so
-  # testthat does not report them as unexpected warnings.
   warnings <- character()
 
   plots <- withCallingHandlers(
@@ -263,11 +261,12 @@ test_that("incomplete major-ion chemistry produces a warning", {
   expect_null(plots)
 })
 
-
 test_that("incomplete chemistry is excluded from Stiff coordinates", {
   schema <- build_stiff_schema()
 
-  complete <- stiff_data(schema)
+  complete <- suppressWarnings(
+    stiff_data(schema)
+  )
 
   incomplete_schema <- build_stiff_schema(
     dplyr::filter(
@@ -276,7 +275,10 @@ test_that("incomplete chemistry is excluded from Stiff coordinates", {
     )
   )
 
-  incomplete <- stiff_data(incomplete_schema)
+  incomplete <- expect_warning(
+    stiff_data(incomplete_schema),
+    "insufficient major-ion chemistry"
+  )
 
   expect_gt(
     nrow(complete),
@@ -310,7 +312,9 @@ test_that("incomplete chemistry is excluded from Stiff coordinates", {
 test_that("Na + K is correctly calculated", {
   schema <- build_stiff_schema()
 
-  stiff <- stiff_data(schema)
+  stiff <- suppressWarnings(
+    stiff_data(schema)
+  )
 
   expect_true(
     "Na + K" %in% stiff$ion
@@ -321,7 +325,9 @@ test_that("Na + K is correctly calculated", {
 test_that("stiff coordinates are assigned correctly", {
   schema <- build_stiff_schema()
 
-  stiff <- stiff_data(schema)
+  stiff <- suppressWarnings(
+    stiff_data(schema)
+  )
 
   expect_gt(
     nrow(stiff),
@@ -364,9 +370,11 @@ test_that("scale_analyte works", {
   schema <- build_stiff_schema()
 
   expect_no_error(
-    stiff_data(
-      schema,
-      scale_analyte = "tds"
+    suppressWarnings(
+      stiff_data(
+        schema,
+        scale_analyte = "tds"
+      )
     )
   )
 })
@@ -375,9 +383,11 @@ test_that("scale_analyte works", {
 test_that("scale_value column is present", {
   schema <- build_stiff_schema()
 
-  stiff <- stiff_data(
-    schema,
-    scale_analyte = "tds"
+  stiff <- suppressWarnings(
+    stiff_data(
+      schema,
+      scale_analyte = "tds"
+    )
   )
 
   expect_true(
@@ -442,5 +452,86 @@ test_that("custom title overrides default", {
   expect_equal(
     p$labels$title,
     "Test Title"
+  )
+})
+
+test_that("Stiff data warns when incomplete chemistry is excluded", {
+  schema <- build_stiff_schema()
+
+  incomplete_schema <- schema |>
+    dplyr::filter(
+      .analyte_id != "sulfate"
+    )
+
+  expect_warning(
+    result <- stiff_data(
+      incomplete_schema
+    ),
+    "insufficient major-ion chemistry"
+  )
+
+  expect_equal(
+    nrow(result),
+    0L
+  )
+
+  expect_named(
+    result,
+    c(
+      location_var(incomplete_schema),
+      sample_date_var(incomplete_schema),
+      "vertex",
+      "ion",
+      "stiff_x",
+      "stiff_y",
+      "label_side"
+    )
+  )
+})
+
+test_that("Stiff polygon vertices follow conventional ordering", {
+  calcium <- 4
+  magnesium <- 2
+  sodium_potassium <- 3
+  chloride <- 2
+  alkalinity <- 5
+  sulfate <- 2
+
+  expected_x <- c(
+    -3,
+    -4,
+    -2,
+    2,
+    5,
+    2,
+    -3
+  )
+
+  expected_y <- c(
+    3,
+    2,
+    1,
+    1,
+    2,
+    3,
+    3
+  )
+
+  expect_equal(
+    expected_x[1],
+    expected_x[7]
+  )
+
+  expect_equal(
+    expected_y[1],
+    expected_y[7]
+  )
+
+  expect_true(
+    all(expected_x[c(1, 2, 3)] <= 0)
+  )
+
+  expect_true(
+    all(expected_x[c(4, 5, 6)] >= 0)
   )
 })

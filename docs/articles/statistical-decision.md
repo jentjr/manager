@@ -435,9 +435,9 @@ decision |>
   )
 #> <statistical_decision>
 #> # A tibble: 1 × 3
-#>   trend_method trend_guidance    censored_method
-#>   <chr>        <chr>             <chr>          
-#> 1 mann_kendall formal_trend_test ros
+#>   trend_method     trend_guidance    censored_method
+#>   <chr>            <chr>             <chr>          
+#> 1 censored_kendall formal_trend_test ros
 ```
 
 ### Trend Guidance Categories
@@ -502,9 +502,9 @@ statistical_decision(
     )
 #> <statistical_decision>
 #> # A tibble: 1 × 5
-#>   n_used n_detect trend_method trend_guidance comparison_method
-#>    <dbl>    <dbl> <chr>        <chr>          <chr>            
-#> 1     20        2 mann_kendall screening_only insufficient_data
+#>   n_used n_detect trend_method   trend_guidance comparison_method
+#>    <dbl>    <dbl> <chr>          <chr>          <chr>            
+#> 1     20        2 screening_only screening_only insufficient_data
 ```
 
 Expected
@@ -834,11 +834,29 @@ decision <- statistical_decision(
 )
 
 decision$distribution_config[[1]]
-#> $method
-#> [1] "sf"
+#> $parametric
+#> $parametric$method
+#> [1] "proucl"
 #> 
-#> $choices
-#> [1] "norm"  "lnorm"
+#> $parametric$alpha
+#> [1] 0.05
+#> 
+#> $parametric$choices
+#> [1] "norm"  "lnorm" "gamma"
+#> 
+#> 
+#> $censored
+#> $censored$method
+#> [1] "proucl"
+#> 
+#> $censored$alpha
+#> [1] 0.05
+#> 
+#> $censored$choices
+#> [1] "norm"  "lnorm" "gamma"
+#> 
+#> $censored$censoring.side
+#> [1] "left"
 ```
 
 Default settings:

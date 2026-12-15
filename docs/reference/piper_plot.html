@@ -56,25 +56,31 @@ using major-ion chemistry data.</p>
 <span><span class="co"># S3 method for class 'env_schema'</span></span>
 <span><span class="fu">piper_plot</span><span class="op">(</span></span>
 <span>  <span class="va">df</span>,</span>
-<span>  analyte_matching <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"strict"</span>, <span class="st">"exact"</span>, <span class="st">"normalized"</span><span class="op">)</span>,</span>
-<span>  x_cation <span class="op">=</span> <span class="st">"Calcium, dissolved"</span>,</span>
-<span>  x_cation_label <span class="op">=</span> <span class="st">"Ca"</span>,</span>
-<span>  y_cation <span class="op">=</span> <span class="st">"Magnesium, dissolved"</span>,</span>
-<span>  y_cation_label <span class="op">=</span> <span class="st">"Mg"</span>,</span>
-<span>  z_cation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Sodium, dissolved"</span>, <span class="st">"Potassium, dissolved"</span><span class="op">)</span>,</span>
-<span>  z_cation_label <span class="op">=</span> <span class="st">"Na + K"</span>,</span>
-<span>  x_anion <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Chloride, total"</span>, <span class="st">"Fluoride, total"</span><span class="op">)</span>,</span>
-<span>  x_anion_label <span class="op">=</span> <span class="st">"Cl + F"</span>,</span>
-<span>  y_anion <span class="op">=</span> <span class="st">"Alkalinity, total (lab)"</span>,</span>
-<span>  y_anion_label <span class="op">=</span> <span class="st">"HCO[3] + CO[3]"</span>,</span>
-<span>  z_anion <span class="op">=</span> <span class="st">"Sulfate, total"</span>,</span>
-<span>  z_anion_label <span class="op">=</span> <span class="st">"SO4"</span>,</span>
-<span>  x_z_anion_label <span class="op">=</span> <span class="st">"SO4 + Cl + F"</span>,</span>
-<span>  x_y_cation_label <span class="op">=</span> <span class="st">"Ca + Mg"</span>,</span>
+<span>  x_cation <span class="op">=</span> <span class="st">"calcium"</span>,</span>
+<span>  x_cation_label <span class="op">=</span> <span class="st">"Ca^{\"2+\"}"</span>,</span>
+<span>  y_cation <span class="op">=</span> <span class="st">"magnesium"</span>,</span>
+<span>  y_cation_label <span class="op">=</span> <span class="st">"Mg^{\"2+\"}"</span>,</span>
+<span>  z_cation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sodium"</span>, <span class="st">"potassium"</span><span class="op">)</span>,</span>
+<span>  z_cation_label <span class="op">=</span> <span class="st">"Na^{\"+\"} + K^{\"+\"}"</span>,</span>
+<span>  x_anion <span class="op">=</span> <span class="st">"chloride"</span>,</span>
+<span>  x_anion_label <span class="op">=</span> <span class="st">"Cl^{\"-\"}"</span>,</span>
+<span>  y_anion <span class="op">=</span> <span class="st">"bicarbonate"</span>,</span>
+<span>  y_anion_label <span class="op">=</span> <span class="st">"HCO[3]^{\"-\"}"</span>,</span>
+<span>  z_anion <span class="op">=</span> <span class="st">"sulfate"</span>,</span>
+<span>  z_anion_label <span class="op">=</span> <span class="st">"SO[4]^{\"2-\"}"</span>,</span>
+<span>  x_z_anion_label <span class="op">=</span> <span class="st">"SO[4]^{\"2-\"} + Cl^{\"-\"}"</span>,</span>
+<span>  x_y_cation_label <span class="op">=</span> <span class="st">"Ca^{\"2+\"} + Mg^{\"2+\"}"</span>,</span>
+<span>  facies_labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"unique"</span>, <span class="st">"all"</span><span class="op">)</span>,</span>
+<span>  facies_threshold <span class="op">=</span> <span class="fl">50</span>,</span>
+<span>  facies_label_size <span class="op">=</span> <span class="fl">2.5</span>,</span>
+<span>  grid_interval <span class="op">=</span> <span class="fl">20</span>,</span>
+<span>  percentage_label_size <span class="op">=</span> <span class="fl">2.5</span>,</span>
 <span>  scale_analyte <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  group_col <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  transparency <span class="op">=</span> <span class="fl">0.7</span>,</span>
-<span>  pnt_size <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  color_col <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  shape_col <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  alpha <span class="op">=</span> <span class="fl">0.7</span>,</span>
+<span>  point_size <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  max_point_size <span class="op">=</span> <span class="fl">8</span>,</span>
 <span>  label_size <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>  title <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
@@ -113,14 +119,8 @@ using major-ion chemistry data.</p>
 <dd><p>Sample date column.</p></dd>
 
 
-<dt id="arg-analyte-matching">analyte_matching<a class="anchor" aria-label="anchor" href="#arg-analyte-matching"></a></dt>
-<dd><p>Analyte matching strategy used to resolve
-analyte names. One of `"exact"`, `"strict"`, or `"normalized"`.</p></dd>
-
-
 <dt id="arg-x-cation">x_cation<a class="anchor" aria-label="anchor" href="#arg-x-cation"></a></dt>
-<dd><p>Character vector identifying analytes representing
-calcium.</p></dd>
+<dd><p>Character vector identifying analytes representing calcium.</p></dd>
 
 
 <dt id="arg-x-cation-label">x_cation_label<a class="anchor" aria-label="anchor" href="#arg-x-cation-label"></a></dt>
@@ -128,8 +128,7 @@ calcium.</p></dd>
 
 
 <dt id="arg-y-cation">y_cation<a class="anchor" aria-label="anchor" href="#arg-y-cation"></a></dt>
-<dd><p>Character vector identifying analytes representing
-magnesium.</p></dd>
+<dd><p>Character vector identifying analytes representing magnesium.</p></dd>
 
 
 <dt id="arg-y-cation-label">y_cation_label<a class="anchor" aria-label="anchor" href="#arg-y-cation-label"></a></dt>
@@ -137,8 +136,7 @@ magnesium.</p></dd>
 
 
 <dt id="arg-z-cation">z_cation<a class="anchor" aria-label="anchor" href="#arg-z-cation"></a></dt>
-<dd><p>Character vector identifying analytes representing
-sodium and potassium.</p></dd>
+<dd><p>Character vector identifying analytes representing sodium and potassium.</p></dd>
 
 
 <dt id="arg-z-cation-label">z_cation_label<a class="anchor" aria-label="anchor" href="#arg-z-cation-label"></a></dt>
@@ -146,17 +144,15 @@ sodium and potassium.</p></dd>
 
 
 <dt id="arg-x-anion">x_anion<a class="anchor" aria-label="anchor" href="#arg-x-anion"></a></dt>
-<dd><p>Character vector identifying analytes representing
-chloride and fluoride.</p></dd>
+<dd><p>Character vector identifying analytes representing chloride.</p></dd>
 
 
 <dt id="arg-x-anion-label">x_anion_label<a class="anchor" aria-label="anchor" href="#arg-x-anion-label"></a></dt>
-<dd><p>Label for the chloride plus fluoride axis.</p></dd>
+<dd><p>Label for the chloride axis.</p></dd>
 
 
 <dt id="arg-y-anion">y_anion<a class="anchor" aria-label="anchor" href="#arg-y-anion"></a></dt>
-<dd><p>Character vector identifying analytes representing
-alkalinity.</p></dd>
+<dd><p>Character vector identifying analytes representing bicarbonate.</p></dd>
 
 
 <dt id="arg-y-anion-label">y_anion_label<a class="anchor" aria-label="anchor" href="#arg-y-anion-label"></a></dt>
@@ -164,8 +160,7 @@ alkalinity.</p></dd>
 
 
 <dt id="arg-z-anion">z_anion<a class="anchor" aria-label="anchor" href="#arg-z-anion"></a></dt>
-<dd><p>Character vector identifying analytes representing
-sulfate.</p></dd>
+<dd><p>Character vector identifying analytes representing sulfate.</p></dd>
 
 
 <dt id="arg-z-anion-label">z_anion_label<a class="anchor" aria-label="anchor" href="#arg-z-anion-label"></a></dt>
@@ -182,20 +177,66 @@ Piper diamond.</p></dd>
 the Piper diamond.</p></dd>
 
 
+<dt id="arg-facies-labels">facies_labels<a class="anchor" aria-label="anchor" href="#arg-facies-labels"></a></dt>
+<dd><p>Controls hydrochemical facies
+  annotations in the Piper diamond.</p>
+<p>One of:</p>
+<p></p><dl><dt>none</dt>
+<dd><p>No facies labels.</p></dd>
+
+    <dt>unique</dt>
+<dd><p>One label per distinct water type.</p></dd>
+
+    <dt>all</dt>
+<dd><p>One label per classified sample.</p></dd>
+
+
+</dl></dd>
+
+
+<dt id="arg-facies-threshold">facies_threshold<a class="anchor" aria-label="anchor" href="#arg-facies-threshold"></a></dt>
+<dd><p>Minimum percentage required
+to classify a dominant ionic component.</p></dd>
+
+
+<dt id="arg-facies-label-size">facies_label_size<a class="anchor" aria-label="anchor" href="#arg-facies-label-size"></a></dt>
+<dd><p>Text size for facies labels.</p></dd>
+
+
+<dt id="arg-grid-interval">grid_interval<a class="anchor" aria-label="anchor" href="#arg-grid-interval"></a></dt>
+<dd><p>Numeric percentage interval used to generate
+Piper gridlines. Default is 20.</p></dd>
+
+
 <dt id="arg-scale-analyte">scale_analyte<a class="anchor" aria-label="anchor" href="#arg-scale-analyte"></a></dt>
-<dd><p>Optional analyte used to scale point size.</p></dd>
+<dd><p>Optional canonical analyte identifier
+used to scale point size according to standardized
+analytical concentrations.</p></dd>
 
 
-<dt id="arg-group-col">group_col<a class="anchor" aria-label="anchor" href="#arg-group-col"></a></dt>
-<dd><p>Optional column used to assign point shape.</p></dd>
+<dt id="arg-color-col">color_col<a class="anchor" aria-label="anchor" href="#arg-color-col"></a></dt>
+<dd><p>Optional column used to map point color.
+Defaults to the mapped location column. Supports
+categorical and numeric variables.</p></dd>
 
 
-<dt id="arg-transparency">transparency<a class="anchor" aria-label="anchor" href="#arg-transparency"></a></dt>
-<dd><p>Point transparency.</p></dd>
+<dt id="arg-shape-col">shape_col<a class="anchor" aria-label="anchor" href="#arg-shape-col"></a></dt>
+<dd><p>Optional column used to map point shape.
+Values are treated as categorical.</p></dd>
 
 
-<dt id="arg-pnt-size">pnt_size<a class="anchor" aria-label="anchor" href="#arg-pnt-size"></a></dt>
-<dd><p>Point size when size scaling is not used.</p></dd>
+<dt id="arg-alpha">alpha<a class="anchor" aria-label="anchor" href="#arg-alpha"></a></dt>
+<dd><p>Point transparency between 0 and 1.</p></dd>
+
+
+<dt id="arg-point-size">point_size<a class="anchor" aria-label="anchor" href="#arg-point-size"></a></dt>
+<dd><p>Minimum point size when analyte scaling
+is enabled, or constant point size otherwise.</p></dd>
+
+
+<dt id="arg-max-point-size">max_point_size<a class="anchor" aria-label="anchor" href="#arg-max-point-size"></a></dt>
+<dd><p>Maximum point size when
+scale_analyte is supplied.</p></dd>
 
 
 <dt id="arg-label-size">label_size<a class="anchor" aria-label="anchor" href="#arg-label-size"></a></dt>
@@ -226,28 +267,16 @@ facies diamond.</p>
 normalized to ionic percentages, and transformed into Piper
 coordinates before plotting.</p>
 <p>For `env_schema` objects, analyte, result, unit, sample_date, and
-location fields are obtained directly from schema mappings.</p>
+location fields are obtained directly from schema mappings.
+Color and shape mappings are resolved at the
+location/sample-date level.</p>
+<p>When scale_analyte is supplied, concentrations are
+obtained using the canonical analyte identifier and
+standardized analytical results.</p>
+<p>Point-size scaling is applied consistently to the
+cation triangle, anion triangle, and central diamond.</p>
+<p>Missing scaling-analyte concentrations use point_size.</p>
     </div>
-    <div class="section level2">
-    <h2 id="analyte-matching">Analyte Matching<a class="anchor" aria-label="anchor" href="#analyte-matching"></a></h2>
-
-
-
-<dl><dt>exact</dt>
-<dd><p>Uses analyte names exactly as reported.</p></dd>
-
-
-  <dt>strict</dt>
-<dd><p>Applies text normalization while preserving analytical
-  distinctions such as dissolved versus total fractions.</p></dd>
-
-
-  <dt>normalized</dt>
-<dd><p>Resolves analyte aliases to canonical analyte names using
-  package analyte metadata.</p></dd>
-
-
-</dl></div>
     <div class="section level2">
     <h2 id="validation">Validation<a class="anchor" aria-label="anchor" href="#validation"></a></h2>
 
@@ -255,7 +284,6 @@ location fields are obtained directly from schema mappings.</p>
 
 <p>Input data are validated for:</p>
 <ul><li><p>required major ions;</p></li>
-<li><p>analyte resolution;</p></li>
 <li><p>supported analytical units;</p></li>
 <li><p>duplicate analyte measurements;</p></li>
 <li><p>completeness of major-ion chemistry.</p></li>
@@ -271,24 +299,17 @@ location fields are obtained directly from schema mappings.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">piper_plot</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">gw</span>,</span></span>
-<span class="r-in"><span>  analyte_matching <span class="op">=</span> <span class="st">"normalized"</span></span></span>
+<span class="r-in"><span>  scale_analyte <span class="op">=</span> <span class="st">"tds"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>2 sample(s) contained insufficient major-ion chemistry.</span>
 <span class="r-plt img"><img src="piper_plot-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">piper_plot</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">gw</span>,</span></span>
-<span class="r-in"><span>  scale_analyte <span class="op">=</span> <span class="st">"Total Dissolved Solids"</span></span></span>
+<span class="r-in"><span>  x_cation_label <span class="op">=</span> <span class="st">"Ca^{\"2+\"}"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>2 sample(s) contained insufficient major-ion chemistry.</span>
 <span class="r-plt img"><img src="piper_plot-3.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu">piper_plot</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="va">gw</span>,</span></span>
-<span class="r-in"><span>  x_cation_label <span class="op">=</span> <span class="st">"Ca~phantom()^+2"</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>2 sample(s) contained insufficient major-ion chemistry.</span>
-<span class="r-plt img"><img src="piper_plot-4.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

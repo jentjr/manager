@@ -142,24 +142,6 @@ test_that("coef must be positive numeric scalar", {
   )
 })
 
-test_that("prepare_boxplot_data identifies non-detects", {
-  out <- .prepare_boxplot_data(
-    gw,
-    reporting_flag_var(gw)
-  )
-
-  expected <- sum(
-    gw[[reporting_flag_var(gw)]] %in%
-      c("<", "ND", "U"),
-    na.rm = TRUE
-  )
-
-  expect_equal(
-    sum(out$non_detect == "Non-detect"),
-    expected
-  )
-})
-
 test_that("get_plot_title returns analyte title", {
   expect_match(
     .get_plot_title(
@@ -490,5 +472,45 @@ test_that("short_name uses short analyte labels", {
       "Chloride, total",
       plt$labels$title
     )
+  )
+})
+
+test_that("boxplot detection status uses standardized censoring", {
+  df <- tibble::tibble(
+    .censored = c(
+      FALSE,
+      TRUE,
+      NA
+    )
+  )
+
+  result <- .prepare_boxplot_data(df)
+
+  expect_equal(
+    as.character(result$non_detect),
+    c(
+      "Detected",
+      "Non-detect",
+      "Detected"
+    )
+  )
+
+  expect_equal(
+    levels(result$non_detect),
+    c(
+      "Detected",
+      "Non-detect"
+    )
+  )
+})
+
+test_that("boxplot detection status requires censoring metadata", {
+  df <- tibble::tibble(
+    result = c(1, 2, 3)
+  )
+
+  expect_error(
+    .prepare_boxplot_data(df),
+    "\\.censored"
   )
 })

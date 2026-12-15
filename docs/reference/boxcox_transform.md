@@ -125,7 +125,7 @@ gw |>
 #> Caused by warning in `cor()`:
 #> ! the standard deviation is zero
 #> ℹ Run dplyr::last_dplyr_warnings() to see the 85 remaining warnings.
-#> # A tibble: 5,878 × 47
+#> # A tibble: 5,878 × 51
 #> # Groups:   location_id, param_name [387]
 #>    location_id param_name    sample_date analysis_result default_unit lt_measure
 #>  * <chr>       <chr>         <date>                <dbl> <chr>        <chr>     
@@ -140,7 +140,7 @@ gw |>
 #>  9 MW-2        Magnesium, d… 2009-02-25             33.8 mg/L         NA        
 #> 10 MW-2        Magnesium, d… 2008-02-20             35.7 mg/L         NA        
 #> # ℹ 5,868 more rows
-#> # ℹ 41 more variables: .analysis_result <dbl>, .analysis_unit <chr>,
+#> # ℹ 45 more variables: .analysis_result <dbl>, .analysis_unit <chr>,
 #> #   .censored <lgl>, .source_analyte <chr>, .normalized_input <chr>,
 #> #   .analyte <chr>, .analyte_id <chr>, .normalized_analyte <chr>,
 #> #   .fraction <chr>, .is_known_analyte <lgl>, .result_type <chr>,
@@ -157,7 +157,7 @@ gw |>
 #> Caused by warning in `cor()`:
 #> ! the standard deviation is zero
 #> ℹ Run dplyr::last_dplyr_warnings() to see the 85 remaining warnings.
-#> # A tibble: 5,878 × 47
+#> # A tibble: 5,878 × 51
 #>    location_id param_name           .analysis_unit sample_date analysis_result
 #>  * <chr>       <chr>                <chr>          <date>                <dbl>
 #>  1 MW-2        Magnesium, dissolved mg/L           2008-10-28             36.3
@@ -171,7 +171,7 @@ gw |>
 #>  9 MW-2        Magnesium, dissolved mg/L           2009-02-25             33.8
 #> 10 MW-2        Magnesium, dissolved mg/L           2008-02-20             35.7
 #> # ℹ 5,868 more rows
-#> # ℹ 42 more variables: default_unit <chr>, lt_measure <chr>,
+#> # ℹ 46 more variables: default_unit <chr>, lt_measure <chr>,
 #> #   .analysis_result <dbl>, .censored <lgl>, .source_analyte <chr>,
 #> #   .normalized_input <chr>, .analyte <chr>, .analyte_id <chr>,
 #> #   .normalized_analyte <chr>, .fraction <chr>, .is_known_analyte <lgl>,

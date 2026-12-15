@@ -56,15 +56,16 @@ gw %>%
   filter(location_id == "MW-1",
          .analyte == "Chloride") %>%
   stats_summary()
-#> # A tibble: 1 × 26
+#> # A tibble: 1 × 28
 #>   location_id param_name   .analysis_unit     n n_used n_detect percent_censored
 #>   <chr>       <chr>        <chr>          <int>  <int>    <int>            <dbl>
-#> 1 MW-1        Chloride, t… mg/l              20     20       20                0
-#> # ℹ 19 more variables: mean <dbl>, median <dbl>, sd <dbl>, var <dbl>,
+#> 1 MW-1        Chloride, t… mg/L              20     20       20                0
+#> # ℹ 21 more variables: mean <dbl>, median <dbl>, sd <dbl>, var <dbl>,
 #> #   min <dbl>, max <dbl>, cv <dbl>, `25%` <dbl>, `75%` <dbl>, IQR <dbl>,
 #> #   mad <dbl>, censoring_class <chr>, distribution_method <chr>,
 #> #   trend_method <chr>, trend_guidance <chr>, censored_method <chr>,
-#> #   distribution_config <list>, interval_config <list>, decision_basis <chr>
+#> #   distribution_config <list>, interval_config <list>, interval_method <chr>,
+#> #   comparison_method <chr>, decision_basis <chr>
 ```
 
 ## Environmental Data Standard
@@ -74,12 +75,26 @@ Datasets in `manager` use the `env_schema` class:
 ``` r
 
 gw
-#> <env_schema>
-#> 5878 rows x 44 columns
-#> Locations: 8 
-#> Analytes: 49 
-#> Valid: TRUE 
-#> Version: 0.5.0
+#> # A tibble: 5,878 × 45
+#>    location_id param_name    sample_date analysis_result default_unit lt_measure
+#>  * <chr>       <chr>         <date>                <dbl> <chr>        <chr>     
+#>  1 MW-2        Magnesium, d… 2008-10-28            36.3  mg/L         <NA>      
+#>  2 MW-2        Sodium, diss… 2008-10-28            18.9  mg/L         <NA>      
+#>  3 MW-2        Potassium, d… 2008-10-28             0.5  mg/L         <NA>      
+#>  4 MW-2        Chloride, to… 2008-10-28            24.9  mg/L         <NA>      
+#>  5 MW-2        Sulfate, tot… 2008-10-28           170    mg/L         <NA>      
+#>  6 MW-2        Fluoride, to… 2008-10-28             0.29 mg/L         <NA>      
+#>  7 MW-2        Arsenic, dis… 2008-10-28             1.9  ug/L         <NA>      
+#>  8 MW-2        Barium, diss… 2008-10-28           107    ug/L         <NA>      
+#>  9 MW-2        Beryllium, d… 2008-10-28             0.5  ug/L         <         
+#> 10 MW-2        Boron, disso… 2008-10-28             2.34 mg/L         <NA>      
+#> # ℹ 5,868 more rows
+#> # ℹ 39 more variables: .analysis_result <dbl>, .analysis_unit <chr>,
+#> #   .censored <lgl>, .source_analyte <chr>, .normalized_input <chr>,
+#> #   .analyte <chr>, .analyte_id <chr>, .normalized_analyte <chr>,
+#> #   .fraction <chr>, .is_known_analyte <lgl>, .result_type <chr>,
+#> #   .detected <lgl>, .estimated <lgl>, .rejected <lgl>, .usable <lgl>,
+#> #   .original_lab_result <dbl>, .analysis_method <chr>, …
 ```
 
 Core environmental variables include:

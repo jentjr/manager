@@ -2018,3 +2018,116 @@ validate_multivariate_analysis <- function(x) {
 
   invisible(x)
 }
+
+#' Validate Durov Projection Coordinates
+#'
+#' Verifies that the central-square coordinates agree
+#' with perpendicular projections from the cation
+#' and anion ternary triangles.
+#'
+#' @param df Durov coordinate data.
+#' @param tolerance Non-negative numerical tolerance.
+#'
+#' @return Invisible TRUE.
+#'
+#' @noRd
+.validate_durov_projection <- function(
+  df,
+  tolerance = 1e-8
+) {
+  # --------------------------------------------------
+  # Validate tolerance
+  # --------------------------------------------------
+
+  if (
+    !is.numeric(tolerance) ||
+      length(tolerance) != 1L ||
+      !is.finite(tolerance) ||
+      tolerance < 0
+  ) {
+    rlang::abort(
+      "`tolerance` must be a finite, non-negative number."
+    )
+  }
+
+  # --------------------------------------------------
+  # Validate required columns
+  # --------------------------------------------------
+
+  required <- c(
+    "cation_x",
+    "cation_y",
+    "anion_x",
+    "anion_y",
+    "durov_x",
+    "durov_y",
+    "durov_x_plot",
+    "durov_y_plot"
+  )
+
+  .validate_required_cols(
+    df,
+    required
+  )
+
+  geometry <- .durov_geometry_spec()
+
+  # --------------------------------------------------
+  # Identify complete coordinate records
+  # --------------------------------------------------
+
+  valid <- stats::complete.cases(
+    df[, required, drop = FALSE]
+  )
+
+  if (!any(valid)) {
+    return(invisible(TRUE))
+  }
+
+  # --------------------------------------------------
+  # Independently reconstruct square coordinates
+  # --------------------------------------------------
+
+  expected_x_plot <- df$anion_x[valid]
+
+  expected_y_plot <- df$cation_y[valid]
+
+  expected_x <- 100 *
+    (expected_x_plot -
+      geometry$square_xmin) /
+    geometry$square_size
+
+  expected_y <- 100 *
+    (expected_y_plot -
+      geometry$square_ymin) /
+    geometry$square_size
+
+  # --------------------------------------------------
+  # Compare expected and observed coordinates
+  # --------------------------------------------------
+
+  differences <- c(
+    df$durov_x[valid] -
+      expected_x,
+
+    df$durov_y[valid] -
+      expected_y,
+
+    df$durov_x_plot[valid] -
+      expected_x_plot,
+
+    df$durov_y_plot[valid] -
+      expected_y_plot
+  )
+
+  if (
+    any(!is.finite(differences)) ||
+      any(abs(differences) > tolerance)
+  ) {
+    rlang::abort(
+      "Durov triangle and square projections are inconsistent."
+    )
+  }
+
+  invisible(TRUE)
+}

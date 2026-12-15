@@ -551,9 +551,9 @@ are robust to skewed environmental data <span class="citation">(<a href="#ref-gi
 <span>  <span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;statistical_decision&gt;</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 3</span></span></span>
-<span><span class="co">#&gt;   trend_method trend_guidance    censored_method</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> mann_kendall formal_trend_test ros</span></span></code></pre></div>
+<span><span class="co">#&gt;   trend_method     trend_guidance    censored_method</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> censored_kendall formal_trend_test ros</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="trend-guidance-categories">Trend Guidance Categories<a class="anchor" aria-label="anchor" href="#trend-guidance-categories"></a>
 </h3>
@@ -603,9 +603,9 @@ evaluation::</p>
 <span>    <span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;statistical_decision&gt;</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 5</span></span></span>
-<span><span class="co">#&gt;   n_used n_detect trend_method trend_guidance comparison_method</span></span>
-<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     20        2 mann_kendall screening_only insufficient_data</span></span></code></pre></div>
+<span><span class="co">#&gt;   n_used n_detect trend_method   trend_guidance comparison_method</span></span>
+<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     20        2 screening_only screening_only insufficient_data</span></span></code></pre></div>
 <p>Expected</p>
 <pre><code><span><span class="va">trend_method</span>       <span class="op">=</span> <span class="st">"screening_only"</span></span>
 <span><span class="va">trend_guidance</span>     <span class="op">=</span> <span class="st">"screening_only"</span></span>
@@ -940,11 +940,29 @@ usable observations results in <code>insufficient_data</code>.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">decision</span><span class="op">$</span><span class="va">distribution_config</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="co">#&gt; $method</span></span>
-<span><span class="co">#&gt; [1] "sf"</span></span>
+<span><span class="co">#&gt; $parametric</span></span>
+<span><span class="co">#&gt; $parametric$method</span></span>
+<span><span class="co">#&gt; [1] "proucl"</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $choices</span></span>
-<span><span class="co">#&gt; [1] "norm"  "lnorm"</span></span></code></pre></div>
+<span><span class="co">#&gt; $parametric$alpha</span></span>
+<span><span class="co">#&gt; [1] 0.05</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $parametric$choices</span></span>
+<span><span class="co">#&gt; [1] "norm"  "lnorm" "gamma"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $censored</span></span>
+<span><span class="co">#&gt; $censored$method</span></span>
+<span><span class="co">#&gt; [1] "proucl"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $censored$alpha</span></span>
+<span><span class="co">#&gt; [1] 0.05</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $censored$choices</span></span>
+<span><span class="co">#&gt; [1] "norm"  "lnorm" "gamma"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $censored$censoring.side</span></span>
+<span><span class="co">#&gt; [1] "left"</span></span></code></pre></div>
 <p>Default settings:</p>
 <div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>

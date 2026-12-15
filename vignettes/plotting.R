@@ -85,7 +85,7 @@ plots[[1]]
 gw |>
   filter(param_name %in% c("Chloride, total", "Sulfate, total", "Total Dissolved Solids")) |>
   series_plot(
-    plot_type = "combined"
+    layout = "combined"
     )
 
 ## ----series-standards---------------------------------------------------------
@@ -165,14 +165,11 @@ piper_plot(gw)
 #     )
 #   ) |>
 #   piper_plot(
-#     group_col = "aquifer_unit"
+#     shape_col = "aquifer_unit"
 #     )
 
 ## ----piper-animation, eval=FALSE----------------------------------------------
-# piper_time_plot(gw)
-
-## ----piper-html, eval=FALSE---------------------------------------------------
-# piper_time_html(gw)
+# piper_animate(gw)
 
 ## ----schoeller-basic----------------------------------------------------------
 schoeller_plot(gw)
@@ -216,26 +213,8 @@ plots <- stiff_plot(
 
 plots[[1]]
 
-## ----stiff-animation, eval=FALSE----------------------------------------------
-# stiff_time_plot(gw)
-
-## ----stiff-html, eval=FALSE---------------------------------------------------
-# stiff_time_html(gw)
-
 ## ----durov-basic--------------------------------------------------------------
 durov_plot(gw)
-
-## ----durov-normalized---------------------------------------------------------
-durov_plot(
-  gw,
-  analyte_matching = "normalized"
-)
-
-## ----durov-exact--------------------------------------------------------------
-durov_plot(
-  gw,
-  analyte_matching = "exact"
-)
 
 ## ----standards-series---------------------------------------------------------
 plots <- series_plot(

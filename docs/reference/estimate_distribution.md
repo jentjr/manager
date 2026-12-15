@@ -171,22 +171,130 @@ gw |>
     default_unit
   ) |>
   estimate_distribution()
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
 #> # A tibble: 387 × 19
 #>    location_id param_name default_unit n_detect percent_censored censoring_class
 #>    <chr>       <chr>      <chr>           <int>            <dbl> <chr>          
@@ -210,6 +318,30 @@ gw |>
 gw |>
   dplyr::group_by(param_name) |>
   estimate_distribution()
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
 #> # A tibble: 49 × 17
 #>    param_name      n_detect percent_censored censoring_class distribution_method
 #>    <chr>              <int>            <dbl> <chr>           <chr>              
@@ -236,22 +368,130 @@ estimate_distribution(
       param_name
     )
 )
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
-#> Warning: Too few or too many observations.  This approximation only works if the number of observations is between 20 and 5000.
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
+#> Warning: ties should not be present for the one-sample Kolmogorov-Smirnov test
 #> # A tibble: 387 × 18
 #>    location_id param_name              n_detect percent_censored censoring_class
 #>    <chr>       <chr>                      <int>            <dbl> <chr>          

@@ -9,27 +9,36 @@ piper_animate(
   x_cation = "calcium",
   y_cation = "magnesium",
   z_cation = c("sodium", "potassium"),
-  x_anion = c("chloride", "fluoride"),
+  x_anion = "chloride",
   y_anion = "bicarbonate",
   z_anion = "sulfate",
+  facies_labels = c("none", "unique", "all"),
+  facies_threshold = 50,
+  facies_label_size = 2.5,
   scale_analyte = NULL,
-  group_col = NULL,
-  transparency = 0.7,
-  pnt_size = 3,
+  color_col = NULL,
+  shape_col = NULL,
+  grid_interval = 20,
+  alpha = 0.7,
+  point_size = 3,
+  max_point_size = 8,
   label_size = 3,
-  x_cation_label = "Ca",
-  y_cation_label = "Mg",
-  z_cation_label = "Na + K",
-  x_anion_label = "Cl + F",
-  y_anion_label = "HCO[3] + CO[3]",
-  z_anion_label = "SO4",
-  x_z_anion_label = "SO4 + Cl + F",
-  x_y_cation_label = "Ca + Mg",
+  percentage_label_size = 2.5,
+  x_cation_label = "Ca^{\\"2+\\"}",
+  y_cation_label = "Mg^{\\"2+\\"}",
+  z_cation_label = "Na^{\\"+\\"} + K^{\\"+\\"}",
+  x_anion_label = "Cl^{\\"-\\"}",
+  y_anion_label = "HCO[3]^{\\"-\\"}",
+  z_anion_label = "SO[4]^{\\"2-\\"}",
+  x_z_anion_label = "SO[4]^{\\"2-\\"} + Cl^{\\"-\\"}",
+  x_y_cation_label = "Ca^{\\"2+\\"} + Mg^{\\"2+\\"}",
   title = NULL
 )
 }
 \arguments{
-\item{df}{An `env_schema` object.}
+\item{df}{An env_schema object.}
+
+\item{grid_interval}{Percentage grid spacing.}
 
 \item{...}{
   Arguments passed on to \code{\link{piper_plot}}
@@ -39,36 +48,60 @@ piper_animate(
     \item{\code{result}}{Analytical result column.}
     \item{\code{unit}}{Reporting unit column.}
     \item{\code{sample_date}}{Sample date column.}
-    \item{\code{x_cation}}{Character vector identifying analytes representing
-calcium.}
-    \item{\code{y_cation}}{Character vector identifying analytes representing
-magnesium.}
-    \item{\code{z_cation}}{Character vector identifying analytes representing
-sodium and potassium.}
-    \item{\code{x_anion}}{Character vector identifying analytes representing
-chloride and fluoride.}
-    \item{\code{y_anion}}{Character vector identifying analytes representing
-alkalinity.}
-    \item{\code{z_anion}}{Character vector identifying analytes representing
-sulfate.}
+    \item{\code{x_cation}}{Character vector identifying analytes representing calcium.}
+    \item{\code{y_cation}}{Character vector identifying analytes representing magnesium.}
+    \item{\code{z_cation}}{Character vector identifying analytes representing sodium and potassium.}
+    \item{\code{x_anion}}{Character vector identifying analytes representing chloride.}
+    \item{\code{y_anion}}{Character vector identifying analytes representing bicarbonate.}
+    \item{\code{z_anion}}{Character vector identifying analytes representing sulfate.}
     \item{\code{x_cation_label}}{Label for the calcium axis.}
     \item{\code{y_cation_label}}{Label for the magnesium axis.}
     \item{\code{z_cation_label}}{Label for the sodium plus potassium axis.}
-    \item{\code{x_anion_label}}{Label for the chloride plus fluoride axis.}
+    \item{\code{x_anion_label}}{Label for the chloride axis.}
     \item{\code{y_anion_label}}{Label for the bicarbonate/carbonate axis.}
     \item{\code{z_anion_label}}{Label for the sulfate axis.}
     \item{\code{x_z_anion_label}}{Label displayed on the upper-left side of the
 Piper diamond.}
     \item{\code{x_y_cation_label}}{Label displayed on the upper-right side of
 the Piper diamond.}
-    \item{\code{scale_analyte}}{Optional canonical analyte identifier used to scale point size.}
-    \item{\code{group_col}}{Optional column used to assign point shape.}
-    \item{\code{transparency}}{Point transparency.}
-    \item{\code{pnt_size}}{Point size when size scaling is not used.}
+    \item{\code{facies_labels}}{Controls hydrochemical facies
+  annotations in the Piper diamond.
+
+  One of:
+
+  \describe{
+    \item{none}{No facies labels.}
+    \item{unique}{One label per distinct water type.}
+    \item{all}{One label per classified sample.}
+  }}
+    \item{\code{facies_threshold}}{Minimum percentage required
+to classify a dominant ionic component.}
+    \item{\code{facies_label_size}}{Text size for facies labels.}
+    \item{\code{scale_analyte}}{Optional canonical analyte identifier
+used to scale point size according to standardized
+analytical concentrations.}
+    \item{\code{color_col}}{Optional column used to map point color.
+Defaults to the mapped location column. Supports
+categorical and numeric variables.}
+    \item{\code{shape_col}}{Optional column used to map point shape.
+Values are treated as categorical.}
+    \item{\code{alpha}}{Point transparency between 0 and 1.}
+    \item{\code{point_size}}{Minimum point size when analyte scaling
+is enabled, or constant point size otherwise.}
+    \item{\code{max_point_size}}{Maximum point size when
+scale_analyte is supplied.}
     \item{\code{label_size}}{Axis label size.}
     \item{\code{title}}{Optional plot title.}
   }}
 }
+\value{
+A gganimate plot object.
+}
 \description{
-Creates a frame-by-frame Piper diagram animation through time.
+Creates an animated Piper diagram showing changes
+in hydrochemical composition through sampling events.
+}
+\details{
+Static and animated diagrams share the same plotting
+framework, chemical labels, and point aesthetics.
 }

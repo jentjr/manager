@@ -209,7 +209,7 @@ plots[[1]]
 gw |>
   filter(param_name %in% c("Chloride, total", "Sulfate, total", "Total Dissolved Solids")) |>
   series_plot(
-    plot_type = "combined"
+    layout = "combined"
     )
 ```
 
@@ -325,7 +325,7 @@ gw |>
     )
   ) |>
   piper_plot(
-    group_col = "aquifer_unit"
+    shape_col = "aquifer_unit"
     )
 ```
 
@@ -334,15 +334,8 @@ gw |>
 Create an interactive animation:
 
 ```{r piper-animation, eval=FALSE}
-piper_time_plot(gw)
+piper_animate(gw)
 ```
-
-Export animation:
-
-```{r piper-html, eval=FALSE}
-piper_time_html(gw)
-```
-
 # Schoeller Diagrams
 
 ## Basic Schoeller Plot
@@ -409,20 +402,6 @@ plots <- stiff_plot(
 plots[[1]]
 ```
 
-# Stiff Diagram Animations
-
-Interactive display:
-
-```{r stiff-animation, eval=FALSE}
-stiff_time_plot(gw)
-```
-
-HTML export:
-
-```{r stiff-html, eval=FALSE}
-stiff_time_html(gw)
-```
-
 # Durov Diagrams
 
 ## Basic Durov Diagram
@@ -430,25 +409,6 @@ stiff_time_html(gw)
 ```{r durov-basic}
 durov_plot(gw)
 ```
-
-## Normalized Matching
-
-```{r durov-normalized}
-durov_plot(
-  gw,
-  analyte_matching = "normalized"
-)
-```
-
-## Exact Matching
-
-```{r durov-exact}
-durov_plot(
-  gw,
-  analyte_matching = "exact"
-)
-```
-
 # Regulatory Standards
 
 Several plotting functions support standards overlays.

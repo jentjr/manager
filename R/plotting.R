@@ -407,7 +407,7 @@ series_plot.env_schema <- function(
   }
 
   trend_data <- .prepare_trend_plot_data(
-    df = .x,
+    df = plot_df,
     result_col = result_col,
     trend = trend,
     trend_label = trend_label,
@@ -1024,7 +1024,6 @@ boxplot.data.frame <- function(
   location,
   analyte,
   result,
-  reporting_flag,
   coef = 1.5,
   scale_y_trans = "identity",
   show_points = TRUE,
@@ -1044,8 +1043,7 @@ boxplot.data.frame <- function(
   }
 
   df <- .prepare_boxplot_data(
-    df = df,
-    reporting_flag = reporting_flag
+    df = df
   )
 
   if (notch) {
@@ -1247,7 +1245,6 @@ boxplot.env_schema <- function(
   location <- location_var(df)
   analyte <- analyte_var(df)
   result <- analysis_result_var(df)
-  reporting_flag <- reporting_flag_var(df)
 
   split(df, as.character(df[[analyte]])) |>
     purrr::imap(
@@ -1256,7 +1253,6 @@ boxplot.env_schema <- function(
         location = location,
         analyte = analyte,
         result = result,
-        reporting_flag = reporting_flag,
         coef = coef,
         scale_y_trans = scale_y_trans,
         show_points = show_points,
@@ -1274,55 +1270,32 @@ boxplot.env_schema <- function(
     )
 }
 
-#' Prepare boxplot plotting data
+#' Prepare Boxplot Plotting Data
 #'
-#' Creates the derived `non_detect` variable used to distinguish
-#' detected and non-detect observations in point overlays.
+#' Creates the derived `non_detect` variable using
+#' standardized censoring information.
+#'
+#' Detection status is determined from `.censored`
+#' rather than laboratory reporting flags.
 #'
 #' @param df An env_schema subset.
-#' @param reporting_flag Reporting flag column name.
 #'
 #' @return A data frame with a `non_detect` factor column.
 #'
 #' @noRd
-.prepare_boxplot_data <- function(
-  df,
-  reporting_flag
-) {
-  if (
-    is.null(reporting_flag) ||
-      !reporting_flag %in% names(df)
-  ) {
-    df$non_detect <- factor(
-      rep("Detected", nrow(df)),
-      levels = c(
-        "Detected",
-        "Non-detect"
-      )
-    )
-
-    return(df)
-  }
+.prepare_boxplot_data <- function(df) {
+  .validate_required_cols(
+    df,
+    ".censored"
+  )
 
   df |>
     dplyr::mutate(
       non_detect = factor(
         dplyr::if_else(
-          toupper(
-            trimws(
-              as.character(
-                .data[[reporting_flag]]
-              )
-            )
-          ) %in%
-            c(
-              "<",
-              "ND",
-              "U"
-            ),
+          .censored %in% TRUE,
           "Non-detect",
-          "Detected",
-          missing = "Detected"
+          "Detected"
         ),
         levels = c(
           "Detected",
@@ -1331,7 +1304,6 @@ boxplot.env_schema <- function(
       )
     )
 }
-
 
 #' Helper function to plot boxplots for groundwater data
 #'
@@ -1654,17 +1626,6 @@ boxplot.env_schema <- function(
 
   # Get those values:
   ggplot_output <- ggplot2_boxplot(sample_df$values)
-
-  # Lots of text in the legend, make it smaller and consistent font:
-  ggplot2::update_geom_defaults(
-    "text",
-    list(size = 3, hjust = 0, family = family)
-  )
-  # Labels don't inherit text:
-  ggplot2::update_geom_defaults(
-    "label",
-    list(size = 3, hjust = 0, family = family)
-  )
 
   # Create the legend:
   # The main elements of the plot (the boxplot, error bars, and count)
@@ -2150,52 +2111,52 @@ piper_plot.data.frame <- function(
 
 #' @rdname piper_plot
 #'
-#' @param x_cation Character vector identifying analytes representing
-#' calcium.
-#'
-#' @param y_cation Character vector identifying analytes representing
-#' magnesium.
-#'
-#' @param z_cation Character vector identifying analytes representing
-#' sodium and potassium.
-#'
-#' @param x_anion Character vector identifying analytes representing
-#' chloride and fluoride.
-#'
-#' @param y_anion Character vector identifying analytes representing
-#' alkalinity.
-#'
-#' @param z_anion Character vector identifying analytes representing
-#' sulfate.
-#'
+#' @param x_cation Character vector identifying analytes representing calcium.
+#' @param y_cation Character vector identifying analytes representing magnesium.
+#' @param z_cation Character vector identifying analytes representing sodium and potassium.
+#' @param x_anion Character vector identifying analytes representing chloride.
+#' @param y_anion Character vector identifying analytes representing bicarbonate.
+#' @param z_anion Character vector identifying analytes representing sulfate.
 #' @param x_cation_label Label for the calcium axis.
-#'
 #' @param y_cation_label Label for the magnesium axis.
-#'
 #' @param z_cation_label Label for the sodium plus potassium axis.
-#'
-#' @param x_anion_label Label for the chloride plus fluoride axis.
-#'
+#' @param x_anion_label Label for the chloride axis.
 #' @param y_anion_label Label for the bicarbonate/carbonate axis.
-#'
 #' @param z_anion_label Label for the sulfate axis.
-#'
 #' @param x_z_anion_label Label displayed on the upper-left side of the
-#' Piper diamond.
-#'
+#'   Piper diamond.
 #' @param x_y_cation_label Label displayed on the upper-right side of
-#' the Piper diamond.
+#'   the Piper diamond.
+#' @param facies_labels Controls hydrochemical facies
+#'   annotations in the Piper diamond.
 #'
-#' @param scale_analyte Optional canonical analyte identifier used to scale point size.
+#'   One of:
 #'
-#' @param group_col Optional column used to assign point shape.
+#'   \describe{
+#'     \item{none}{No facies labels.}
+#'     \item{unique}{One label per distinct water type.}
+#'     \item{all}{One label per classified sample.}
+#'   }
 #'
-#' @param alpha Point transparency.
-#'
-#' @param point_size Point size when size scaling is not used.
-#'
+#' @param facies_threshold Minimum percentage required
+#'   to classify a dominant ionic component.
+#' @param facies_label_size Text size for facies labels.
+#' @param scale_analyte Optional canonical analyte identifier
+#'   used to scale point size according to standardized
+#'   analytical concentrations.
+#' @param grid_interval Numeric percentage interval used to generate
+#'   Piper gridlines. Default is 20.
+#' @param color_col Optional column used to map point color.
+#'   Defaults to the mapped location column. Supports
+#'   categorical and numeric variables.
+#' @param shape_col Optional column used to map point shape.
+#'   Values are treated as categorical.
+#' @param alpha Point transparency between 0 and 1.
+#' @param point_size Minimum point size when analyte scaling
+#'   is enabled, or constant point size otherwise.
+#' @param max_point_size Maximum point size when
+#'   scale_analyte is supplied.
 #' @param label_size Axis label size.
-#'
 #' @param title Optional plot title.
 #'
 #' @details
@@ -2209,6 +2170,17 @@ piper_plot.data.frame <- function(
 #'
 #' For `env_schema` objects, analyte, result, unit, sample_date, and
 #' location fields are obtained directly from schema mappings.
+#' Color and shape mappings are resolved at the
+#' location/sample-date level.
+#'
+#' When scale_analyte is supplied, concentrations are
+#' obtained using the canonical analyte identifier and
+#' standardized analytical results.
+#'
+#' Point-size scaling is applied consistently to the
+#' cation triangle, anion triangle, and central diamond.
+#'
+#' Missing scaling-analyte concentrations use point_size.
 #'
 #' @section Validation:
 #'
@@ -2228,162 +2200,586 @@ piper_plot.data.frame <- function(
 #'
 #' piper_plot(
 #'   gw,
-#'   scale_analyte = "Total Dissolved Solids"
+#'   scale_analyte = "tds"
 #' )
 #'
 #' piper_plot(
 #'   gw,
-#'   x_cation_label = "Ca~phantom()^+2"
+#'   x_cation_label = "Ca^{\"2+\"}"
 #' )
 #'
 #' @export
 piper_plot.env_schema <- function(
   df,
   x_cation = "calcium",
-  x_cation_label = "Ca",
+  x_cation_label = "Ca^{\"2+\"}",
   y_cation = "magnesium",
-  y_cation_label = "Mg",
+  y_cation_label = "Mg^{\"2+\"}",
   z_cation = c(
     "sodium",
     "potassium"
   ),
-  z_cation_label = "Na + K",
-  x_anion = c(
-    "chloride",
-    "fluoride"
-  ),
-  x_anion_label = "Cl + F",
+  z_cation_label = "Na^{\"+\"} + K^{\"+\"}",
+  x_anion = "chloride",
+  x_anion_label = "Cl^{\"-\"}",
   y_anion = "bicarbonate",
-  y_anion_label = "HCO[3] + CO[3]",
+  y_anion_label = "HCO[3]^{\"-\"}",
   z_anion = "sulfate",
-  z_anion_label = "SO4",
-  x_z_anion_label = "SO4 + Cl + F",
-  x_y_cation_label = "Ca + Mg",
+  z_anion_label = "SO[4]^{\"2-\"}",
+  x_z_anion_label = "SO[4]^{\"2-\"} + Cl^{\"-\"}",
+  x_y_cation_label = "Ca^{\"2+\"} + Mg^{\"2+\"}",
+  facies_labels = c("none", "unique", "all"),
+  facies_threshold = 50,
+  facies_label_size = 2.5,
+  grid_interval = 20,
+  percentage_label_size = 2.5,
   scale_analyte = NULL,
-  group_col = NULL,
+  color_col = NULL,
+  shape_col = NULL,
   alpha = 0.7,
   point_size = 3,
+  max_point_size = 8,
   label_size = 3,
   title = NULL,
   ...
 ) {
   validate_env_schema(df)
 
-  location_col <- location_var(df)
+  piper_df <- .prepare_piper_plot_data(
+    df = df,
+    x_cation = x_cation,
+    y_cation = y_cation,
+    z_cation = z_cation,
+    x_anion = x_anion,
+    y_anion = y_anion,
+    z_anion = z_anion,
+    scale_analyte = scale_analyte,
+    color_col = color_col,
+    shape_col = shape_col
+  )
 
-  scale_col <- NULL
+  .build_piper_base(
+    piper_df = piper_df,
+    location_col = location_var(df),
+    color_col = color_col,
+    shape_col = shape_col,
+    scale_analyte = scale_analyte,
+    grid_interval = grid_interval,
+    facies_labels = facies_labels,
+    facies_threshold = facies_threshold,
+    facies_label_size = facies_label_size,
+    alpha = alpha,
+    point_size = point_size,
+    max_point_size = max_point_size,
+    percentage_label_size = percentage_label_size,
+    label_size = label_size,
+    x_cation_label = x_cation_label,
+    y_cation_label = y_cation_label,
+    z_cation_label = z_cation_label,
+    x_anion_label = x_anion_label,
+    y_anion_label = y_anion_label,
+    z_anion_label = z_anion_label,
+    x_z_anion_label = x_z_anion_label,
+    x_y_cation_label = x_y_cation_label,
+    title = title
+  )
+}
+
+#' Prepare Piper Plot Data
+#'
+#' Calculates Piper coordinates and attaches optional
+#' sample-level aesthetic metadata.
+#'
+#' @noRd
+.prepare_piper_plot_data <- function(
+  df,
+  x_cation,
+  y_cation,
+  z_cation,
+  x_anion,
+  y_anion,
+  z_anion,
+  scale_analyte = NULL,
+  color_col = NULL,
+  shape_col = NULL
+) {
+  validate_env_schema(df)
+
+  location_col <- location_var(df)
+  date_col <- sample_date_var(df)
+
+  keys <- c(
+    location_col,
+    date_col
+  )
+
+  # --------------------------------------------------
+  # Validate aesthetic column arguments
+  # --------------------------------------------------
+
+  for (arg_name in c(
+    "color_col",
+    "shape_col"
+  )) {
+    value <- get(arg_name)
+
+    if (is.null(value)) {
+      next
+    }
+
+    if (
+      !is.character(value) ||
+        length(value) != 1L ||
+        is.na(value) ||
+        !nzchar(value) ||
+        !value %in% names(df)
+    ) {
+      rlang::abort(
+        paste0(
+          "`",
+          arg_name,
+          "` must identify one column in `df`."
+        )
+      )
+    }
+  }
 
   if (!is.null(scale_analyte)) {
-    if (length(scale_analyte) != 1) {
+    if (
+      !is.character(scale_analyte) ||
+        length(scale_analyte) != 1L ||
+        is.na(scale_analyte) ||
+        !nzchar(scale_analyte)
+    ) {
       rlang::abort(
         "`scale_analyte` must be a single canonical analyte identifier."
       )
     }
-
-    scale_col <- scale_analyte
   }
 
-  piper_df <- df |>
-    piper_data(
-      x_cation = x_cation,
-      y_cation = y_cation,
-      z_cation = z_cation,
-      x_anion = x_anion,
-      y_anion = y_anion,
-      z_anion = z_anion,
-      scale_analyte = scale_analyte
+  # --------------------------------------------------
+  # Calculate Piper coordinates
+  # --------------------------------------------------
+
+  piper_df <- piper_data(
+    df,
+    x_cation = x_cation,
+    y_cation = y_cation,
+    z_cation = z_cation,
+    x_anion = x_anion,
+    y_anion = y_anion,
+    z_anion = z_anion,
+    scale_analyte = scale_analyte
+  )
+
+  # --------------------------------------------------
+  # Prepare aesthetic metadata
+  # --------------------------------------------------
+
+  aesthetic_cols <- unique(
+    setdiff(
+      c(
+        color_col,
+        shape_col
+      ),
+      keys
     )
+  )
 
-  if (!is.null(group_col)) {
-    group_df <- df |>
-      dplyr::distinct(
-        .data[[location_col]],
-        .data[[group_col]]
-      )
-    dup_groups <- group_df |>
-      dplyr::count(.data[[location_col]]) |>
-      dplyr::filter(n > 1)
+  metadata <- .prepare_piper_aesthetics(
+    df = df,
+    columns = aesthetic_cols
+  )
 
-    if (nrow(dup_groups) > 0) {
-      cli::cli_abort(
-        c(
-          "{.field {group_col}} must contain only one value per location.",
-          "x" = "{nrow(dup_groups)} locations contain multiple grouping values."
+  join_cols <- setdiff(
+    names(metadata),
+    keys
+  )
+
+  # Avoid joining columns already present.
+  join_cols <- setdiff(
+    join_cols,
+    names(piper_df)
+  )
+
+  if (length(join_cols) > 0L) {
+    metadata <- metadata |>
+      dplyr::select(
+        dplyr::all_of(
+          c(keys, join_cols)
         )
       )
-    }
-
-    join_by <- stats::setNames(
-      location_col,
-      location_col
-    )
 
     piper_df <- piper_df |>
       dplyr::left_join(
-        group_df,
-        by = join_by
+        metadata,
+        by = keys,
+        relationship = "many-to-one"
       )
+  }
+
+  # --------------------------------------------------
+  # Validate analyte-based size scaling
+  # --------------------------------------------------
+
+  if (!is.null(scale_analyte)) {
+    if (!scale_analyte %in% names(piper_df)) {
+      cli::cli_warn(
+        "Size scaling analyte not available; using constant point size."
+      )
+
+      piper_df[[scale_analyte]] <- NA_real_
+    }
+
+    values <- piper_df[[scale_analyte]]
+
+    if (!is.numeric(values)) {
+      rlang::abort(
+        "`scale_analyte` must resolve to numeric concentrations."
+      )
+    }
+
+    invalid <- !is.na(values) &
+      (!is.finite(values) |
+        values < 0)
+
+    if (any(invalid)) {
+      rlang::abort(
+        "`scale_analyte` must contain finite, non-negative concentrations."
+      )
+    }
+  }
+
+  piper_df
+}
+
+#' Prepare Piper Point Sizes
+#'
+#' Creates a plotting-specific size variable from a
+#' selected analyte concentration.
+#'
+#' Missing concentrations receive the minimum observed
+#' concentration for plotting purposes.
+#'
+#' @param df Piper coordinate data.
+#' @param scale_analyte Canonical analyte identifier.
+#'
+#' @return A data frame with `.piper_size_value`.
+#'
+#' @noRd
+.prepare_piper_point_sizes <- function(
+  df,
+  scale_analyte = NULL
+) {
+  if (is.null(scale_analyte)) {
+    return(df)
+  }
+
+  values <- df[[scale_analyte]]
+
+  valid <- is.finite(values) &
+    values >= 0
+
+  df$.piper_size_missing <- !valid
+
+  if (!any(valid)) {
+    df$.piper_size_value <- rep(
+      0,
+      nrow(df)
+    )
+
+    return(df)
+  }
+
+  minimum <- min(
+    values[valid]
+  )
+
+  df$.piper_size_value <- values
+
+  df$.piper_size_value[
+    !valid
+  ] <- minimum
+
+  df
+}
+
+#' Prepare Piper Aesthetic Metadata
+#'
+#' Extracts and validates sample-level aesthetic metadata.
+#'
+#' Each requested aesthetic must have one unambiguous
+#' value per location and sample date.
+#'
+#' @param df An env_schema object.
+#' @param columns Character vector of aesthetic columns.
+#'
+#' @return A tibble containing sample-level metadata.
+#'
+#' @noRd
+.prepare_piper_aesthetics <- function(
+  df,
+  columns = character()
+) {
+  location_col <- location_var(df)
+  date_col <- sample_date_var(df)
+
+  keys <- c(
+    location_col,
+    date_col
+  )
+
+  columns <- unique(
+    setdiff(columns, keys)
+  )
+
+  missing_cols <- setdiff(
+    columns,
+    names(df)
+  )
+
+  if (length(missing_cols) > 0L) {
+    rlang::abort(
+      paste(
+        "Unknown Piper aesthetic columns:",
+        paste(missing_cols, collapse = ", ")
+      )
+    )
+  }
+
+  metadata <- df |>
+    dplyr::select(
+      dplyr::all_of(
+        c(keys, columns)
+      )
+    ) |>
+    dplyr::distinct()
+
+  if (length(columns) == 0L) {
+    return(metadata)
+  }
+
+  # Validate each aesthetic independently.
+  # This identifies conflicting values within samples.
+  for (column in columns) {
+    conflicts <- metadata |>
+      dplyr::group_by(
+        dplyr::across(
+          dplyr::all_of(keys)
+        )
+      ) |>
+      dplyr::summarise(
+        n_values = dplyr::n_distinct(
+          .data[[column]],
+          na.rm = FALSE
+        ),
+        .groups = "drop"
+      ) |>
+      dplyr::filter(
+        n_values > 1L
+      )
+
+    if (nrow(conflicts) > 0L) {
+      rlang::abort(
+        paste0(
+          "Piper aesthetic column `",
+          column,
+          "` contains conflicting values for ",
+          nrow(conflicts),
+          " sample(s)."
+        )
+      )
+    }
+  }
+
+  metadata
+}
+
+#' Build Piper Diagram
+#'
+#' Constructs a complete Piper diagram from prepared
+#' plotting coordinates.
+#'
+#' This helper is shared by static and animated Piper
+#' plotting functions.
+#'
+#' @noRd
+.build_piper_base <- function(
+  piper_df,
+  location_col,
+  color_col = NULL,
+  shape_col = NULL,
+  scale_analyte = NULL,
+  facies_labels = c("none", "unique", "all"),
+  facies_threshold = 50,
+  facies_label_size = 2.5,
+  grid_interval = 20,
+  alpha = 0.7,
+  point_size = 3,
+  max_point_size = 8,
+  label_size = 3,
+  percentage_label_size = 2.5,
+  x_cation_label = "Ca^{\"2+\"}",
+  y_cation_label = "Mg^{\"2+\"}",
+  z_cation_label = "Na^{\"+\"} + K^{\"+\"}",
+  x_anion_label = "Cl^{\"-\"}",
+  y_anion_label = "HCO[3]^{\"-\"}",
+  z_anion_label = "SO[4]^{\"2-\"}",
+  x_z_anion_label = "SO[4]^{\"2-\"} + Cl^{\"-\"}",
+  x_y_cation_label = "Ca^{\"2+\"} + Mg^{\"2+\"}",
+  title = NULL
+) {
+  required_cols <- c(
+    location_col,
+    "cation_x",
+    "cation_y",
+    "anion_x",
+    "anion_y",
+    "diamond_x",
+    "diamond_y"
+  )
+
+  .validate_required_cols(
+    piper_df,
+    required_cols
+  )
+
+  facies_labels <- match.arg(
+    facies_labels
+  )
+
+  if (is.null(color_col)) {
+    color_col <- location_col
+  }
+
+  for (arg in c(
+    "point_size",
+    "max_point_size"
+  )) {
+    value <- get(arg)
+
+    if (
+      !is.numeric(value) ||
+        length(value) != 1L ||
+        !is.finite(value) ||
+        value <= 0
+    ) {
+      rlang::abort(
+        paste0(
+          "`",
+          arg,
+          "` must be a finite positive number."
+        )
+      )
+    }
+  }
+
+  if (
+    !is.numeric(alpha) ||
+      length(alpha) != 1L ||
+      !is.finite(alpha) ||
+      alpha < 0 ||
+      alpha > 1
+  ) {
+    rlang::abort(
+      "`alpha` must be between 0 and 1."
+    )
+  }
+
+  if (!color_col %in% names(piper_df)) {
+    rlang::abort(
+      "`color_col` is not available in Piper plotting data."
+    )
+  }
+
+  if (
+    !is.null(shape_col) &&
+      !shape_col %in% names(piper_df)
+  ) {
+    rlang::abort(
+      "`shape_col` is not available in Piper plotting data."
+    )
+  }
+
+  piper_df <- .prepare_piper_point_sizes(
+    df = piper_df,
+    scale_analyte = scale_analyte
+  )
+
+  scale_col <- if (is.null(scale_analyte)) {
+    NULL
+  } else {
+    ".piper_size_value"
   }
 
   cation_df <- piper_df |>
     dplyr::filter(
-      !is.na(cation_x),
-      !is.na(cation_y)
+      is.finite(cation_x),
+      is.finite(cation_y)
     )
 
   anion_df <- piper_df |>
     dplyr::filter(
-      !is.na(anion_x),
-      !is.na(anion_y)
+      is.finite(anion_x),
+      is.finite(anion_y)
     )
 
   diamond_df <- piper_df |>
     dplyr::filter(
-      !is.na(diamond_x),
-      !is.na(diamond_y)
+      is.finite(diamond_x),
+      is.finite(diamond_y)
     )
 
-  piper <- .ggplot_piper()
+  p <- .ggplot_piper(
+    grid_interval = grid_interval,
+    percentage_label_size = percentage_label_size
+  )
 
-  # cation triangle
-  piper <- .add_piper_points(
-    plot = piper,
+  # Cation triangle
+  p <- .add_piper_points(
+    plot = p,
     data = cation_df,
     x = "cation_x",
     y = "cation_y",
     location_col = location_col,
-    group_col = group_col,
-    alpha = alpha,
-    point_size = point_size
-  )
-
-  # anion triangle
-  piper <- .add_piper_points(
-    plot = piper,
-    data = anion_df,
-    x = "anion_x",
-    y = "anion_y",
-    location_col = location_col,
-    group_col = group_col,
-    alpha = alpha,
-    point_size = point_size
-  )
-
-  # diamond
-  piper <- .add_piper_points(
-    plot = piper,
-    data = diamond_df,
-    x = "diamond_x",
-    y = "diamond_y",
-    location_col = location_col,
-    group_col = group_col,
+    color_col = color_col,
+    shape_col = shape_col,
     scale_col = scale_col,
     alpha = alpha,
     point_size = point_size
   )
 
-  piper <- .add_piper_labels(
-    plot = piper,
+  # Anion triangle
+  p <- .add_piper_points(
+    plot = p,
+    data = anion_df,
+    x = "anion_x",
+    y = "anion_y",
+    location_col = location_col,
+    color_col = color_col,
+    shape_col = shape_col,
+    scale_col = scale_col,
+    alpha = alpha,
+    point_size = point_size
+  )
+
+  # Central diamond
+  p <- .add_piper_points(
+    plot = p,
+    data = diamond_df,
+    x = "diamond_x",
+    y = "diamond_y",
+    location_col = location_col,
+    color_col = color_col,
+    shape_col = shape_col,
+    scale_col = scale_col,
+    alpha = alpha,
+    point_size = point_size
+  )
+
+  # Chemical labels
+  p <- .add_piper_labels(
+    plot = p,
     label_size = label_size,
     x_cation_label = x_cation_label,
     y_cation_label = y_cation_label,
@@ -2395,16 +2791,46 @@ piper_plot.env_schema <- function(
     x_y_cation_label = x_y_cation_label
   )
 
-  if (!is.null(scale_col)) {
-    piper <- piper +
-      ggplot2::scale_size_area(
-        name = tools::toTitleCase(scale_analyte),
-        max_size = 8
+  if (facies_labels != "none") {
+    p <- .add_piper_facies(
+      plot = p,
+      piper_df = piper_df,
+      facies_labels = facies_labels,
+      threshold = facies_threshold,
+      label_size = facies_label_size
+    )
+  }
+
+  if (!is.null(scale_analyte)) {
+    p <- p +
+      ggplot2::scale_size_continuous(
+        name = .piper_scale_label(
+          scale_analyte
+        ),
+        range = c(
+          point_size,
+          max_point_size
+        )
       )
   }
 
-  piper <- piper +
-    .scale_color_env()
+  color_values <- piper_df[[color_col]]
+
+  if (
+    is.numeric(color_values) &&
+      !is.factor(color_values)
+  ) {
+    p <- p +
+      ggplot2::scale_colour_viridis_c(
+        name = color_col,
+        na.value = "grey70"
+      )
+  } else {
+    p <- p +
+      .scale_color_env(
+        name = color_col
+      )
+  }
 
   guide_args <- list(
     colour = ggplot2::guide_legend(
@@ -2413,113 +2839,182 @@ piper_plot.env_schema <- function(
     alpha = "none"
   )
 
-  if (!is.null(group_col)) {
-    guide_args$shape <- ggplot2::guide_legend(group_col)
+  if (!is.null(shape_col)) {
+    p <- p +
+      .scale_piper_shape(
+        values = piper_df[[shape_col]],
+        name = shape_col
+      )
   }
 
-  piper <- piper +
-    do.call(ggplot2::guides, guide_args)
-
-  piper +
-    ggplot2::ggtitle(title) +
-    ggplot2::theme(
-      plot.title = ggplot2::element_text(hjust = 0.5)
+  p <- p +
+    ggplot2::guides(
+      colour = ggplot2::guide_legend(
+        order = 1
+      ),
+      shape = ggplot2::guide_legend(
+        order = 2
+      ),
+      size = ggplot2::guide_legend(
+        order = 3
+      )
     )
-}
-
-#' Build Piper base layer
-#'
-#' @noRd
-.build_piper_base <- function(
-  piper_df,
-  location_col,
-  group_col = NULL,
-  scale_col = NULL,
-  alpha = 0.7,
-  point_size = 3,
-  label_size = 3,
-  x_cation_label = "Ca",
-  y_cation_label = "Mg",
-  z_cation_label = "Na + K",
-  x_anion_label = "Cl + F",
-  y_anion_label = "HCO[3] + CO[3]",
-  z_anion_label = "SO4",
-  x_z_anion_label = "SO4 + Cl + F",
-  x_y_cation_label = "Ca + Mg",
-  title = NULL
-) {
-  cation_df <- piper_df |>
-    dplyr::filter(
-      !is.na(cation_x),
-      !is.na(cation_y)
-    )
-
-  anion_df <- piper_df |>
-    dplyr::filter(
-      !is.na(anion_x),
-      !is.na(anion_y)
-    )
-
-  diamond_df <- piper_df |>
-    dplyr::filter(
-      !is.na(diamond_x),
-      !is.na(diamond_y)
-    )
-
-  p <- .ggplot_piper()
-
-  p <- .add_piper_points(
-    p,
-    cation_df,
-    "cation_x",
-    "cation_y",
-    location_col,
-    group_col,
-    point_size = point_size,
-    alpha = alpha
-  )
-
-  p <- .add_piper_points(
-    p,
-    anion_df,
-    "anion_x",
-    "anion_y",
-    location_col,
-    group_col,
-    point_size = point_size,
-    alpha = alpha
-  )
-
-  p <- .add_piper_points(
-    p,
-    diamond_df,
-    "diamond_x",
-    "diamond_y",
-    location_col,
-    group_col,
-    scale_col = scale_col,
-    point_size = point_size,
-    alpha = alpha
-  )
-
-  p <- .add_piper_labels(
-    p,
-    label_size,
-    x_cation_label,
-    y_cation_label,
-    z_cation_label,
-    x_anion_label,
-    y_anion_label,
-    z_anion_label,
-    x_z_anion_label,
-    x_y_cation_label
-  )
 
   p +
-    ggplot2::ggtitle(title)
+    do.call(
+      ggplot2::guides,
+      guide_args
+    ) +
+    ggplot2::labs(
+      title = title
+    ) +
+    ggplot2::theme(
+      plot.title = ggplot2::element_text(
+        hjust = 0.5
+      )
+    )
 }
 
-#' Add a Piper point layer
+#' Add Piper Facies Labels
+#'
+#' Annotates the central Piper diamond with hydrochemical
+#' water-type classifications.
+#'
+#' @param plot A ggplot object.
+#' @param piper_df Prepared Piper coordinate data.
+#' @param facies_labels Labeling mode.
+#' @param threshold Dominance threshold.
+#' @param label_size Text size.
+#' @param location_col Mapped location column.
+#' @param sample_date_col Mapped sample-date column.
+#'
+#' @return A ggplot object.
+#'
+#' @noRd
+.add_piper_facies <- function(
+  plot,
+  piper_df,
+  facies_labels = c("none", "unique", "all"),
+  threshold = 50,
+  label_size = 2.5,
+  location_col = NULL,
+  sample_date_col = NULL
+) {
+  facies_labels <- match.arg(facies_labels)
+
+  if (facies_labels == "none") {
+    return(plot)
+  }
+
+  facies <- .transform_piper_facies(
+    piper_df = piper_df,
+    threshold = threshold
+  ) |>
+    dplyr::filter(
+      is.finite(diamond_x),
+      is.finite(diamond_y),
+      !is.na(water_type)
+    )
+
+  if (nrow(facies) == 0L) {
+    return(plot)
+  }
+
+  if (facies_labels == "unique") {
+    # One representative label per water type.
+    label_df <- facies |>
+      dplyr::group_by(water_type) |>
+      dplyr::summarise(
+        diamond_x = stats::median(diamond_x),
+        diamond_y = stats::median(diamond_y),
+        n_samples = dplyr::n(),
+        .groups = "drop"
+      )
+  } else {
+    # Preserve individual sample-level records.
+    label_df <- facies
+  }
+
+  plot +
+    ggplot2::geom_text(
+      data = label_df,
+      ggplot2::aes(
+        x = diamond_x,
+        y = diamond_y,
+        label = water_type
+      ),
+      inherit.aes = FALSE,
+      size = label_size,
+      vjust = -0.8,
+      check_overlap = TRUE,
+      show.legend = FALSE
+    )
+}
+
+#' Piper Shape Scale
+#'
+#' Creates a discrete shape scale for Piper diagrams.
+#'
+#' @param values Vector containing shape categories.
+#' @param name Legend title.
+#'
+#' @return A ggplot2 shape scale.
+#'
+#' @noRd
+.scale_piper_shape <- function(
+  values,
+  name = NULL
+) {
+  categories <- sort(
+    unique(
+      as.character(
+        stats::na.omit(values)
+      )
+    )
+  )
+
+  available_shapes <- c(
+    16,
+    17,
+    15,
+    18,
+    3,
+    4,
+    8,
+    7,
+    9,
+    10,
+    11,
+    12
+  )
+
+  if (length(categories) > length(available_shapes)) {
+    rlang::abort(
+      paste0(
+        "Piper shape mapping supports at most ",
+        length(available_shapes),
+        " categories."
+      )
+    )
+  }
+
+  shape_values <- stats::setNames(
+    available_shapes[seq_along(categories)],
+    categories
+  )
+
+  ggplot2::scale_shape_manual(
+    name = name,
+    values = shape_values,
+    na.value = 1
+  )
+}
+
+
+#' Add Piper Point Layer
+#'
+#' Adds points to a Piper diagram using independently
+#' configurable color, shape, and analyte-based size.
 #'
 #' @noRd
 .add_piper_points <- function(
@@ -2528,44 +3023,80 @@ piper_plot.env_schema <- function(
   x,
   y,
   location_col,
-  group_col = NULL,
+  color_col = NULL,
+  shape_col = NULL,
   scale_col = NULL,
   alpha = 0.7,
   point_size = 3
 ) {
-  aes_args <- list(
-    x = rlang::sym(x),
-    y = rlang::sym(y),
-    colour = rlang::sym(location_col)
+  if (is.null(color_col)) {
+    color_col <- location_col
+  }
+
+  required_cols <- c(
+    x,
+    y,
+    color_col
   )
 
-  if (!is.null(group_col)) {
-    aes_args$shape <- rlang::expr(
-      factor(!!rlang::sym(group_col), exclude = NULL)
+  if (!is.null(shape_col)) {
+    required_cols <- c(
+      required_cols,
+      shape_col
     )
   }
 
   if (!is.null(scale_col)) {
-    if (!scale_col %in% names(data)) {
-      cli::cli_warn(
-        c(
-          "Size scaling analyte not available.",
-          "i" = "Using constant point size."
-        )
-      )
-
-      scale_col <- NULL
-    } else {
-      aes_args$size <- rlang::sym(scale_col)
-    }
+    required_cols <- c(
+      required_cols,
+      scale_col
+    )
   }
 
-  mapping <- do.call(ggplot2::aes, aes_args)
+  .validate_required_cols(
+    data,
+    unique(required_cols)
+  )
+
+  aes_args <- list(
+    x = rlang::sym(x),
+    y = rlang::sym(y),
+    colour = rlang::sym(color_col)
+  )
+
+  # --------------------------------------------------
+  # Shape mapping
+  # --------------------------------------------------
+
+  if (!is.null(shape_col)) {
+    aes_args$shape <- rlang::expr(
+      factor(
+        !!rlang::sym(shape_col),
+        exclude = NULL
+      )
+    )
+  }
+
+  # --------------------------------------------------
+  # Size mapping
+  # --------------------------------------------------
+
+  if (!is.null(scale_col)) {
+    aes_args$size <- rlang::sym(
+      scale_col
+    )
+  }
+
+  mapping <- do.call(
+    ggplot2::aes,
+    aes_args
+  )
 
   layer_args <- list(
     data = data,
     mapping = mapping,
-    alpha = alpha
+    alpha = alpha,
+    inherit.aes = FALSE
   )
 
   if (is.null(scale_col)) {
@@ -2579,36 +3110,71 @@ piper_plot.env_schema <- function(
     )
 }
 
-#' Add Piper labels
+#' Get Piper Scaling Analyte Label
+#'
+#' @noRd
+.piper_scale_label <- function(
+  scale_analyte
+) {
+  if (is.null(scale_analyte)) {
+    return(NULL)
+  }
+
+  metadata <- analyte_tbl |>
+    dplyr::filter(
+      analyte_id == scale_analyte
+    )
+
+  if (nrow(metadata) != 1L) {
+    return(scale_analyte)
+  }
+
+  paste0(
+    metadata$analyte,
+    " (",
+    metadata$std_unit,
+    ")"
+  )
+}
+
+#' Add Piper Diagram Labels
 #'
 #' @noRd
 .add_piper_labels <- function(
   plot,
-  label_size,
-  x_cation_label,
-  y_cation_label,
-  z_cation_label,
-  x_anion_label,
-  y_anion_label,
-  z_anion_label,
-  x_z_anion_label,
-  x_y_cation_label
+  label_size = 3,
+  x_cation_label = "Ca^{\"2+\"}",
+  y_cation_label = "Mg^{\"2+\"}",
+  z_cation_label = "Na^{\"+\"} + K^{\"+\"}",
+  x_anion_label = "Cl^{\"-\"}",
+  y_anion_label = "HCO[3]^{\"-\"}",
+  z_anion_label = "SO[4]^{\"2-\"}",
+  x_z_anion_label = "SO[4]^{\"2-\"} + Cl^{\"-\"}",
+  x_y_cation_label = "Ca^{\"2+\"} + Mg^{\"2+\"}"
 ) {
-  label_df <- tibble::tribble(
-    ~x    , ~y  , ~label           , ~angle ,
-     17   ,  50 , y_cation_label   ,     60 ,
-     82   ,  50 , z_cation_label   ,    -60 ,
-     50   , -10 , x_cation_label   ,      0 ,
-    170   , -10 , x_anion_label    ,      0 ,
-    205   ,  50 , z_anion_label    ,    -60 ,
-    138.5 ,  50 , y_anion_label    ,     60 ,
-     72.5 , 150 , x_z_anion_label  ,     60 ,
-    147.5 , 150 , x_y_cation_label ,    -60
+  positions <- .piper_chemical_label_positions()
+
+  label_values <- c(
+    x_cation = x_cation_label,
+    y_cation = y_cation_label,
+    z_cation = z_cation_label,
+    x_anion = x_anion_label,
+    y_anion = y_anion_label,
+    z_anion = z_anion_label,
+    x_z_anion = x_z_anion_label,
+    x_y_cation = x_y_cation_label
   )
+
+  labels <- positions |>
+    dplyr::mutate(
+      label = unname(
+        label_values[axis]
+      )
+    )
 
   plot +
     ggplot2::geom_text(
-      data = label_df,
+      data = labels,
       ggplot2::aes(
         x = x,
         y = y,
@@ -2621,14 +3187,677 @@ piper_plot.env_schema <- function(
     )
 }
 
+#' Generate Piper Diagram Framework
+#'
+#' Creates the geometric boundaries for the cation triangle,
+#' anion triangle, and central Piper diamond.
+#'
+#' @return
+#' A tibble containing line segment coordinates and diagram
+#' identifiers.
+#'
+#' @noRd
+.piper_framework <- function() {
+  h <- 50 * sqrt(3)
+
+  bottom <- 10 * sqrt(3)
+
+  left <- c(60, bottom + h)
+  right <- c(160, bottom + h)
+  top <- c(110, bottom + 2 * h)
+  lower <- c(110, bottom)
+
+  tibble::tribble(
+    ~diagram  , ~x       , ~y       , ~xend    , ~yend    ,
+
+    "cation"  ,        0 ,        0 ,      100 ,        0 ,
+    "cation"  ,      100 ,        0 ,       50 , h        ,
+    "cation"  ,       50 , h        ,        0 ,        0 ,
+
+    "anion"   ,      120 ,        0 ,      220 ,        0 ,
+    "anion"   ,      220 ,        0 ,      170 , h        ,
+    "anion"   ,      170 , h        ,      120 ,        0 ,
+
+    "diamond" , lower[1] , lower[2] , left[1]  , left[2]  ,
+    "diamond" , left[1]  , left[2]  , top[1]   , top[2]   ,
+    "diamond" , top[1]   , top[2]   , right[1] , right[2] ,
+    "diamond" , right[1] , right[2] , lower[1] , lower[2]
+  )
+}
+
+#' Generate Ternary Gridlines
+#'
+#' @param x_offset Horizontal triangle offset.
+#' @param interval Percentage interval.
+#'
+#' @return
+#' Tibble containing gridline segments.
+#'
+#' @noRd
+.piper_ternary_grid <- function(
+  x_offset = 0,
+  interval = 20
+) {
+  h <- 50 * sqrt(3)
+
+  values <- seq(
+    interval,
+    100 - interval,
+    by = interval
+  )
+
+  purrr::map_dfr(
+    values,
+    function(p) {
+      q <- p / 100
+
+      tibble::tibble(
+        component = c(
+          "left",
+          "top",
+          "right"
+        ),
+
+        percentage = p,
+
+        x = x_offset +
+          c(
+            100 * (1 - q),
+            50 * q,
+            100 * q
+          ),
+
+        y = c(
+          0,
+          h * q,
+          0
+        ),
+
+        xend = x_offset +
+          c(
+            50 * (1 - q),
+            100 - 50 * q,
+            50 + 50 * q
+          ),
+
+        yend = c(
+          h * (1 - q),
+          h * q,
+          h * (1 - q)
+        )
+      )
+    }
+  )
+}
+
+#' Generate Piper Diamond Gridlines
+#'
+#' Creates two families of parallel gridlines within
+#' the central Piper diamond.
+#'
+#' Each gridline connects two points on the diamond
+#' boundary using linear interpolation.
+#'
+#' @param interval Percentage grid spacing.
+#'
+#' @return
+#' A tibble containing diamond gridline segments.
+#'
+#' @noRd
+.piper_diamond_grid <- function(
+  interval = 20
+) {
+  h <- 50 * sqrt(3)
+
+  bottom <- 10 * sqrt(3)
+
+  # Diamond vertices
+  B <- c(110, bottom)
+  L <- c(60, bottom + h)
+  R <- c(160, bottom + h)
+  T <- c(110, bottom + 2 * h)
+
+  values <- seq(
+    interval,
+    100 - interval,
+    by = interval
+  )
+
+  interpolate <- function(a, b, q) {
+    a + q * (b - a)
+  }
+
+  purrr::map_dfr(
+    values,
+    function(p) {
+      q <- p / 100
+
+      # Family 1:
+      # Connect bottom-left to top-right
+      p1 <- interpolate(B, L, q)
+      p2 <- interpolate(R, T, q)
+
+      # Family 2:
+      # Connect bottom-right to top-left
+      p3 <- interpolate(B, R, q)
+      p4 <- interpolate(L, T, q)
+
+      tibble::tibble(
+        component = c(
+          "cation",
+          "anion"
+        ),
+
+        percentage = p,
+
+        x = c(
+          p1[1],
+          p3[1]
+        ),
+
+        y = c(
+          p1[2],
+          p3[2]
+        ),
+
+        xend = c(
+          p2[1],
+          p4[1]
+        ),
+
+        yend = c(
+          p2[2],
+          p4[2]
+        )
+      )
+    }
+  )
+}
+
+#' Build Piper Diagram Geometry
+#'
+#' @param grid_interval Percentage spacing between gridlines.
+#'
+#' @return
+#' List containing boundaries and gridlines.
+#'
+#' @noRd
+.piper_geometry <- function(
+  grid_interval = 20
+) {
+  if (
+    !is.numeric(grid_interval) ||
+      length(grid_interval) != 1 ||
+      !is.finite(grid_interval) ||
+      grid_interval <= 0 ||
+      grid_interval >= 100
+  ) {
+    rlang::abort(
+      "`grid_interval` must be between 0 and 100."
+    )
+  }
+
+  list(
+    boundaries = .piper_framework(),
+
+    cation_grid = .piper_ternary_grid(
+      x_offset = 0,
+      interval = grid_interval
+    ),
+
+    anion_grid = .piper_ternary_grid(
+      x_offset = 120,
+      interval = grid_interval
+    ),
+
+    diamond_grid = .piper_diamond_grid(
+      interval = grid_interval
+    )
+  )
+}
+
+#' Generate Piper Percentage Labels
+#'
+#' Generates percentage labels for the cation triangle,
+#' anion triangle, and central Piper diamond.
+#'
+#' Labels are positioned along diagram boundaries and
+#' displaced outward using perpendicular offsets.
+#'
+#' @param grid_interval Percentage interval between labels.
+#' @param triangle_offset Perpendicular offset for triangle labels.
+#' @param diamond_offset Perpendicular offset for diamond labels.
+#'
+#' @return
+#' A tibble containing diagram, axis, percentage,
+#' label, x, y, and angle.
+#'
+#' @noRd
+.piper_percentage_labels <- function(
+  grid_interval = 20,
+  triangle_offset = 5,
+  diamond_offset = 5
+) {
+  if (
+    !is.numeric(grid_interval) ||
+      length(grid_interval) != 1L ||
+      !is.finite(grid_interval) ||
+      grid_interval <= 0 ||
+      grid_interval >= 100
+  ) {
+    rlang::abort(
+      "`grid_interval` must be between 0 and 100."
+    )
+  }
+
+  h <- 50 * sqrt(3)
+  bottom <- 10 * sqrt(3)
+
+  values <- seq(
+    grid_interval,
+    100 - grid_interval,
+    by = grid_interval
+  )
+
+  # --------------------------------------------------
+  # Define diagram edges
+  #
+  # Each edge is directed so its left-hand normal
+  # points outside the corresponding diagram.
+  # --------------------------------------------------
+
+  edges <- tibble::tribble(
+    ~diagram       , ~axis              , ~x1 , ~y1            , ~x2   , ~y2 ,
+    ~reverse_label ,
+
+    # Cation triangle
+    "cation"       , "calcium"          ,
+               100 ,                  0 ,   0 ,              0 , TRUE  ,
+
+    "cation"       , "magnesium"        ,
+                 0 ,                  0 ,  50 , h              , FALSE ,
+
+    "cation"       , "sodium_potassium" ,
+                50 , h                  , 100 ,              0 , FALSE ,
+
+    # Anion triangle
+    "anion"        , "chloride"         ,
+               220 ,                  0 , 120 ,              0 , FALSE ,
+
+    "anion"        , "bicarbonate"      ,
+               120 ,                  0 , 170 , h              , TRUE  ,
+
+    "anion"        , "sulfate"          ,
+               170 , h                  , 220 ,              0 , FALSE ,
+
+    # Diamond
+    "diamond"      , "left_lower"       ,
+               110 , bottom             ,  60 , bottom + h     , TRUE  ,
+
+    "diamond"      , "left_upper"       ,
+                60 , bottom + h         , 110 , bottom + 2 * h , FALSE ,
+
+    "diamond"      , "right_upper"      ,
+               110 , bottom + 2 * h     , 160 , bottom + h     , FALSE ,
+
+    "diamond"      , "right_lower"      ,
+               160 , bottom + h         , 110 , bottom         , TRUE
+  )
+
+  # --------------------------------------------------
+  # Generate labels for each edge
+  # --------------------------------------------------
+
+  purrr::pmap_dfr(
+    edges,
+    function(
+      diagram,
+      axis,
+      x1,
+      y1,
+      x2,
+      y2,
+      reverse_label
+    ) {
+      q <- values / 100
+
+      # Interpolate along boundary
+      x <- x1 + q * (x2 - x1)
+      y <- y1 + q * (y2 - y1)
+
+      # Determine diagram center
+      center <- switch(
+        diagram,
+
+        cation = c(
+          50,
+          h / 3
+        ),
+
+        anion = c(
+          170,
+          h / 3
+        ),
+
+        diamond = c(
+          110,
+          bottom + h
+        )
+      )
+
+      # Determine offset distance
+      offset <- if (diagram == "diamond") {
+        diamond_offset
+      } else {
+        triangle_offset
+      }
+
+      # Move labels outward
+      coords <- .offset_piper_label(
+        x = x,
+        y = y,
+        dx = x2 - x1,
+        dy = y2 - y1,
+        center_x = center[1],
+        center_y = center[2],
+        distance = offset
+      )
+
+      label_values <- if (reverse_label) {
+        100 - values
+      } else {
+        values
+      }
+
+      tibble::tibble(
+        diagram = diagram,
+        axis = axis,
+        percentage = values,
+        label = as.character(label_values),
+        x = coords$x,
+        y = coords$y,
+        angle = 0
+      )
+    }
+  )
+}
+
+#' Generate Piper Chemical Label Positions
+#'
+#' @param triangle_offset Offset from triangle boundaries.
+#' @param diamond_offset Offset from diamond boundaries.
+#'
+#' @return A tibble containing label coordinates.
+#'
+#' @noRd
+.piper_chemical_label_positions <- function(
+  triangle_offset = 15,
+  diamond_offset = 15
+) {
+  h <- 50 * sqrt(3)
+  bottom <- 10 * sqrt(3)
+
+  edges <- tibble::tribble(
+    ~axis        , ~diagram       , ~x1 , ~y1 , ~x2 , ~y2 , ~angle ,
+
+    "x_cation"   , "cation"       ,
+             100 ,              0 ,   0 ,   0 ,   0 ,
+
+    "y_cation"   , "cation"       ,
+               0 ,              0 ,  50 , h   ,  60 ,
+
+    "z_cation"   , "cation"       ,
+              50 , h              , 100 ,   0 , -60 ,
+
+    "x_anion"    , "anion"        ,
+             220 ,              0 , 120 ,   0 ,   0 ,
+
+    "y_anion"    , "anion"        ,
+             120 ,              0 , 170 , h   ,  60 ,
+
+    "z_anion"    , "anion"        ,
+             170 , h              , 220 ,   0 , -60 ,
+
+    "x_z_anion"  , "diamond"      ,
+              60 , bottom + h     ,
+             110 , bottom + 2 * h ,  60 ,
+
+    "x_y_cation" , "diamond"      ,
+             110 , bottom + 2 * h ,
+             160 , bottom + h     , -60
+  )
+
+  purrr::pmap_dfr(
+    edges,
+    function(
+      axis,
+      diagram,
+      x1,
+      y1,
+      x2,
+      y2,
+      angle
+    ) {
+      x <- (x1 + x2) / 2
+      y <- (y1 + y2) / 2
+
+      center <- switch(
+        diagram,
+        cation = c(50, h / 3),
+        anion = c(170, h / 3),
+        diamond = c(110, bottom + h)
+      )
+
+      distance <- if (diagram == "diamond") {
+        diamond_offset
+      } else {
+        triangle_offset
+      }
+
+      coords <- .offset_piper_label(
+        x = x,
+        y = y,
+        dx = x2 - x1,
+        dy = y2 - y1,
+        center_x = center[1],
+        center_y = center[2],
+        distance = distance
+      )
+
+      tibble::tibble(
+        axis = axis,
+        x = coords$x,
+        y = coords$y,
+        angle = angle
+      )
+    }
+  )
+}
+
+#' Offset Piper Label Coordinates
+#'
+#' Moves label coordinates perpendicular to a diagram
+#' boundary, away from the diagram interior.
+#'
+#' Supports vectorized label coordinates with scalar or
+#' vectorized boundary direction components.
+#'
+#' @param x,y Original label coordinates.
+#' @param dx,dy Boundary direction vector.
+#' @param center_x,center_y Interior reference point.
+#' @param distance Outward offset distance.
+#'
+#' @return
+#' A tibble containing adjusted x and y coordinates.
+#'
+#' @noRd
+.offset_piper_label <- function(
+  x,
+  y,
+  dx,
+  dy,
+  center_x,
+  center_y,
+  distance = 5
+) {
+  if (
+    !is.numeric(distance) ||
+      length(distance) != 1L ||
+      !is.finite(distance) ||
+      distance < 0
+  ) {
+    rlang::abort(
+      "`distance` must be a finite non-negative number."
+    )
+  }
+
+  n <- length(x)
+
+  if (length(y) != n) {
+    rlang::abort(
+      "`x` and `y` must have equal lengths."
+    )
+  }
+
+  # Expand scalar direction components.
+  dx <- rep_len(dx, n)
+  dy <- rep_len(dy, n)
+
+  center_x <- rep_len(center_x, n)
+  center_y <- rep_len(center_y, n)
+
+  segment_length <- sqrt(
+    dx^2 + dy^2
+  )
+
+  if (
+    any(!is.finite(segment_length)) ||
+      any(segment_length <= 0)
+  ) {
+    rlang::abort(
+      "Boundary direction vectors must be finite and nonzero."
+    )
+  }
+
+  # Calculate unit normals.
+  nx <- -dy / segment_length
+  ny <- dx / segment_length
+
+  # Vectors pointing from the diagram center
+  # toward each label position.
+  vx <- x - center_x
+  vy <- y - center_y
+
+  # Determine whether each normal points inward.
+  inward <- (nx * vx + ny * vy) < 0
+
+  # Reverse inward-facing normals.
+  nx[inward] <- -nx[inward]
+  ny[inward] <- -ny[inward]
+
+  tibble::tibble(
+    x = x + distance * nx,
+    y = y + distance * ny
+  )
+}
+
+#' Add Piper Percentage Labels
+#'
+#' @param plot A ggplot object.
+#' @param grid_interval Percentage spacing.
+#' @param size Text size.
+#'
+#' @return A ggplot object.
+#'
+#' @noRd
+.add_piper_percentage_labels <- function(
+  plot,
+  grid_interval = 20,
+  size = 2.5
+) {
+  labels <- .piper_percentage_labels(
+    grid_interval = grid_interval
+  )
+
+  plot +
+    ggplot2::geom_text(
+      data = labels,
+      ggplot2::aes(
+        x = x,
+        y = y,
+        label = label
+      ),
+      inherit.aes = FALSE,
+      size = size,
+      colour = "grey35",
+      show.legend = FALSE
+    )
+}
+
+#' Piper Diagram Theme
+#'
+#' Provides consistent formatting for Piper diagrams.
+#'
+#' @param base_size Base text size.
+#' @param legend_position Legend position.
+#'
+#' @return A ggplot2 theme.
+#'
+#' @noRd
+.theme_piper <- function(
+  base_size = 11,
+  legend_position = "right"
+) {
+  ggplot2::theme_void(
+    base_size = base_size
+  ) +
+    ggplot2::theme(
+      plot.title = ggplot2::element_text(
+        hjust = 0.5,
+        face = "bold",
+        size = base_size + 3,
+        margin = ggplot2::margin(b = 12)
+      ),
+      plot.subtitle = ggplot2::element_text(
+        hjust = 0.5,
+        size = base_size
+      ),
+      legend.position = legend_position,
+      legend.title = ggplot2::element_text(
+        face = "bold",
+        size = base_size
+      ),
+      legend.text = ggplot2::element_text(
+        size = base_size - 1
+      ),
+      legend.key = ggplot2::element_blank(),
+      legend.spacing.y = grid::unit(
+        0.25,
+        "cm"
+      ),
+      plot.margin = ggplot2::margin(
+        t = 15,
+        r = 25,
+        b = 15,
+        l = 25
+      )
+    )
+}
 
 #' Animate Piper Diagrams
 #'
-#' Creates a frame-by-frame Piper diagram animation through time.
+#' Creates an animated Piper diagram showing changes
+#' in hydrochemical composition through sampling events.
 #'
-#' @param df An `env_schema` object.
+#' Static and animated diagrams share the same plotting
+#' framework, chemical labels, and point aesthetics.
+#'
+#' @param df An env_schema object.
+#' @param grid_interval Percentage grid spacing.
 #'
 #' @inheritDotParams piper_plot
+#'
+#' @return A gganimate plot object.
 #'
 #' @export
 piper_animate <- function(
@@ -2639,48 +3868,63 @@ piper_animate <- function(
     "sodium",
     "potassium"
   ),
-  x_anion = c(
-    "chloride",
-    "fluoride"
-  ),
+  x_anion = "chloride",
   y_anion = "bicarbonate",
   z_anion = "sulfate",
+  facies_labels = c("none", "unique", "all"),
+  facies_threshold = 50,
+  facies_label_size = 2.5,
   scale_analyte = NULL,
-  group_col = NULL,
+  color_col = NULL,
+  shape_col = NULL,
+  grid_interval = 20,
   alpha = 0.7,
   point_size = 3,
+  max_point_size = 8,
   label_size = 3,
-  x_cation_label = "Ca",
-  y_cation_label = "Mg",
-  z_cation_label = "Na + K",
-  x_anion_label = "Cl + F",
-  y_anion_label = "HCO[3] + CO[3]",
-  z_anion_label = "SO4",
-  x_z_anion_label = "SO4 + Cl + F",
-  x_y_cation_label = "Ca + Mg",
+  percentage_label_size = 2.5,
+  x_cation_label = "Ca^{\"2+\"}",
+  y_cation_label = "Mg^{\"2+\"}",
+  z_cation_label = "Na^{\"+\"} + K^{\"+\"}",
+  x_anion_label = "Cl^{\"-\"}",
+  y_anion_label = "HCO[3]^{\"-\"}",
+  z_anion_label = "SO[4]^{\"2-\"}",
+  x_z_anion_label = "SO[4]^{\"2-\"} + Cl^{\"-\"}",
+  x_y_cation_label = "Ca^{\"2+\"} + Mg^{\"2+\"}",
   title = NULL
 ) {
+  validate_env_schema(df)
+
   sample_date_col <- sample_date_var(df)
 
-  piper_df <- piper_data(
-    df,
+  piper_df <- .prepare_piper_plot_data(
+    df = df,
     x_cation = x_cation,
     y_cation = y_cation,
     z_cation = z_cation,
     x_anion = x_anion,
     y_anion = y_anion,
     z_anion = z_anion,
-    scale_analyte = scale_analyte
+    scale_analyte = scale_analyte,
+    color_col = color_col,
+    shape_col = shape_col
   )
 
   p <- .build_piper_base(
     piper_df = piper_df,
     location_col = location_var(df),
-    group_col = group_col,
-    scale_col = scale_analyte,
+    color_col = color_col,
+    shape_col = shape_col,
+    scale_analyte = scale_analyte,
+    grid_interval = grid_interval,
+    facies_labels = facies_labels,
+    facies_threshold = facies_threshold,
+    facies_label_size = facies_label_size,
     alpha = alpha,
     point_size = point_size,
+    max_point_size = max_point_size,
     label_size = label_size,
+    percentage_label_size = percentage_label_size,
     x_cation_label = x_cation_label,
     y_cation_label = y_cation_label,
     z_cation_label = z_cation_label,
@@ -2694,281 +3938,81 @@ piper_animate <- function(
 
   p +
     gganimate::transition_states(
-      states = !!rlang::sym(sample_date_col)
+      states = !!rlang::sym(sample_date_col),
+      transition_length = 0,
+      state_length = 1,
+      wrap = FALSE
     ) +
-    labs(
+    ggplot2::labs(
       subtitle = "Sample Date: {closest_state}"
     )
 }
 
-#' Function to create base Piper plot
+#' Create Piper Diagram Base Plot
+#'
+#' @param grid_interval Percentage grid spacing.
+#' @param percentage_label_size Percentage label size.
+#'
+#' @return A ggplot object.
 #'
 #' @noRd
+.ggplot_piper <- function(
+  grid_interval = 20,
+  percentage_label_size = 2.5
+) {
+  geometry <- .piper_geometry(
+    grid_interval = grid_interval
+  )
 
-.ggplot_piper <- function() {
+  gridlines <- dplyr::bind_rows(
+    geometry$cation_grid,
+    geometry$anion_grid,
+    geometry$diamond_grid
+  )
+
   p <- ggplot2::ggplot() +
 
-    ## left hand ternary plot
-    ggplot2::geom_segment(ggplot2::aes(x = 0, y = 0, xend = 100, yend = 0)) +
-    ggplot2::geom_segment(ggplot2::aes(
-      x = 0,
-      y = 0,
-      xend = 50,
-      yend = 86.603
-    )) +
-    ggplot2::geom_segment(ggplot2::aes(
-      x = 50,
-      y = 86.603,
-      xend = 100,
-      yend = 0
-    )) +
-
-    ## right hand ternary plot
-    ## shifted right by 20 points
-    ggplot2::geom_segment(ggplot2::aes(x = 120, y = 0, xend = 220, yend = 0)) +
-    ggplot2::geom_segment(ggplot2::aes(
-      x = 120,
-      y = 0,
-      xend = 170,
-      yend = 86.603
-    )) +
-    ggplot2::geom_segment(ggplot2::aes(
-      x = 170,
-      y = 86.603,
-      xend = 220,
-      yend = 0
-    )) +
-
-    ## Upper diamond
-    ggplot2::geom_segment(ggplot2::aes(
-      x = 110,
-      y = 190.5266,
-      xend = 60,
-      yend = 103.9236
-    )) +
-    ggplot2::geom_segment(ggplot2::aes(
-      x = 110,
-      y = 190.5266,
-      xend = 160,
-      yend = 103.9236
-    )) +
-    ggplot2::geom_segment(ggplot2::aes(
-      x = 110,
-      y = 17.3206,
-      xend = 160,
-      yend = 103.9236
-    )) +
-    ggplot2::geom_segment(ggplot2::aes(
-      x = 110,
-      y = 17.3206,
-      xend = 60,
-      yend = 103.9236
-    )) +
-
-    ## Add grid lines to the plots
     ggplot2::geom_segment(
-      ggplot2::aes(x = x1, y = y1, yend = y2, xend = x2),
-      data = data.frame(
-        x1 = c(20, 40, 60, 80),
-        x2 = c(10, 20, 30, 40),
-        y1 = c(0, 0, 0, 0),
-        y2 = c(17.3206, 34.6412, 51.9618, 69.2824)
+      data = gridlines,
+      ggplot2::aes(
+        x = x,
+        y = y,
+        xend = xend,
+        yend = yend
       ),
-      linetype = "dashed",
       linewidth = 0.25,
-      colour = "grey50"
-    ) +
-    ggplot2::geom_segment(
-      ggplot2::aes(x = x1, y = y1, yend = y2, xend = x2),
-      data = data.frame(
-        x1 = c(20, 40, 60, 80),
-        x2 = c(60, 70, 80, 90),
-        y1 = c(0, 0, 0, 0),
-        y2 = c(69.2824, 51.9618, 34.6412, 17.3206)
-      ),
       linetype = "dashed",
-      linewidth = 0.25,
-      colour = "grey50"
-    ) +
-    ggplot2::geom_segment(
-      ggplot2::aes(x = x1, y = y1, yend = y2, xend = x2),
-      data = data.frame(
-        x1 = c(10, 20, 30, 40),
-        x2 = c(90, 80, 70, 60),
-        y1 = c(17.3206, 34.6412, 51.9618, 69.2824),
-        y2 = c(17.3206, 34.6412, 51.9618, 69.2824)
-      ),
-      linetype = "dashed",
-      linewidth = 0.25,
-      colour = "grey50"
-    ) +
-    ggplot2::geom_segment(
-      ggplot2::aes(x = x1, y = y1, yend = y2, xend = x2),
-      data = data.frame(
-        x1 = c(140, 160, 180, 200),
-        x2 = c(130, 140, 150, 160),
-        y1 = c(0, 0, 0, 0),
-        y2 = c(17.3206, 34.6412, 51.9618, 69.2824)
-      ),
-      linetype = "dashed",
-      linewidth = 0.25,
-      colour = "grey50"
-    ) +
-    ggplot2::geom_segment(
-      ggplot2::aes(x = x1, y = y1, yend = y2, xend = x2),
-      data = data.frame(
-        x1 = c(140, 160, 180, 200),
-        x2 = c(180, 190, 200, 210),
-        y1 = c(0, 0, 0, 0),
-        y2 = c(69.2824, 51.9618, 34.6412, 17.3206)
-      ),
-      linetype = "dashed",
-      linewidth = 0.25,
-      colour = "grey50"
-    ) +
-    ggplot2::geom_segment(
-      ggplot2::aes(x = x1, y = y1, yend = y2, xend = x2),
-      data = data.frame(
-        x1 = c(130, 140, 150, 160),
-        x2 = c(210, 200, 190, 180),
-        y1 = c(17.3206, 34.6412, 51.9618, 69.2824),
-        y2 = c(17.3206, 34.6412, 51.9618, 69.2824)
-      ),
-      linetype = "dashed",
-      linewidth = 0.25,
-      colour = "grey50"
-    ) +
-    ggplot2::geom_segment(
-      ggplot2::aes(x = x1, y = y1, yend = y2, xend = x2),
-      data = data.frame(
-        x1 = c(100, 90, 80, 70),
-        y1 = c(34.6412, 51.9618, 69.2824, 86.603),
-        x2 = c(150, 140, 130, 120),
-        y2 = c(121.2442, 138.5648, 155.8854, 173.2060)
-      ),
-      linetype = "dashed",
-      linewidth = 0.25,
-      colour = "grey50"
-    ) +
-    ggplot2::geom_segment(
-      ggplot2::aes(x = x1, y = y1, yend = y2, xend = x2),
-      data = data.frame(
-        x1 = c(70, 80, 90, 100),
-        y1 = c(121.2442, 138.5648, 155.8854, 173.2060),
-        x2 = c(120, 130, 140, 150),
-        y2 = c(34.6412, 51.9618, 69.2824, 86.603)
-      ),
-      linetype = "dashed",
-      linewidth = 0.25,
-      colour = "grey50"
+      colour = "grey75",
+      inherit.aes = FALSE
     ) +
 
-    # add the grid labels
-    # X Cation
-    ggplot2::geom_text(
+    ggplot2::geom_segment(
+      data = geometry$boundaries,
       ggplot2::aes(
-        x = c(20, 40, 60, 80),
-        y = c(-5, -5, -5, -5),
-        label = c(80, 60, 40, 20)
+        x = x,
+        y = y,
+        xend = xend,
+        yend = yend
       ),
-      size = 2.5
+      linewidth = 0.5,
+      colour = "grey20",
+      inherit.aes = FALSE
     ) +
-    # Y Cation
-    ggplot2::geom_text(
-      ggplot2::aes(
-        x = c(35, 25, 15, 5),
-        y = c(69.2824, 51.9618, 34.6412, 17.3206),
-        label = c(80, 60, 40, 20)
-      ),
-      size = 2.5
-    ) +
-    # Z Cation
-    ggplot2::geom_text(
-      ggplot2::aes(
-        x = c(95, 85, 75, 65),
-        y = c(17.3206, 34.6412, 51.9618, 69.2824),
-        label = c(80, 60, 40, 20)
-      ),
-      size = 2.5
-    ) +
-    ggplot2::coord_equal(ratio = 1) +
 
-    # Y Anion
-    ggplot2::geom_text(
-      ggplot2::aes(
-        x = c(155, 145, 135, 125),
-        y = c(69.2824, 51.9618, 34.6412, 17.3206),
-        label = c(20, 40, 60, 80)
-      ),
-      size = 2.5
+    ggplot2::coord_equal(
+      ratio = 1,
+      clip = "off"
     ) +
-    # Z Anion
-    ggplot2::geom_text(
-      ggplot2::aes(
-        x = c(215, 205, 195, 185),
-        y = c(17.3206, 34.6412, 51.9618, 69.2824),
-        label = c(20, 40, 60, 80)
-      ),
-      size = 2.5
-    ) +
-    # X Anion
-    ggplot2::geom_text(
-      ggplot2::aes(
-        x = c(140, 160, 180, 200),
-        y = c(-5, -5, -5, -5),
-        label = c(20, 40, 60, 80)
-      ),
-      size = 2.5
-    ) +
-    # left lower diamond
-    ggplot2::geom_text(
-      ggplot2::aes(
-        x = c(95, 85, 75, 65),
-        y = c(34.6412, 51.9618, 69.2824, 86.603),
-        label = c(80, 60, 40, 20)
-      ),
-      size = 2.5
-    ) +
-    # right upper diamond
-    ggplot2::geom_text(
-      ggplot2::aes(
-        x = c(155, 145, 135, 125),
-        y = c(121.2442, 138.5648, 155.8854, 173.2060),
-        label = c(20, 40, 60, 80)
-      ),
-      size = 2.5
-    ) +
-    # left upper diamond
-    ggplot2::geom_text(
-      ggplot2::aes(
-        x = c(65, 75, 85, 95),
-        y = c(121.2442, 138.5648, 155.8854, 173.2060),
-        label = c(20, 40, 60, 80)
-      ),
-      size = 2.5
-    ) +
-    # right lower diamond
-    ggplot2::geom_text(
-      ggplot2::aes(
-        x = c(125, 135, 145, 155),
-        y = c(34.6412, 51.9618, 69.2824, 86.603),
-        label = c(80, 60, 40, 20)
-      ),
-      size = 2.5
-    ) +
-    ggplot2::theme_bw() +
-    ggplot2::theme(
-      panel.grid.major = ggplot2::element_blank(),
-      panel.grid.minor = ggplot2::element_blank(),
-      panel.border = ggplot2::element_blank(),
-      axis.ticks = ggplot2::element_blank(),
-      axis.text.x = ggplot2::element_blank(),
-      axis.text.y = ggplot2::element_blank(),
-      axis.title.x = ggplot2::element_blank(),
-      axis.title.y = ggplot2::element_blank()
-    )
 
-  return(p)
+    .theme_piper()
+
+  p <- .add_piper_percentage_labels(
+    plot = p,
+    grid_interval = grid_interval,
+    size = percentage_label_size
+  )
+
+  p
 }
 
 #' Schoeller Diagram
@@ -3144,6 +4188,59 @@ schoeller_plot.env_schema <- function(
   p
 }
 
+#' Prepare Schoeller Line Groups
+#'
+#' Splits each Schoeller profile into contiguous
+#' runs of valid, positive concentrations.
+#'
+#' @noRd
+.prepare_schoeller_line_groups <- function(
+  df,
+  location_col,
+  sample_date_col
+) {
+  axis_levels <- c(
+    "Ca",
+    "Mg",
+    "Na + K",
+    "Cl",
+    "SO4",
+    "Alk"
+  )
+
+  df |>
+    dplyr::mutate(
+      schoeller_axis = factor(
+        as.character(schoeller_axis),
+        levels = axis_levels,
+        ordered = TRUE
+      ),
+      .schoeller_plot_result = dplyr::if_else(
+        is.finite(analysis_result) &
+          analysis_result > 0,
+        analysis_result,
+        NA_real_
+      )
+    ) |>
+    dplyr::group_by(
+      dplyr::across(
+        dplyr::all_of(
+          c(location_col, sample_date_col)
+        )
+      )
+    ) |>
+    dplyr::arrange(
+      schoeller_axis,
+      .by_group = TRUE
+    ) |>
+    dplyr::mutate(
+      .schoeller_run = cumsum(
+        is.na(.schoeller_plot_result)
+      )
+    ) |>
+    dplyr::ungroup()
+}
+
 #' @export
 schoeller_animate <- function(
   df,
@@ -3201,12 +4298,23 @@ schoeller_animate <- function(
     location_col
   }
 
+  df_plot <- .prepare_schoeller_line_groups(
+    df = df_plot,
+    location_col = location_col,
+    sample_date_col = sample_date_col
+  )
+
   ggplot2::ggplot(
     df_plot,
     ggplot2::aes(
       x = schoeller_axis,
-      y = analysis_result,
-      group = .data[[group_col]],
+      y = .schoeller_plot_result,
+      group = interaction(
+        .data[[location_col]],
+        .data[[sample_date_col]],
+        .schoeller_run,
+        drop = TRUE
+      ),
       colour = factor(
         .data[[group_col]]
       )
@@ -3214,9 +4322,14 @@ schoeller_animate <- function(
   ) +
 
     ggplot2::geom_line(
-      linewidth = linewidth
+      linewidth = linewidth,
+      na.rm = TRUE
     ) +
-
+    ggplot2::geom_point(
+      size = 1.5,
+      na.rm = TRUE,
+      show.legend = FALSE
+    ) +
     ggplot2::scale_y_log10(
       labels = scales::label_number()
     ) +
@@ -3410,6 +4523,7 @@ stiff_plot.env_schema <- function(
   facet_var = NULL,
   stiff_limit = NULL,
   stiff_breaks = 1,
+  ncol = 3,
   lines = FALSE,
   title = NULL,
   ...
@@ -3480,6 +4594,25 @@ stiff_plot.env_schema <- function(
     return(NULL)
   }
 
+  if (is.null(stiff_limit)) {
+    all_stiff <- stiff_data(
+      df,
+      scale_analyte = scale_analyte
+    )
+
+    valid_x <- abs(all_stiff$stiff_x)
+
+    valid_x <- valid_x[
+      is.finite(valid_x)
+    ]
+
+    stiff_limit <- if (length(valid_x) == 0L) {
+      1
+    } else {
+      max(1, ceiling(max(valid_x)))
+    }
+  }
+
   plots <- split(
     df,
     df[[group_var]]
@@ -3496,6 +4629,7 @@ stiff_plot.env_schema <- function(
         stiff_limit = stiff_limit,
         stiff_breaks = stiff_breaks,
         lines = lines,
+        ncol = ncol,
         title = title
       )
     )
@@ -3528,6 +4662,7 @@ stiff_plot.env_schema <- function(
   lines,
   stiff_limit,
   stiff_breaks,
+  ncol,
   title
 ) {
   stiff_data <- df |>
@@ -3554,7 +4689,8 @@ stiff_plot.env_schema <- function(
     title = title,
     scale_analyte = scale_analyte,
     stiff_limit = stiff_limit,
-    stiff_breaks = stiff_breaks
+    stiff_breaks = stiff_breaks,
+    ncol = ncol
   )
 }
 
@@ -3573,7 +4709,8 @@ stiff_plot.env_schema <- function(
   title,
   scale_analyte,
   stiff_limit,
-  stiff_breaks
+  stiff_breaks,
+  ncol = 3
 ) {
   plot_title <- if (is.null(title)) {
     as.character(group_name)
@@ -3660,9 +4797,7 @@ stiff_plot.env_schema <- function(
       ion,
       label_side,
       stiff_y
-    )
-
-  label_data <- label_data |>
+    ) |>
     dplyr::mutate(
       label_x = dplyr::if_else(
         label_side == "left",
@@ -3710,15 +4845,16 @@ stiff_plot.env_schema <- function(
     p +
       ggplot2::facet_wrap(
         stats::reformulate(facet_var),
-        scales = "fixed"
+        scales = "fixed",
+        ncol = ncol
       ) +
-      ggplot2::coord_equal(
+      ggplot2::coord_cartesian(
         clip = "off"
       ) +
       ggplot2::scale_x_continuous(
         limits = c(
-          -stiff_limit * 1.10,
-          stiff_limit * 1.10
+          -stiff_limit * 1.25,
+          stiff_limit * 1.25
         ),
         breaks = seq(
           -stiff_limit,
@@ -3749,6 +4885,22 @@ stiff_plot.env_schema <- function(
         axis.text.y = ggplot2::element_blank(),
         panel.border = ggplot2::element_blank(),
         axis.title.y = ggplot2::element_blank()
+      ) +
+      ggplot2::theme(
+        strip.text = ggplot2::element_text(
+          size = 9,
+          face = "bold"
+        ),
+        panel.spacing = grid::unit(
+          0.6,
+          "lines"
+        ),
+        plot.margin = ggplot2::margin(
+          10,
+          20,
+          10,
+          20
+        )
       )
   )
 }
@@ -3886,7 +5038,13 @@ durov_plot.data.frame <- function(
 #' @export
 durov_plot.env_schema <- function(
   df,
-  title = NULL,
+  show_grid = TRUE,
+  grid_interval = 20,
+  show_field_numbers = FALSE,
+  show_percentage_labels = FALSE,
+  percentage_label_size = 2.5,
+  point_size = 3,
+  title = "Groundwater Hydrochemical Composition",
   ...
 ) {
   validate_env_schema(df)
@@ -3904,25 +5062,26 @@ durov_plot.env_schema <- function(
 
   framework <- .durov_framework()
 
-  legend_text <- paste(
-    c(
-      "Durov Field Interpretation",
-      "",
-      paste0(
-        .durov_field_legend()$field,
-        ": ",
-        .durov_field_legend()$interpretation
-      )
-    ),
-    collapse = "\n"
-  )
+  # legend_text <- paste(
+  #   c(
+  #     "Durov Field Interpretation",
+  #     "",
+  #     paste0(
+  #       .durov_field_legend()$field,
+  #       ": ",
+  #       .durov_field_legend()$interpretation
+  #     )
+  #   ),
+  #   collapse = "\n"
+  # )
 
-  ggplot2::ggplot() +
+  p <- ggplot2::ggplot()
 
-    # -------------------------------------------------
-    # CATION TRIANGLE
-    # -------------------------------------------------
+  # -------------------------------------------------
+  # CATION TRIANGLE
+  # -------------------------------------------------
 
+  p <- p +
     ggplot2::geom_path(
       data = framework$cation_triangle,
       ggplot2::aes(
@@ -3938,27 +5097,31 @@ durov_plot.env_schema <- function(
         cation_y,
         colour = .data[[location_col]]
       ),
+      size = point_size,
       show.legend = FALSE
     ) +
     ggplot2::annotate(
       "text",
-      x = 0,
-      y = -5,
-      label = "Ca"
+      x = 105,
+      y = -8,
+      label = "Ca^{\"2+\"}",
+      parse = TRUE
     ) +
 
     ggplot2::annotate(
       "text",
-      x = 100,
-      y = -5,
-      label = "Na + K"
+      x = 90,
+      y = 108,
+      label = "Mg^{\"2+\"}",
+      parse = TRUE
     ) +
 
     ggplot2::annotate(
       "text",
-      x = 50,
-      y = 90,
-      label = "Mg"
+      x = 100 - 50 * sqrt(3) - 10,
+      y = 50,
+      label = "Na^{\"+\"} + K^{\"+\"}",
+      parse = TRUE
     ) +
 
     # -------------------------------------------------
@@ -3980,31 +5143,31 @@ durov_plot.env_schema <- function(
         anion_y,
         colour = .data[[location_col]]
       ),
+      size = point_size,
       show.legend = FALSE
     ) +
     ggplot2::annotate(
       "text",
-      x = 120,
-      y = -5,
-      label = expression(
-        HCO[3]
-      )
+      x = 110,
+      y = 108,
+      label = "HCO[3]^{\"-\"}",
+      parse = TRUE
     ) +
 
     ggplot2::annotate(
       "text",
-      x = 220,
-      y = -5,
-      label = "Cl"
+      x = 205,
+      y = 108,
+      label = "SO[4]^{\"2-\"}",
+      parse = TRUE
     ) +
 
     ggplot2::annotate(
       "text",
-      x = 170,
-      y = 90,
-      label = expression(
-        SO[4]
-      )
+      x = 150,
+      y = 100 + 50 * sqrt(3) + 8,
+      label = "Cl^{\"-\"}",
+      parse = TRUE
     ) +
 
     # -------------------------------------------------
@@ -4017,32 +5180,38 @@ durov_plot.env_schema <- function(
         x,
         y
       )
-    ) +
+    )
 
-    ggplot2::geom_segment(
-      data = framework$square_grid_v,
-      ggplot2::aes(
-        x = x,
-        xend = xend,
-        y = y,
-        yend = yend
-      ),
-      linetype = 2,
-      linewidth = 0.25
-    ) +
+  if (isTRUE(show_grid)) {
+    p <- p +
+      ggplot2::geom_segment(
+        data = framework$square_grid_v,
+        ggplot2::aes(
+          x = x,
+          xend = xend,
+          y = y,
+          yend = yend
+        ),
+        linetype = "dashed",
+        linewidth = 0.25,
+        inherit.aes = FALSE
+      ) +
 
-    ggplot2::geom_segment(
-      data = framework$square_grid_h,
-      ggplot2::aes(
-        x = x,
-        xend = xend,
-        y = y,
-        yend = yend
-      ),
-      linetype = 2,
-      linewidth = 0.25
-    ) +
+      ggplot2::geom_segment(
+        data = framework$square_grid_h,
+        ggplot2::aes(
+          x = x,
+          xend = xend,
+          y = y,
+          yend = yend
+        ),
+        linetype = "dashed",
+        linewidth = 0.25,
+        inherit.aes = FALSE
+      )
+  }
 
+  p <- p +
     ggplot2::geom_point(
       data = plot_df,
       ggplot2::aes(
@@ -4050,39 +5219,15 @@ durov_plot.env_schema <- function(
         durov_y_plot,
         colour = .data[[location_col]]
       ),
-      size = 2
+      size = point_size
     ) +
 
-    ggplot2::coord_equal(
-      xlim = c(-10, 230),
-      ylim = c(-10, 210),
-      expand = FALSE,
-      clip = "off"
-    ) +
-
-    ggplot2::theme_bw() +
-
-    ggplot2::annotate(
-      "text",
-      x = 110,
-      y = 95,
-      label = "Na + K (% of cations)"
-    ) +
-
-    ggplot2::annotate(
-      "text",
-      x = 50,
-      y = 150,
-      label = expression(
-        HCO[3] + SO[4]
-      ),
-      angle = 90
-    ) +
+    ggplot2::theme_void() +
 
     ggplot2::labs(
       title = title,
-      colour = NULL,
-      caption = legend_text
+      colour = NULL
+      # caption = legend_text
     ) +
 
     ggplot2::theme(
@@ -4100,102 +5245,433 @@ durov_plot.env_schema <- function(
           t = 10
         )
       )
+    )
+
+  if (isTRUE(show_field_numbers)) {
+    p <- p +
+      ggplot2::geom_text(
+        data = framework$field_labels,
+        ggplot2::aes(
+          x,
+          y,
+          label = label
+        ),
+        size = 3,
+        colour = "grey40",
+        inherit.aes = FALSE
+      )
+  }
+
+  if (isTRUE(show_percentage_labels)) {
+    p <- .add_durov_percentage_labels(
+      plot = p,
+      grid_interval = grid_interval,
+      size = percentage_label_size
+    )
+  }
+
+  p <- .add_durov_square_labels(p)
+
+  p +
+    ggplot2::coord_equal(
+      xlim = c(0, 215),
+      ylim = c(-15, 200),
+      expand = FALSE,
+      clip = "off"
     ) +
-    ggplot2::geom_text(
-      data = framework$field_labels,
-      ggplot2::aes(
-        x,
-        y,
-        label = label
-      ),
-      size = 3
+    .theme_durov() +
+    ggplot2::labs(
+      title = title,
+      colour = NULL
     ) +
     .scale_color_env()
 }
 
-#' Durov framework
+#' Durov Diagram Framework
+#'
+#' Generates the cation triangle, anion triangle,
+#' central projection square, and nine-field grid.
 #'
 #' @noRd
 .durov_framework <- function() {
-  h <- sqrt(3) / 2 * 100
+  h <- 50 * sqrt(3)
+
+  square_x <- 100
+  square_y <- 0
+
+  square_size <- 100
+
+  cation_triangle <- tibble::tibble(
+    x = c(
+      100,
+      100,
+      100 - h,
+      100
+    ),
+    y = c(
+      0,
+      100,
+      50,
+      0
+    )
+  )
+
+  anion_triangle <- tibble::tibble(
+    x = c(
+      100,
+      200,
+      150,
+      100
+    ),
+    y = c(
+      100,
+      100,
+      100 + h,
+      100
+    )
+  )
+
+  square <- tibble::tibble(
+    x = c(
+      100,
+      200,
+      200,
+      100,
+      100
+    ),
+    y = c(
+      0,
+      0,
+      100,
+      100,
+      0
+    )
+  )
+
+  grid_values <- c(
+    100 / 3,
+    200 / 3
+  )
+
+  square_grid_v <- tibble::tibble(
+    x = square_x + grid_values,
+    xend = square_x + grid_values,
+    y = square_y,
+    yend = square_y + square_size
+  )
+
+  square_grid_h <- tibble::tibble(
+    x = square_x,
+    xend = square_x + square_size,
+    y = square_y + grid_values,
+    yend = square_y + grid_values
+  )
+
+  field_labels <- tidyr::expand_grid(
+    row = 1:3,
+    col = 1:3
+  ) |>
+    dplyr::mutate(
+      label = as.character(
+        (row - 1L) * 3L + col
+      ),
+      x = 100 +
+        (col - 0.5) * 100 / 3,
+      y = 100 -
+        (row - 0.5) * 100 / 3
+    )
 
   list(
-    cation_triangle = tibble::tribble(
-      ~x  , ~y ,
-        0 ,  0 ,
-      100 ,  0 ,
-       50 , h  ,
-        0 ,  0
+    cation_triangle = cation_triangle,
+    anion_triangle = anion_triangle,
+    square = square,
+    square_grid_v = square_grid_v,
+    square_grid_h = square_grid_h,
+    field_labels = field_labels
+  )
+}
+
+#' Generate Durov Percentage Labels
+#'
+#' Generates percentage labels along the exposed edges
+#' of the cation and anion triangles.
+#'
+#' @param interval Percentage interval.
+#' @param offset Perpendicular label offset.
+#'
+#' @return Tibble containing label coordinates.
+#'
+#' @noRd
+.durov_percentage_labels <- function(
+  interval = 20,
+  offset = 6
+) {
+  geometry <- .durov_geometry_spec()
+
+  if (
+    !is.numeric(interval) ||
+      length(interval) != 1L ||
+      !is.finite(interval) ||
+      interval <= 0 ||
+      interval >= 100
+  ) {
+    rlang::abort(
+      "`interval` must be between 0 and 100."
+    )
+  }
+
+  if (
+    !is.numeric(offset) ||
+      length(offset) != 1L ||
+      !is.finite(offset) ||
+      offset < 0
+  ) {
+    rlang::abort(
+      "`offset` must be finite and non-negative."
+    )
+  }
+
+  h <- geometry$triangle_height
+  s <- geometry$square_size
+  x0 <- geometry$square_xmin
+  y0 <- geometry$square_ymin
+  y1 <- geometry$square_ymax
+
+  edges <- tibble::tribble(
+    ~diagram       , ~axis         , ~x1        , ~y1        , ~x2   , ~y2 ,
+    ~reverse_label ,
+
+    "cation"       , "calcium"     ,
+    x0             , y0            , x0 - h     , y0 + s / 2 , TRUE  ,
+
+    "cation"       , "magnesium"   ,
+    x0 - h         , y0 + s / 2    , x0         , y1         , FALSE ,
+
+    "anion"        , "bicarbonate" ,
+    x0             , y1            , x0 + s / 2 , y1 + h     , TRUE  ,
+
+    "anion"        , "sulfate"     ,
+    x0 + s / 2     , y1 + h        , x0 + s     , y1         , FALSE
+  )
+
+  values <- seq(
+    interval,
+    100 - interval,
+    by = interval
+  )
+
+  purrr::pmap_dfr(
+    edges,
+    function(
+      diagram,
+      axis,
+      x1,
+      y1,
+      x2,
+      y2,
+      reverse_label
+    ) {
+      q <- values / 100
+
+      x <- x1 + q * (x2 - x1)
+      y <- y1 + q * (y2 - y1)
+
+      center <- switch(
+        diagram,
+        cation = c(
+          x0 - h / 3,
+          y0 + s / 2
+        ),
+        anion = c(
+          x0 + s / 2,
+          y1 + h / 3
+        )
+      )
+
+      coords <- .offset_piper_label(
+        x = x,
+        y = y,
+        dx = x2 - x1,
+        dy = y2 - y1,
+        center_x = center[1],
+        center_y = center[2],
+        distance = offset
+      )
+
+      tibble::tibble(
+        diagram = diagram,
+        axis = axis,
+        percentage = values,
+        label = paste0(
+          if (reverse_label) {
+            100 - values
+          } else {
+            values
+          },
+          "%"
+        ),
+        x = coords$x,
+        y = coords$y
+      )
+    }
+  )
+}
+
+#' Add Durov Square Axis Labels
+#'
+#' @noRd
+.add_durov_square_labels <- function(plot) {
+  geometry <- .durov_geometry_spec()
+
+  xmid <- (geometry$square_xmin +
+    geometry$square_xmax) /
+    2
+
+  ymid <- (geometry$square_ymin +
+    geometry$square_ymax) /
+    2
+
+  plot +
+    ggplot2::annotate(
+      "text",
+      x = xmid,
+      y = geometry$square_ymin - 12,
+      label = "Anion ternary projection (%)",
+      size = 3
+    ) +
+    ggplot2::annotate(
+      "text",
+      x = geometry$square_xmax + 12,
+      y = ymid,
+      label = "Cation ternary projection (%)",
+      angle = 90,
+      size = 3
+    )
+}
+
+#' Add Durov Percentage Labels
+#'
+#' @noRd
+.add_durov_percentage_labels <- function(
+  plot,
+  grid_interval = 20,
+  size = 2.5
+) {
+  labels <- .durov_percentage_labels(
+    interval = grid_interval
+  )
+
+  plot +
+    ggplot2::geom_text(
+      data = labels,
+      ggplot2::aes(
+        x = x,
+        y = y,
+        label = label
+      ),
+      inherit.aes = FALSE,
+      size = size,
+      colour = "grey40",
+      show.legend = FALSE
+    )
+}
+
+#' Generate Durov Composition Links
+#'
+#' Creates line segments connecting each sample's
+#' ternary compositions to its central-square position.
+#'
+#' These are visual composition links, not conventional
+#' perpendicular Durov projection lines.
+#'
+#' @param df Durov coordinate data.
+#'
+#' @return Tibble containing line-segment coordinates.
+#'
+#' @noRd
+.durov_projection_lines <- function(df) {
+  required <- c(
+    "cation_x",
+    "cation_y",
+    "anion_x",
+    "anion_y",
+    "durov_x_plot",
+    "durov_y_plot"
+  )
+
+  .validate_required_cols(df, required)
+
+  df <- df[
+    stats::complete.cases(df[, required]),
+    ,
+    drop = FALSE
+  ]
+
+  dplyr::bind_rows(
+    tibble::tibble(
+      component = "cation",
+      x = df$cation_x,
+      y = df$cation_y,
+      xend = df$durov_x_plot,
+      yend = df$cation_y
     ),
-
-    anion_triangle = tibble::tribble(
-      ~x  , ~y ,
-      120 ,  0 ,
-      220 ,  0 ,
-      170 , h  ,
-      120 ,  0
-    ),
-
-    square = tibble::tribble(
-      ~x  , ~y      ,
-       60 , h       ,
-      160 , h       ,
-      160 , h + 100 ,
-       60 , h + 100 ,
-       60 , h
-    ),
-
-    square_grid_v = tibble::tribble(
-      ~x  , ~xend , ~y , ~yend   ,
-       85 ,    85 , h  , h + 100 ,
-      110 ,   110 , h  , h + 100 ,
-      135 ,   135 , h  , h + 100
-    ),
-
-    square_grid_h = tibble::tribble(
-      ~x , ~xend , ~y     , ~yend  ,
-      60 ,   160 , h + 25 , h + 25 ,
-      60 ,   160 , h + 50 , h + 50 ,
-      60 ,   160 , h + 75 , h + 75
-    ),
-
-    field_labels = tibble::tribble(
-      ~label , ~x    , ~y       ,
-
-      "1"    ,  72.5 , h + 87.5 ,
-      "2"    ,  97.5 , h + 87.5 ,
-      "3"    , 122.5 , h + 87.5 ,
-
-      "4"    ,  72.5 , h + 62.5 ,
-      "5"    ,  97.5 , h + 62.5 ,
-      "6"    , 122.5 , h + 62.5 ,
-
-      "7"    ,  72.5 , h + 37.5 ,
-      "8"    ,  97.5 , h + 37.5 ,
-      "9"    , 122.5 , h + 37.5
+    tibble::tibble(
+      component = "anion",
+      x = df$anion_x,
+      y = df$anion_y,
+      xend = df$anion_x,
+      yend = df$durov_y_plot
     )
   )
 }
 
+#' Durov Diagram Theme
+#'
+#' @noRd
+.theme_durov <- function(
+  base_size = 11
+) {
+  ggplot2::theme_void(
+    base_size = base_size
+  ) +
+    ggplot2::theme(
+      plot.title = ggplot2::element_text(
+        hjust = 0.5,
+        face = "bold",
+        size = base_size + 3
+      ),
+      legend.position = "right",
+      legend.title = ggplot2::element_text(
+        face = "bold"
+      ),
+      legend.key = ggplot2::element_blank(),
+      plot.margin = ggplot2::margin(
+        15,
+        25,
+        15,
+        25
+      )
+    )
+}
 
 #' Durov field legend
 #'
 #' @noRd
 .durov_field_legend <- function() {
   tibble::tribble(
-    ~field , ~interpretation                          ,
+    ~field , ~interpretation ,
 
-         1 , "Ca-HCO3 facies (recharge waters)"       ,
-         2 , "Mixed Ca-Mg-HCO3 facies"                ,
-         3 , "Na-HCO3 facies"                         ,
+         1 , ""              ,
+         2 , ""              ,
+         3 , ""              ,
 
-         4 , "Ca-Mg-Cl facies"                        ,
-         5 , "Mixed water / no dominant facies"       ,
-         6 , "Na-Cl facies"                           ,
+         4 , ""              ,
+         5 , ""              ,
+         6 , ""              ,
 
-         7 , "Ca-Cl facies"                           ,
-         8 , "Ion exchange influenced waters"         ,
-         9 , "Advanced ion exchange or saline waters"
+         7 , ""              ,
+         8 , ""              ,
+         9 , ""
   )
 }
 
