@@ -197,6 +197,7 @@ read_manages4 <- function(
       NAME,
       LAB_ID,
       LOCATION_ID,
+      STORET_CODE,
       PARAM_NAME,
       SAMPLE_DATE,
       LT_MEASURE,
