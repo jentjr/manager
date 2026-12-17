@@ -421,7 +421,7 @@ plots <- series_plot(
   standards = TRUE
 )
 
-plots[[7]]
+plots[[4]]
 ```
 
 Boxplot example:
@@ -432,7 +432,7 @@ plots <- boxplot(
   standards = TRUE
 )
 
-plots[[7]]
+plots[[4]]
 ```
 
 # Animation Framework

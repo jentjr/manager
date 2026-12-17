@@ -8,3 +8,6 @@
 ^codecov\.yml$
 ^packrat/
 ^dev$
+^\.github$
+^README\.Rmd$
+^data-raw$

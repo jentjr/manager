@@ -745,7 +745,7 @@ series_plot.env_schema <- function(
   trend_label,
   trend_label_sig_only,
   trend_conf_level,
-  censored_method = "cenken"
+  censored_method = "auto"
 ) {
   if (identical(trend, "none")) {
     return(NULL)
@@ -772,7 +772,8 @@ series_plot.env_schema <- function(
       trend_label = trend_label,
       sample_date_col = sample_date_var(df),
       location_col = location_var(df),
-      analyte_col = analyte_var(df)
+      analyte_col = analyte_var(df),
+      conf.level = trend_conf_level
     )
 
     if (
@@ -883,7 +884,8 @@ series_plot.env_schema <- function(
           ymax = upr,
           group = interaction(
             .data[[location_col]],
-            .data[[analyte_col]]
+            .data[[analyte_col]],
+            drop = TRUE
           ),
           fill = .data[[analyte_col]]
         ),
@@ -902,7 +904,8 @@ series_plot.env_schema <- function(
         y = fit,
         group = interaction(
           .data[[location_col]],
-          .data[[analyte_col]]
+          .data[[analyte_col]],
+          drop = TRUE
         ),
         colour = .data[[analyte_col]]
       ),
@@ -3893,6 +3896,12 @@ piper_animate <- function(
   x_y_cation_label = "Ca^{\"2+\"} + Mg^{\"2+\"}",
   title = NULL
 ) {
+  if (!requireNamespace("gganimate", quietly = TRUE)) {
+    stop(
+      "Package 'gganimate' is required for animation.",
+      call. = FALSE
+    )
+  }
   validate_env_schema(df)
 
   sample_date_col <- sample_date_var(df)
@@ -4247,6 +4256,12 @@ schoeller_animate <- function(
   facet_var = NULL,
   ...
 ) {
+  if (!requireNamespace("gganimate", quietly = TRUE)) {
+    stop(
+      "Package 'gganimate' is required for animation.",
+      call. = FALSE
+    )
+  }
   location_col <- location_var(df)
 
   sample_date_col <- sample_date_var(df)
@@ -5752,6 +5767,12 @@ save_animation <- function(
   width = 1200,
   height = 800
 ) {
+  if (!requireNamespace(c("gganimate", "gifski"), quietly = TRUE)) {
+    stop(
+      "Packages 'gganimate' and 'gifski' are required for animation.",
+      call. = FALSE
+    )
+  }
   gganimate::anim_save(
     filename,
     animation = animation,

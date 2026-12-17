@@ -1,7 +1,8 @@
 #==============================================================================
 # Packages
 #==============================================================================
-library(bslib)
+suppressPackageStartupMessages(library(bslib))
+suppressPackageStartupMessages(library(shinyWidgets))
 suppressPackageStartupMessages(library(shiny))
 suppressPackageStartupMessages(library(manager))
 

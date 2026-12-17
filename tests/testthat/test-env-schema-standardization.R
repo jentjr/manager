@@ -407,3 +407,34 @@ test_that("equivalent concentrations standardize identically", {
     out$.analysis_unit[2]
   )
 })
+
+test_that("zero reporting limits do not override valid detection limits", {
+  df <- tibble::tibble(
+    .analysis_result = c(0.2, 0.5),
+    .censored = c(TRUE, TRUE),
+    .reporting_limit = c(0, 0),
+    .quantitation_limit = c(NA_real_, NA_real_),
+    .detection_limit = c(0.2, 0.5)
+  )
+
+  result <- .create_display_metadata(
+    df,
+    env_mapping = list(),
+    display_options = default_display_options()
+  )
+
+  expect_equal(
+    result$.display_threshold,
+    c(0.2, 0.5)
+  )
+
+  expect_equal(
+    result$.display_threshold_type,
+    c("detection_limit", "detection_limit")
+  )
+
+  expect_equal(
+    result$.display_result,
+    c("<0.2", "<0.5")
+  )
+})

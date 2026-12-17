@@ -114,15 +114,8 @@ including:
 }
 
 \examples{
-gw_data |>
+gw |>
   convert_analytes_to_meq()
-
-gw_data |>
-  convert_analytes_to_meq(
-    analyte_col = "analyte",
-    value_col = "result_std",
-    unit_col = "unit_std"
-  )
 
 }
 \seealso{

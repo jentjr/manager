@@ -39,17 +39,10 @@ decisions <- statistical_decision(
 
 decisions |>
   select(
-    percent_censored,
     n_used,
     n_detect,
+    percent_censored,
     censoring_class,
-    distribution_method,
-    trend_method,
-    trend_guidance,
-    censored_method,
-    interval_method,
-    comparison_method,
-    interval_method,
     decision_basis
     )
 
@@ -62,16 +55,13 @@ decisions <- statistical_decision(
 
 decisions |>
   select(
-    percent_censored,
     n_used,
     n_detect,
+    percent_censored,
     censoring_class,
+    decision_basis,
     distribution_method,
-    trend_method,
-    trend_guidance,
-    censored_method,
-    interval_method,
-    comparison_method
+    distribution_config
     )
 
 ## -----------------------------------------------------------------------------
@@ -113,6 +103,17 @@ statistical_decision(
 ) |>
   select(
     distribution_method
+  )
+
+## -----------------------------------------------------------------------------
+statistical_decision(
+  percent_censored = c(5, 35, 75, 95),
+  n_used = c(20,20,20,20),
+  n_detect = c(18,13,5,1)
+) |>
+  select(
+    censoring_class,
+    comparison_method
   )
 
 ## -----------------------------------------------------------------------------

@@ -26,6 +26,7 @@ compare_groups(df, ...)
   analysis_result = "analysis_result",
   default_unit = "default_unit",
   compare = location_id,
+  censored_col = NULL,
   keep_data_object = FALSE,
   ...
 )
@@ -37,6 +38,7 @@ compare_groups(df, ...)
   compare = NULL,
   result_col = NULL,
   censored_col = NULL,
+  method = "auto",
   keep_data_object = FALSE,
   ...
 )
@@ -222,14 +224,6 @@ gw |>
 
 compares locations separately within each analyte.
 
-\preformatted{
-gw |>
-  dplyr::group_by(well_class) |>
-  compare_groups(compare = "location_id")
-}
-
-compares locations separately within each well classification.
-
 Under the default EPA-style guidance profile,
 `compare_groups()` recommends classical ANOVA for low-censored
 datasets and censored-data nonparametric comparison procedures
@@ -316,12 +310,6 @@ kruskal_test(
 
 gw |>
   dplyr::group_by(param_name) |>
-  compare_groups(
-    compare = "location_id"
-  )
-
-gw |>
-  dplyr::group_by(well_class) |>
   compare_groups(
     compare = "location_id"
   )

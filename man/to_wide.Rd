@@ -14,69 +14,55 @@ to_wide(df, ...)
   sample_date = "sample_date",
   param_name = "param_name",
   analysis_result = "analysis_result",
-  lab_id = NULL
+  lab_id = NULL,
+  duplicate = "error"
 )
 
-\method{to_wide}{env_schema}(df, label = TRUE, result = c("analysis", "display"))
+\method{to_wide}{env_schema}(
+  df,
+  label = TRUE,
+  short_name = FALSE,
+  result = c("analysis", "display"),
+  result_col = NULL,
+  include_sample_id = FALSE,
+  duplicate = "error"
+)
 }
 \arguments{
-\item{df}{A data frame or `env_schema` object.}
+\item{df}{A data frame or env_schema object.}
 
-\item{...}{Additional information.}
+\item{...}{Additional arguments.}
 
-\item{location_id}{Location column name.}
+\item{location_id}{Location column.}
 
-\item{sample_date}{Sample date column name.}
+\item{sample_date}{Sample date column.}
 
-\item{param_name}{Analyte column name.}
+\item{param_name}{Analyte column.}
 
-\item{analysis_result}{Analytical result column name.}
+\item{analysis_result}{Result column.}
 
-\item{lab_id}{Optional laboratory identifier column.}
+\item{lab_id}{Optional sample identifier column.}
 
-\item{label}{Use analyte display labels as column names.}
+\item{duplicate}{Duplicate handling strategy.
+Options include: "error", "first", or "last".}
 
-\item{result}{Result representation to use.
-Defaults to `"analysis"`.
+\item{label}{Use analyte display labels.}
 
-\describe{
-  \item{"analysis"}{
-    Uses standardized analytical values stored in
-    `.analysis_result`.
-  }
+\item{short_name}{Use abbreviated analyte labels.}
 
-  \item{"display"}{
-    Uses display-ready reporting values stored in
-    `.display_result`.
-  }
-}}
+\item{result}{Result representation.}
+
+\item{result_col}{Optional result column override.}
+
+\item{include_sample_id}{Include mapped sample identifier.}
 }
 \value{
-A data frame in wide format.
+A tibble in wide format.
 }
 \description{
-Converts environmental monitoring data from long format to
-wide format using analytes as columns.
+Converts environmental monitoring data from long format
+to wide format using analytes as columns.
 }
 \details{
-`to_wide()` is an S3 generic supporting both `data.frame`
-and `env_schema` objects.
-
-
-When `result = "display"`, analyte columns contain
-display-ready character values derived from
-`.display_result`, making them suitable for reporting
-tables and exports.
-
-When `result = "analysis"`, analyte columns contain
-standardized numeric values from `.analysis_result`
-suitable for statistical and geochemical calculations.
+Duplicate analytical results are rejected by default.
 }
-\section{env_schema Method}{
-
-
-For `env_schema` objects, location, sample_date, analyte,
-and result fields are obtained automatically from
-schema mappings.
-}
-

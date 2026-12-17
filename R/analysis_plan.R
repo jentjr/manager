@@ -124,7 +124,7 @@
 #'
 #' @examples
 #' statistical_decision(
-#'   percent_censored = 12,
+#'   percent_censored = 10,
 #'   n_used = 20,
 #'   n_detect = 18
 #' )
@@ -146,12 +146,17 @@ statistical_decision <- function(
   percent_censored,
   n_used,
   n_detect,
-  profile = guidance_options()
+  profile = guidance_options(),
+  validate_consistency = FALSE
 ) {
   .validate_guidance_profile(profile)
 
-  .validate_count_vector(n_used, "n_used")
-  .validate_count_vector(n_detect, "n_detect")
+  .validate_decision_inputs(
+    percent_censored = percent_censored,
+    n_used = n_used,
+    n_detect = n_detect,
+    validate_consistency = validate_consistency
+  )
 
   if (any(n_detect > n_used)) {
     rlang::abort("`n_detect` cannot exceed `n_used`.")
@@ -258,7 +263,14 @@ statistical_decision <- function(
     comparison_method = comparison_method,
 
     decision_basis = dplyr::case_when(
-      is.na(censoring_class) ~ NA_character_,
+      is.na(n_used) ~
+        NA_character_,
+
+      n_used == 0L ~
+        "no_usable_observations",
+
+      is.na(censoring_class) ~
+        NA_character_,
 
       n_used < 4L ~
         "fewer_than_4_observations",
@@ -270,6 +282,21 @@ statistical_decision <- function(
         censoring_class
     )
   ) |>
+    dplyr::relocate(
+      n_used,
+      n_detect,
+      percent_censored,
+      censoring_class,
+      censored_method,
+      decision_basis,
+      distribution_method,
+      distribution_config,
+      comparison_method,
+      interval_method,
+      interval_config,
+      trend_guidance,
+      trend_method
+    ) |>
     structure(
       class = c(
         "statistical_decision",
@@ -467,12 +494,12 @@ derive_decision <- function(df, ...) {
 }
 
 #' @rdname derive_decision
-#'
 #' @export
 derive_decision.data.frame <- function(
   df,
   result_col = NULL,
   censored_col = NULL,
+  profile = guidance_options(),
   ...
 ) {
   columns <- .resolve_analysis_columns(
@@ -484,78 +511,100 @@ derive_decision.data.frame <- function(
   .derive_decision_core(
     df = df,
     result_col = columns$result_col,
-    censored_col = columns$censored_col
+    censored_col = columns$censored_col,
+    profile = profile
   )
 }
 
 #' @rdname derive_decision
-#'
 #' @export
 derive_decision.grouped_df <- function(
   df,
   result_col = NULL,
   censored_col = NULL,
+  profile = guidance_options(),
   ...
 ) {
-  if (is.null(result_col)) {
-    result_col <- if (inherits(df, "env_schema")) {
-      analysis_result_var(df)
-    } else {
-      "analysis_result"
-    }
-  }
-
-  if (is.null(censored_col)) {
-    censored_col <- if (inherits(df, "env_schema")) {
-      censored_var(df)
-    } else {
-      "censored"
-    }
-  }
-
-  out <- dplyr::group_modify(
-    .data = df,
-    .f = ~ .derive_decision_core(
-      df = .x,
-      result_col = result_col,
-      censored_col = censored_col
-    )
+  .derive_decision_grouped(
+    df = df,
+    result_col = result_col,
+    censored_col = censored_col,
+    profile = profile
   )
-
-  out
 }
 
 #' @rdname derive_decision
-#'
-#' @section env_schema Method:
-#'
-#' For `env_schema` objects, censoring metrics are computed using
-#' the standardized analytical fields:
-#'
-#' \itemize{
-#'   \item `.analysis_result`
-#'   \item `.censored`
-#' }
-#'
 #' @export
 derive_decision.env_schema <- function(
   df,
   result_col = NULL,
   censored_col = NULL,
+  profile = guidance_options(),
   ...
 ) {
-  if (is.null(result_col)) {
-    result_col <- analysis_result_var(df)
+  if (dplyr::is_grouped_df(df)) {
+    return(
+      .derive_decision_grouped(
+        df = df,
+        result_col = result_col,
+        censored_col = censored_col,
+        profile = profile
+      )
+    )
   }
 
-  if (is.null(censored_col)) {
-    censored_col <- censored_var(df)
-  }
+  columns <- .resolve_analysis_columns(
+    df,
+    result_col,
+    censored_col
+  )
 
   .derive_decision_core(
     df = df,
+    result_col = columns$result_col,
+    censored_col = columns$censored_col,
+    profile = profile
+  )
+}
+
+#' @rdname derive_decision
+#' @export
+derive_decision.grouped_env_schema <- function(
+  df,
+  result_col = NULL,
+  censored_col = NULL,
+  profile = guidance_options(),
+  ...
+) {
+  .derive_decision_grouped(
+    df = df,
+    result_col = result_col,
+    censored_col = censored_col,
+    profile = profile
+  )
+}
+
+#' @keywords internal
+.derive_decision_grouped <- function(
+  df,
+  result_col = NULL,
+  censored_col = NULL,
+  profile = guidance_options()
+) {
+  columns <- .resolve_analysis_columns(
+    df = df,
     result_col = result_col,
     censored_col = censored_col
+  )
+
+  dplyr::group_modify(
+    df,
+    ~ .derive_decision_core(
+      df = .x,
+      result_col = columns$result_col,
+      censored_col = columns$censored_col,
+      profile = profile
+    )
   )
 }
 
@@ -563,37 +612,27 @@ derive_decision.env_schema <- function(
 .derive_decision_core <- function(
   df,
   result_col,
-  censored_col
+  censored_col,
+  profile = guidance_options()
 ) {
-  required_cols <- c(
-    result_col,
-    censored_col
-  )
-
-  missing_cols <- setdiff(
-    required_cols,
-    names(df)
-  )
-
-  if (length(missing_cols) > 0) {
-    rlang::abort(
-      paste(
-        "Missing required columns:",
-        paste(missing_cols, collapse = ", ")
-      )
-    )
-  }
-
-  metrics <- .compute_decision_metrics(
+  columns <- .resolve_analysis_columns(
     df = df,
     result_col = result_col,
     censored_col = censored_col
   )
 
+  metrics <- .compute_decision_metrics(
+    df = df,
+    result_col = columns$result_col,
+    censored_col = columns$censored_col
+  )
+
   statistical_decision(
     percent_censored = metrics$percent_censored,
     n_used = metrics$n_used,
-    n_detect = metrics$n_detect
+    n_detect = metrics$n_detect,
+    profile = profile,
+    validate_consistency = TRUE
   )
 }
 
@@ -888,6 +927,8 @@ validate_analysis_plan <- function(plan) {
     rlang::abort("`plan` must be a list.")
   }
 
+  .validate_guidance_profile(plan$guidance)
+
   required <- c(
     "objective",
     "response",
@@ -1100,89 +1141,154 @@ validate_analysis_data <- function(data, plan) {
   data
 }
 
-
-#' Select a statistical method
+#' Select a Statistical Method
 #'
-#' @param data Validated analysis data.
-#' @param plan A statistical_analysis_plan object.
-#' @param allow_override Whether an explicitly supplied method may override
-#'   the recommendation.
+#' Selects a statistical method using the active
+#' analysis plan and statistical decision guidance.
 #'
-#' @return A list with selected method, decision basis, diagnostics, and
-#'   configuration.
+#' The recommended method is preserved when an
+#' explicit analyst override is supplied.
+#'
+#' @param data Analysis data.
+#' @param plan Statistical analysis plan.
+#' @param allow_override Whether explicit method
+#'   overrides are permitted.
+#'
+#' @return A list containing method-selection
+#'   metadata, decision metrics, and configuration.
+#'
 #' @export
 select_statistical_method <- function(
   data,
   plan,
   allow_override = TRUE
 ) {
-  data <- validate_analysis_data(data, plan)
+  validate_analysis_plan(plan)
 
-  response_col <- plan$response
-  censored_col <- plan$censored
+  data <- validate_analysis_data(
+    data,
+    plan
+  )
 
-  if (inherits(data, "env_schema")) {
-    if (identical(response_col, ".analysis_result")) {
-      response_col <- analysis_result_var(data)
+  columns <- .resolve_analysis_columns(
+    df = data,
+    result_col = if (
+      inherits(data, "env_schema") &&
+        identical(plan$response, ".analysis_result")
+    ) {
+      analysis_result_var(data)
+    } else {
+      plan$response
+    },
+    censored_col = if (
+      inherits(data, "env_schema") &&
+        identical(plan$censored, ".censored")
+    ) {
+      censored_var(data)
+    } else {
+      plan$censored
     }
-
-    if (identical(censored_col, ".censored")) {
-      censored_col <- censored_var(data)
-    }
-  }
+  )
 
   metrics <- .compute_decision_metrics(
     df = data,
-    result_col = response_col,
-    censored_col = censored_col
+    result_col = columns$result_col,
+    censored_col = columns$censored_col
   )
-
-  n_used <- metrics$n_used
-  n_detect <- metrics$n_detect
-  percent_censored <- metrics$percent_censored
 
   decision <- statistical_decision(
     percent_censored = metrics$percent_censored,
     n_used = metrics$n_used,
     n_detect = metrics$n_detect,
-    profile = plan$guidance
+    profile = plan$guidance,
+    validate_consistency = TRUE
   )
 
-  recommendation <- decision$censoring_class[[1]]
-  decision_basis <- decision$decision_basis[[1]]
-
-  method <- .recommended_method(
+  recommended_method <- .recommended_method(
     objective = plan$objective,
     decision = decision,
     plan = plan
   )
 
-  if (!is.null(plan$method)) {
-    if (!allow_override) {
-      rlang::abort(
-        "An explicit method was supplied, but method overrides are disabled."
-      )
-    }
+  override_applied <- !is.null(
+    plan$method
+  )
 
-    method <- plan$method
-    decision_basis <- "pre_specified_in_analysis_plan"
+  if (
+    override_applied &&
+      !isTRUE(allow_override)
+  ) {
+    rlang::abort(
+      paste(
+        "An explicit method was supplied,",
+        "but method overrides are disabled."
+      )
+    )
   }
 
+  selected_method <- if (override_applied) {
+    plan$method
+  } else {
+    recommended_method
+  }
+
+  selection_source <- if (override_applied) {
+    "analysis_plan"
+  } else {
+    "statistical_guidance"
+  }
+
+  decision_basis <- if (override_applied) {
+    "pre_specified_in_analysis_plan"
+  } else {
+    decision$decision_basis[[1L]]
+  }
+
+  eligibility <- .evaluate_method_eligibility(
+    method = selected_method,
+    metrics = metrics
+  )
+
   list(
-    method = method,
+    method = selected_method,
+
+    recommended_method = recommended_method,
+    selected_method = selected_method,
+
+    selection_source = selection_source,
+    override_applied = override_applied,
+
     objective = plan$objective,
-    censoring_class = recommendation,
-    n_used = n_used,
-    n_detect = n_detect,
-    percent_censored = percent_censored,
+
+    censoring_class = decision$censoring_class[[1L]],
+
+    n_used = metrics$n_used,
+    n_detect = metrics$n_detect,
+    n_censored = metrics$n_censored,
+    percent_censored = metrics$percent_censored,
+
     decision_basis = decision_basis,
-    comparison_method = decision$comparison_method[[1]],
-    distribution_config = decision$distribution_config[[1]],
-    interval_config = decision$interval_config[[1]],
+
+    guidance_basis = decision$decision_basis[[1L]],
+
+    comparison_method = decision$comparison_method[[1L]],
+
+    distribution_config = decision$distribution_config[[1L]],
+
+    interval_config = decision$interval_config[[1L]],
+
+    result_col = columns$result_col,
+    censored_col = columns$censored_col,
+
     alpha = plan$alpha,
     confidence_level = plan$confidence_level,
+
     guidance = plan$guidance,
-    parameters = plan$parameters
+    parameters = plan$parameters,
+
+    eligibility = eligibility,
+    eligible = eligibility$eligible,
+    eligibility_reasons = eligibility$reasons
   )
 }
 
@@ -1267,6 +1373,18 @@ run_analysis <- function(
 
   method <- selection$method
   handler <- handlers[[method]]
+
+  if (!isTRUE(selection$eligible)) {
+    rlang::abort(
+      c(
+        "The selected statistical method failed eligibility checks.",
+        "i" = paste(
+          selection$eligibility_reasons,
+          collapse = "; "
+        )
+      )
+    )
+  }
 
   if (is.null(handler)) {
     rlang::abort(
@@ -1419,13 +1537,14 @@ handle_descriptive_only <- function(
   if (
     !is.numeric(thresholds) ||
       length(thresholds) != 3L ||
-      anyNA(thresholds) ||
+      any(!is.finite(thresholds)) ||
       any(thresholds < 0 | thresholds > 100) ||
-      is.unsorted(thresholds, strictly = TRUE)
+      any(diff(thresholds) <= 0)
   ) {
     rlang::abort(
-      paste0(
-        "Guidance thresholds must be three strictly increasing ",
+      paste(
+        "Guidance thresholds must be three",
+        "finite, strictly increasing",
         "percentages between 0 and 100."
       )
     )
@@ -1484,11 +1603,14 @@ handle_descriptive_only <- function(
   n_used
 ) {
   dplyr::case_when(
-    is.na(censoring_class) ~
+    is.na(n_used) ~
       NA_character_,
 
     n_used < 5L ~
       "insufficient_data",
+
+    is.na(censoring_class) ~
+      NA_character_,
 
     censoring_class == "all_nondetect" ~
       "insufficient_data",
@@ -1514,11 +1636,14 @@ handle_descriptive_only <- function(
   n_used
 ) {
   dplyr::case_when(
-    is.na(censoring_class) ~
+    is.na(n_used) ~
       NA_character_,
 
     n_used < 5L ~
       "insufficient_data",
+
+    is.na(censoring_class) ~
+      NA_character_,
 
     censoring_class == "all_nondetect" ~
       "insufficient_data",
@@ -1542,11 +1667,12 @@ handle_descriptive_only <- function(
   n_used
 ) {
   dplyr::case_when(
-    is.na(censoring_class) ~ NA_character_,
     is.na(n_used) ~ NA_character_,
 
     n_used < 4L ~
       "insufficient_data",
+
+    is.na(censoring_class) ~ NA_character_,
 
     censoring_class == "all_nondetect" ~
       "descriptive_only",
@@ -1604,11 +1730,12 @@ handle_descriptive_only <- function(
   n_used
 ) {
   dplyr::case_when(
-    is.na(censoring_class) ~ NA_character_,
     is.na(n_used) ~ NA_character_,
 
     n_used < 4L ~
       "insufficient_data",
+
+    is.na(censoring_class) ~ NA_character_,
 
     censoring_class == "all_nondetect" ~
       "descriptive_only",
@@ -1668,14 +1795,12 @@ handle_descriptive_only <- function(
   n_detect
 ) {
   dplyr::case_when(
-    is.na(censoring_class) ~ NA_character_,
-
     is.na(n_used) ~ NA_character_,
-
-    is.na(n_detect) ~ NA_character_,
 
     n_used < 4L ~
       "insufficient_data",
+
+    is.na(censoring_class) ~ NA_character_,
 
     n_detect < 4L ~
       "insufficient_data",
@@ -1702,6 +1827,8 @@ handle_descriptive_only <- function(
   )
 }
 
+#' Compute statistical decision metrics
+#'
 #' @keywords internal
 .compute_decision_metrics <- function(
   df,
@@ -1748,7 +1875,7 @@ handle_descriptive_only <- function(
     )
   }
 
-  usable <- !is.na(results) &
+  usable <- is.finite(results) &
     !is.na(censored)
 
   n_used <- sum(usable)
@@ -1757,15 +1884,245 @@ handle_descriptive_only <- function(
     !censored[usable]
   )
 
+  n_censored <- sum(
+    censored[usable]
+  )
+
   percent_censored <- if (n_used == 0L) {
     NA_real_
   } else {
-    mean(censored[usable]) * 100
+    100 * n_censored / n_used
   }
 
   list(
     n_used = n_used,
     n_detect = n_detect,
+    n_censored = n_censored,
     percent_censored = percent_censored
+  )
+}
+
+#' Validate statistical decision inputs
+#'
+#' @keywords internal
+.validate_decision_inputs <- function(
+  percent_censored,
+  n_used,
+  n_detect,
+  validate_consistency = FALSE
+) {
+  .validate_count_vector(
+    n_used,
+    "n_used"
+  )
+
+  .validate_count_vector(
+    n_detect,
+    "n_detect"
+  )
+
+  lengths <- c(
+    length(percent_censored),
+    length(n_used),
+    length(n_detect)
+  )
+
+  if (length(unique(lengths)) != 1L) {
+    rlang::abort(
+      paste(
+        "`percent_censored`, `n_used`,",
+        "and `n_detect` must have equal lengths."
+      )
+    )
+  }
+
+  if (
+    !is.numeric(percent_censored) ||
+      any(
+        !is.na(percent_censored) &
+          (!is.finite(percent_censored) |
+            percent_censored < 0 |
+            percent_censored > 100)
+      )
+  ) {
+    rlang::abort(
+      "`percent_censored` must contain values between 0 and 100."
+    )
+  }
+
+  if (any(n_detect > n_used, na.rm = TRUE)) {
+    rlang::abort(
+      "`n_detect` cannot exceed `n_used`."
+    )
+  }
+
+  if (
+    !is.logical(validate_consistency) ||
+      length(validate_consistency) != 1L ||
+      is.na(validate_consistency)
+  ) {
+    rlang::abort(
+      "`validate_consistency` must be TRUE or FALSE."
+    )
+  }
+
+  zero_used <- !is.na(n_used) &
+    n_used == 0L
+
+  if (
+    any(
+      zero_used & !is.na(percent_censored)
+    )
+  ) {
+    rlang::abort(
+      "`percent_censored` must be NA when `n_used` is zero."
+    )
+  }
+
+  if (
+    any(
+      zero_used &
+        !is.na(n_detect) &
+        n_detect != 0L
+    )
+  ) {
+    rlang::abort(
+      "`n_detect` must be zero when `n_used` is zero."
+    )
+  }
+
+  if (isTRUE(validate_consistency)) {
+    positive_used <- !is.na(n_used) &
+      n_used > 0L
+
+    incomplete <- positive_used &
+      (is.na(n_detect) |
+        is.na(percent_censored))
+
+    if (any(incomplete)) {
+      rlang::abort(
+        paste(
+          "Positive `n_used` requires",
+          "non-missing `n_detect` and",
+          "`percent_censored`."
+        )
+      )
+    }
+
+    complete <- positive_used &
+      !is.na(n_detect) &
+      !is.na(percent_censored)
+
+    expected <- rep(
+      NA_real_,
+      length(n_used)
+    )
+
+    expected[complete] <-
+      100 *
+      (n_used[complete] -
+        n_detect[complete]) /
+      n_used[complete]
+
+    inconsistent <- complete &
+      abs(
+        percent_censored - expected
+      ) >
+        1e-6
+
+    if (any(inconsistent)) {
+      rlang::abort(
+        paste(
+          "`percent_censored` is inconsistent",
+          "with `n_used` and `n_detect`."
+        )
+      )
+    }
+  }
+
+  invisible(TRUE)
+}
+
+#' Evaluate Statistical Method Eligibility
+#'
+#' @keywords internal
+.evaluate_method_eligibility <- function(
+  method,
+  metrics
+) {
+  reasons <- character()
+
+  if (is.na(method) || !nzchar(method)) {
+    reasons <- c(
+      reasons,
+      "No statistical method was selected."
+    )
+  }
+
+  if (metrics$n_used == 0L) {
+    reasons <- c(
+      reasons,
+      "No usable observations are available."
+    )
+  }
+
+  if (
+    method %in%
+      c(
+        "parametric_distribution",
+        "ros_censored_distribution",
+        "nonparametric_distribution",
+        "parametric_prediction_interval",
+        "ros_prediction_interval",
+        "nonparametric_prediction_interval"
+      ) &&
+      metrics$n_used < 4L
+  ) {
+    reasons <- c(
+      reasons,
+      "Fewer than four usable observations."
+    )
+  }
+
+  if (
+    method %in%
+      c(
+        "mann_kendall",
+        "censored_kendall"
+      ) &&
+      metrics$n_used < 5L
+  ) {
+    reasons <- c(
+      reasons,
+      "Fewer than five usable observations."
+    )
+  }
+
+  if (
+    method %in%
+      c(
+        "anova",
+        "welch",
+        "kruskal"
+      ) &&
+      metrics$n_censored > 0L
+  ) {
+    reasons <- c(
+      reasons,
+      paste(
+        "Ordinary comparison procedures",
+        "do not account for censored observations."
+      )
+    )
+  }
+
+  list(
+    eligible = length(reasons) == 0L,
+    reasons = reasons,
+    evaluated = c(
+      "sample_size",
+      "censoring"
+    ),
+    assumptions_verified = FALSE
   )
 }

@@ -5,15 +5,42 @@
 \alias{derive_decision.data.frame}
 \alias{derive_decision.grouped_df}
 \alias{derive_decision.env_schema}
+\alias{derive_decision.grouped_env_schema}
 \title{Derive Statistical Decision Guidance from Data}
 \usage{
 derive_decision(df, ...)
 
-\method{derive_decision}{data.frame}(df, result_col = NULL, censored_col = NULL, ...)
+\method{derive_decision}{data.frame}(
+  df,
+  result_col = NULL,
+  censored_col = NULL,
+  profile = guidance_options(),
+  ...
+)
 
-\method{derive_decision}{grouped_df}(df, result_col = NULL, censored_col = NULL, ...)
+\method{derive_decision}{grouped_df}(
+  df,
+  result_col = NULL,
+  censored_col = NULL,
+  profile = guidance_options(),
+  ...
+)
 
-\method{derive_decision}{env_schema}(df, result_col = NULL, censored_col = NULL, ...)
+\method{derive_decision}{env_schema}(
+  df,
+  result_col = NULL,
+  censored_col = NULL,
+  profile = guidance_options(),
+  ...
+)
+
+\method{derive_decision}{grouped_env_schema}(
+  df,
+  result_col = NULL,
+  censored_col = NULL,
+  profile = guidance_options(),
+  ...
+)
 }
 \arguments{
 \item{df}{A data frame, grouped data frame, or `env_schema` object
@@ -137,16 +164,6 @@ transformations such as:
   \item changing the active result variable
   \item applying Box-Cox transformations
   \item creating derived analytical result columns
-}
-
-
-
-For `env_schema` objects, censoring metrics are computed using
-the standardized analytical fields:
-
-\itemize{
-  \item `.analysis_result`
-  \item `.censored`
 }
 }
 

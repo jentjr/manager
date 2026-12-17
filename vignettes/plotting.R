@@ -222,7 +222,7 @@ plots <- series_plot(
   standards = TRUE
 )
 
-plots[[7]]
+plots[[4]]
 
 ## ----standards-boxplot--------------------------------------------------------
 plots <- boxplot(
@@ -230,7 +230,7 @@ plots <- boxplot(
   standards = TRUE
 )
 
-plots[[7]]
+plots[[4]]
 
 ## ----extension-dataframe, eval=FALSE------------------------------------------
 # my_plot.data.frame <- function(

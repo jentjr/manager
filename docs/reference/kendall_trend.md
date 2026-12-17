@@ -15,6 +15,7 @@ kendall_trend(
   param_name = "param_name",
   sample_date = "sample_date",
   analysis_result = "analysis_result",
+  ci.slope = TRUE,
   conf.level = 0.95
 )
 
@@ -23,6 +24,7 @@ kendall_trend(
   df,
   result_col = NULL,
   censored_col = NULL,
+  ci.slope = TRUE,
   conf.level = 0.95,
   ...
 )
@@ -53,6 +55,12 @@ kendall_trend(
 - analysis_result:
 
   Analytical result column name.
+
+- ci.slope:
+
+  Logical. If \`TRUE\`, request a confidence interval for the Sen slope.
+  Set to \`FALSE\` when only the trend test and slope estimate are
+  needed. Defaults to \`TRUE\`.
 
 - conf.level:
 

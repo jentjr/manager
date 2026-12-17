@@ -1,15 +1,14 @@
-#' Analyte Lookup Table
+#' Environmental Analyte Reference Table
 #'
-#' Master analyte reference table used for analyte normalization,
-#' classification, unit standardization, and metadata enrichment.
+#' Reference metadata used to identify, normalize,
+#' and classify environmental analytes.
 #'
-#' @format A tibble containing analyte metadata.
+#' @format A data frame containing analyte metadata.
 #'
-#' @examples
-#' data(analyte_tbl)
+#' @usage data(analyte_tbl)
 #'
-#' head(analyte_tbl)
-"analyte_tbl"
+#' @name analyte_tbl
+NULL
 
 analyte_tbl <- tibble::tribble(
   ~analyte_id                       ,

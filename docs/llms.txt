@@ -75,7 +75,7 @@ Datasets in `manager` use the `env_schema` class:
 ``` r
 
 gw
-#> # A tibble: 5,878 × 45
+#> # A tibble: 5,878 × 49
 #>    location_id param_name    sample_date analysis_result default_unit lt_measure
 #>  * <chr>       <chr>         <date>                <dbl> <chr>        <chr>     
 #>  1 MW-2        Magnesium, d… 2008-10-28            36.3  mg/L         <NA>      
@@ -89,7 +89,7 @@ gw
 #>  9 MW-2        Beryllium, d… 2008-10-28             0.5  ug/L         <         
 #> 10 MW-2        Boron, disso… 2008-10-28             2.34 mg/L         <NA>      
 #> # ℹ 5,868 more rows
-#> # ℹ 39 more variables: .analysis_result <dbl>, .analysis_unit <chr>,
+#> # ℹ 43 more variables: .analysis_result <dbl>, .analysis_unit <chr>,
 #> #   .censored <lgl>, .source_analyte <chr>, .normalized_input <chr>,
 #> #   .analyte <chr>, .analyte_id <chr>, .normalized_analyte <chr>,
 #> #   .fraction <chr>, .is_known_analyte <lgl>, .result_type <chr>,
@@ -159,13 +159,6 @@ Piper Diagrams and more…
 
 gw %>%
   piper_plot(
-    x_cation = "Calcium, dissolved",
-    y_cation = "Magnesium, dissolved",
-    z_cation = c("Sodium, dissolved", "Potassium, dissolved"),
-    x_anion = c("Chloride, total", "Fluoride, total"),
-    x_anion_label = "Cl + F",
-    y_anion = "Alkalinity, total (lab)",
-    z_anion = "Sulfate, total",
     title = "Example Piper Diagram"
     )
 ```

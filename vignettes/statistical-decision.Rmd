@@ -106,15 +106,15 @@ names(decision)
 Key recommendation fields include:
 
 - `censoring_class`
+- `censored_method`
 - `decision_basis`
 - `comparison_method`
 - `distribution_method`
-- `trend_method`
-- `trend_guidance`
-- `censored_method`
 - `distribution_config`
 - `interval_config`
 - `interval_method`
+- `trend_method`
+- `trend_guidance`
 
 # Censoring Classification
 
@@ -135,17 +135,10 @@ decisions <- statistical_decision(
 
 decisions |>
   select(
-    percent_censored,
     n_used,
     n_detect,
+    percent_censored,
     censoring_class,
-    distribution_method,
-    trend_method,
-    trend_guidance,
-    censored_method,
-    interval_method,
-    comparison_method,
-    interval_method,
     decision_basis
     )
 ```
@@ -184,16 +177,13 @@ decisions <- statistical_decision(
 
 decisions |>
   select(
-    percent_censored,
     n_used,
     n_detect,
+    percent_censored,
     censoring_class,
+    decision_basis,
     distribution_method,
-    trend_method,
-    trend_guidance,
-    censored_method,
-    interval_method,
-    comparison_method
+    distribution_config
     )
 ```
 
@@ -227,7 +217,6 @@ The default configuration evaluates:
 - Normal
 - Lognormal
 - Gamma
-- Weibull
 
 distributions using `EnvStats::distChoose()`.
 
@@ -302,7 +291,7 @@ statistical_decision(
 | extreme_censoring	| insufficient_data |
 | all_nondetect	| insufficient_data |
 
-```
+```{r}
 statistical_decision(
   percent_censored = c(5, 35, 75, 95),
   n_used = c(20,20,20,20),
@@ -966,7 +955,8 @@ The decision framework automatically:
 - Provides interval defaults
 - Documents the decision basis
 
-This approach promotes reproducible, transparent, and defensible statistical analyses for environmental monitoring programs.
+This approach promotes reproducible, transparent, and defensible statistical 
+analyses for environmental monitoring programs.
 
 # References
 

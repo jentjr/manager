@@ -179,13 +179,15 @@ estimate_distribution.data.frame <- function(
   distribution_config = "auto",
   result_col = NULL,
   censored_col = NULL,
+  profile = guidance_options(),
   ...
 ) {
   .estimate_distribution_grouped(
     df = df,
     distribution_config = distribution_config,
     result_col = result_col,
-    censored_col = censored_col
+    censored_col = censored_col,
+    profile = profile
   )
 }
 
@@ -194,7 +196,8 @@ estimate_distribution.data.frame <- function(
   df,
   distribution_config = "auto",
   result_col = NULL,
-  censored_col = NULL
+  censored_col = NULL,
+  profile = guidance_options()
 ) {
   if (!dplyr::is_grouped_df(df)) {
     rlang::abort(
@@ -205,27 +208,12 @@ estimate_distribution.data.frame <- function(
     )
   }
 
+  .validate_guidance_profile(profile)
+
   if (!identical(distribution_config, "auto")) {
-    if (!is.list(distribution_config)) {
-      rlang::abort(
-        "`distribution_config` must be either \"auto\" or a named list."
-      )
-    }
-
-    required <- c(
-      "parametric",
-      "censored"
-    )
-
-    if (!all(required %in% names(distribution_config))) {
-      rlang::abort(
-        paste(
-          "`distribution_config` must contain:",
-          paste(required, collapse = ", ")
-        )
-      )
-    }
+    .validate_distribution_config(distribution_config)
   }
+
   columns <- .resolve_analysis_columns(
     df = df,
     result_col = result_col,
@@ -239,7 +227,8 @@ estimate_distribution.data.frame <- function(
         df = .x,
         distribution_config = distribution_config,
         result_col = columns$result_col,
-        censored_col = columns$censored_col
+        censored_col = columns$censored_col,
+        profile = profile
       )
     }
   ) |>
@@ -252,13 +241,15 @@ estimate_distribution.grouped_df <- function(
   distribution_config = "auto",
   result_col = NULL,
   censored_col = NULL,
+  profile = guidance_options(),
   ...
 ) {
   .estimate_distribution_grouped(
     df = df,
     distribution_config = distribution_config,
     result_col = result_col,
-    censored_col = censored_col
+    censored_col = censored_col,
+    profile = profile
   )
 }
 
@@ -268,13 +259,15 @@ estimate_distribution.env_schema <- function(
   distribution_config = "auto",
   result_col = NULL,
   censored_col = NULL,
+  profile = guidance_options(),
   ...
 ) {
   .estimate_distribution_grouped(
     df = df,
     distribution_config = distribution_config,
     result_col = result_col,
-    censored_col = censored_col
+    censored_col = censored_col,
+    profile = profile
   )
 }
 
@@ -284,105 +277,157 @@ estimate_distribution.grouped_env_schema <- function(
   distribution_config = "auto",
   result_col = NULL,
   censored_col = NULL,
+  profile = guidance_options(),
   ...
 ) {
   .estimate_distribution_grouped(
     df = df,
     distribution_config = distribution_config,
     result_col = result_col,
-    censored_col = censored_col
+    censored_col = censored_col,
+    profile = profile
   )
 }
 
+#' Estimate distribution for one analytical group
+#'
 #' @keywords internal
 .estimate_distribution_group <- function(
   df,
   distribution_config,
   result_col,
-  censored_col
+  censored_col,
+  profile = guidance_options()
 ) {
-  decision_obj <- derive_decision(
+  decision <- derive_decision(
+    df = df,
+    result_col = result_col,
+    censored_col = censored_col,
+    profile = profile
+  )
+
+  method <- decision$distribution_method[[1L]]
+
+  config <- if (identical(distribution_config, "auto")) {
+    decision$distribution_config[[1L]]
+  } else {
+    distribution_config
+  }
+
+  .validate_distribution_config(config)
+
+  metrics <- .compute_decision_metrics(
     df = df,
     result_col = result_col,
     censored_col = censored_col
   )
 
-  config <- if (
-    identical(
-      distribution_config,
-      "auto"
+  eligible <- method %in%
+    c(
+      "parametric",
+      "ros_censored"
     )
+
+  distribution <- NA_character_
+  distribution_status <- NA_character_
+  distribution_error <- NA_character_
+  distribution_eligible <- FALSE
+  distribution_warnings <- character()
+  fit_result <- NULL
+
+  if (identical(method, "insufficient_data")) {
+    distribution <- "insufficient_data"
+    distribution_status <- "insufficient_data"
+  } else if (identical(method, "descriptive_only")) {
+    distribution <- "Descriptive Only"
+    distribution_status <- "descriptive_only"
+  } else if (identical(method, "nonparametric")) {
+    distribution <- "Nonparametric"
+    distribution_status <- "nonparametric"
+  } else if (
+    method %in%
+      c(
+        "parametric",
+        "ros_censored"
+      )
   ) {
-    decision_obj$distribution_config[[1]]
+    values <- df[[result_col]]
+    censored <- df[[censored_col]]
+
+    usable <- is.finite(values) &
+      !is.na(censored)
+
+    values <- values[usable]
+    censored <- censored[usable]
+
+    has_censored <- any(censored)
+
+    if (
+      identical(method, "parametric") &&
+        has_censored
+    ) {
+      distribution <- "estimation_failed"
+      distribution_status <- "unsupported_censoring"
+      distribution_error <- paste(
+        "Parametric distribution fitting cannot",
+        "treat censored reporting limits as",
+        "measured concentrations."
+      )
+    } else {
+      censored_fit <- has_censored
+
+      fit_config <- if (censored_fit) {
+        config$censored
+      } else {
+        config$parametric
+      }
+
+      fit <- .fit_distribution_safely(
+        x = values,
+        censored = censored,
+        distribution_config = fit_config,
+        censored_fit = censored_fit
+      )
+
+      fit_result <- fit$result
+      distribution_status <- fit$status
+      distribution_error <- fit$error
+      distribution_warnings <- fit$warnings
+
+      distribution_eligible <- TRUE
+
+      distribution <- if (identical(distribution_status, "success")) {
+        paste(
+          fit_result$decision,
+          collapse = ", "
+        )
+      } else {
+        "estimation_failed"
+      }
+    }
   } else {
-    distribution_config
+    rlang::abort(
+      sprintf(
+        "Unsupported distribution method: `%s`.",
+        method
+      )
+    )
   }
 
-  method <-
-    decision_obj$distribution_method[[1]]
-
-  out <- switch(
-    method,
-
-    insufficient_data = {
-      .attach_nested_data(
-        result = .make_dist_result(
-          distribution = "insufficient_data",
-          n_used = decision_obj$n_used[[1L]],
-          return_result = TRUE
-        ),
-        data = df
-      )
-    },
-
-    parametric = {
-      .est_dist_group(
-        df,
-        return_result = TRUE,
-        distribution_config = config$parametric,
-        result_col = result_col
-      )
-    },
-
-    ros_censored = {
-      .est_dist_censored_group(
-        df,
-        return_result = TRUE,
-        distribution_config = config$censored,
-        result_col = result_col,
-        censored_col = censored_col
-      )
-    },
-
-    nonparametric = {
-      .attach_nested_data(
-        result = .make_dist_result(
-          distribution = "Nonparametric",
-          n_used = decision_obj$n_used[[1L]],
-          return_result = TRUE
-        ),
-        data = df
-      )
-    },
-
-    descriptive_only = {
-      .attach_nested_data(
-        result = .make_dist_result(
-          distribution = "Descriptive Only",
-          n_used = decision_obj$n_used[[1L]],
-          return_result = TRUE
-        ),
-        data = df
-      )
-    },
-    rlang::abort(
-      sprintf("Unsupported distribution method: `%s`.", method)
-    )
+  out <- tibble::tibble(
+    distribution = distribution,
+    n_used = metrics$n_used,
+    distribution_status = distribution_status,
+    distribution_error = distribution_error,
+    distribution_eligible = distribution_eligible,
+    distribution_warnings = list(distribution_warnings),
+    result = list(fit_result),
+    data = list(df)
   )
 
   dplyr::bind_cols(
     dplyr::select(
-      decision_obj,
+      decision,
       -n_used
     ),
     out
@@ -662,25 +707,28 @@ stats_summary.grouped_df <- function(df, ...) {
       n = dplyr::n(),
 
       n_used = sum(
-        !is.na(.data[[result_col]])
+        is.finite(.data[[result_col]]) &
+          !is.na(.data[[censored_col]])
       ),
 
       n_detect = sum(
-        !is.na(.data[[result_col]]) &
+        is.finite(.data[[result_col]]) &
           !is.na(.data[[censored_col]]) &
-          !.data[[censored_col]]
+          !.data[[censored_col]],
+        na.rm = TRUE
       ),
 
       percent_censored = {
-        keep <- !is.na(.data[[result_col]]) &
+        usable <- is.finite(.data[[result_col]]) &
           !is.na(.data[[censored_col]])
 
-        censor_values <- .data[[censored_col]][keep]
-
-        if (length(censor_values) == 0L) {
+        if (!any(usable)) {
           NA_real_
         } else {
-          mean(censor_values) * 100
+          100 *
+            mean(
+              .data[[censored_col]][usable]
+            )
         }
       },
 
@@ -1117,7 +1165,8 @@ trend_summary.env_schema <- function(
         conf_low = NA_real_,
         conf_high = NA_real_,
         significant = NA,
-        trend_direction = NA_character_
+        trend_direction = NA_character_,
+        trend_classification = "Not evaluated"
       )
     )
   }
@@ -1147,10 +1196,16 @@ trend_summary.env_schema <- function(
     ),
     trend_direction = dplyr::case_when(
       is.na(tr$slope) ~ NA_character_,
-      tr$p_value > alpha ~ "Stable",
       tr$slope > 0 ~ "Increasing",
       tr$slope < 0 ~ "Decreasing",
-      TRUE ~ "Stable"
+      TRUE ~ "No change"
+    ),
+    trend_classification = dplyr::case_when(
+      is.na(tr$p_value) ~ "Not evaluated",
+      tr$p_value > alpha ~ "No significant trend",
+      tr$slope > 0 ~ "Significant increase",
+      tr$slope < 0 ~ "Significant decrease",
+      TRUE ~ "No significant trend"
     )
   )
 }
@@ -1190,6 +1245,15 @@ trend_summary.env_schema <- function(
     return(NULL)
   }
 
+  if (
+    dplyr::n_distinct(
+      out[[sample_date_col]]
+    ) <
+      2L
+  ) {
+    return(NULL)
+  }
+
   out
 }
 
@@ -1203,6 +1267,11 @@ trend_summary.env_schema <- function(
 #' date variable.
 #'
 #' @param df A data frame or `env_schema` object.
+#' @param ci.slope Logical. If `TRUE`, request a
+#'   confidence interval for the Sen slope.
+#'   Set to `FALSE` when only the trend test
+#'   and slope estimate are needed.
+#'   Defaults to `TRUE`.
 #' @param conf.level Confidence level for confidence interval
 #'   calculations.
 #' @param ... Additional arguments passed to methods.
@@ -1227,14 +1296,6 @@ trend_summary.env_schema <- function(
 #'
 #' Confidence intervals may not be available for small sample sizes.
 #'
-#' @examples
-#' kendall_trend(gw)
-#'
-#' kendall_trend(
-#'   gw,
-#'   conf.level = 0.90
-#' )
-#'
 #' @export
 kendall_trend <- function(df, ...) {
   UseMethod("kendall_trend")
@@ -1253,6 +1314,7 @@ kendall_trend.data.frame <- function(
   param_name = "param_name",
   sample_date = "sample_date",
   analysis_result = "analysis_result",
+  ci.slope = TRUE,
   conf.level = 0.95
 ) {
   env_schema(
@@ -1263,6 +1325,7 @@ kendall_trend.data.frame <- function(
     result = !!rlang::sym(analysis_result)
   ) |>
     kendall_trend(
+      ci.slope = ci.slope,
       conf.level = conf.level
     )
 }
@@ -1284,9 +1347,12 @@ kendall_trend.env_schema <- function(
   df,
   result_col = NULL,
   censored_col = NULL,
+  ci.slope = TRUE,
   conf.level = 0.95,
   ...
 ) {
+  validate_env_schema(df)
+
   if (is.null(result_col)) {
     result_col <- analysis_result_var(df)
   }
@@ -1294,17 +1360,37 @@ kendall_trend.env_schema <- function(
   if (is.null(censored_col)) {
     censored_col <- censored_var(df)
   }
-  validate_env_schema(df)
 
   sample_date_col <- sample_date_var(df)
 
+  .validate_required_cols(
+    df,
+    c(
+      sample_date_col,
+      result_col,
+      censored_col
+    )
+  )
+
+  if (any(df[[censored_col]] %in% TRUE)) {
+    rlang::abort(
+      paste(
+        "kendall_trend() does not support censored",
+        "observations. Use trend_summary()",
+        "with censored_method = 'cenken'."
+      )
+    )
+  }
+
+  x <- as.numeric(df[[sample_date_col]])
+
   EnvStats::kendallTrendTest(
-    x = df[[result_col]],
-    y = df[[sample_date_col]],
+    y = df[[result_col]],
+    x = x - min(x, na.rm = TRUE),
+    ci.slope = ci.slope,
     conf.level = conf.level
   )
 }
-
 
 #' Extract lm stats information
 #'
@@ -1507,17 +1593,6 @@ kendall_trend.env_schema <- function(
     )
   }
 
-  if (censored_method == "auto") {
-    decision <- derive_decision(
-      df,
-      result_col = result_col,
-      censored_col = censored_col
-    )
-
-    censored_method <-
-      decision$censored_method[[1]]
-  }
-
   if (method == "none") {
     return(NULL)
   }
@@ -1600,6 +1675,10 @@ kendall_trend.env_schema <- function(
         method = method,
         censored_method = censored_method,
         model = fit,
+        slope = NA_real_,
+        p_value = NA_real_,
+        conf_low = NA_real_,
+        conf_high = NA_real_,
         trend_df = trend_df
       )
     )
@@ -1642,6 +1721,10 @@ kendall_trend.env_schema <- function(
         method = method,
         censored_method = censored_method,
         model = fit,
+        slope = NA_real_,
+        p_value = NA_real_,
+        conf_low = NA_real_,
+        conf_high = NA_real_,
         trend_df = trend_df
       )
     )
@@ -1651,43 +1734,50 @@ kendall_trend.env_schema <- function(
     method == "mann_kendall" &&
       censored_method == "as_reported"
   ) {
-    fit <- EnvStats::kendallTrendTest(
-      x = df[[result_col]],
-      y = df[[sample_date_col]],
-      conf.level = conf.level
-    )
-
     x_num <- as.numeric(
       df[[sample_date_col]]
     )
 
     x0 <- min(x_num)
 
+    x_centered <- x_num - x0
+
+    n <- length(x_centered)
+
+    fit <- EnvStats::kendallTrendTest(
+      y = df[[result_col]],
+      x = x_centered,
+      ci.slope = TRUE,
+      conf.level = conf.level
+    )
+
     slope <- unname(
       fit$estimate[["slope"]]
     )
 
-    intercept <- stats::median(
-      df[[result_col]] -
-        slope * (x_num - x0),
-      na.rm = TRUE
+    intercept <- unname(
+      fit$estimate[["intercept"]]
     )
 
     trend_df <- df |>
       dplyr::mutate(
         fit = intercept +
-          slope * (x_num - x0)
+          slope * x_centered
       )
 
     conf_low <- NA_real_
     conf_high <- NA_real_
 
     if (
-      !is.null(fit$conf.int) &&
-        length(fit$conf.int) >= 2
+      !is.null(fit$interval) &&
+        !is.null(fit$interval$limits)
     ) {
-      conf_low <- fit$conf.int[1]
-      conf_high <- fit$conf.int[2]
+      limits <- fit$interval$limits
+
+      if (all(c("LCL", "UCL") %in% names(limits))) {
+        conf_low <- unname(limits[["LCL"]])
+        conf_high <- unname(limits[["UCL"]])
+      }
     }
 
     return(
@@ -1695,7 +1785,7 @@ kendall_trend.env_schema <- function(
         method = method,
         censored_method = censored_method,
         slope = slope,
-        p_value = fit$p.value,
+        p_value = unname(fit$p.value),
         conf_low = conf_low,
         conf_high = conf_high,
         trend_df = trend_df
@@ -1707,12 +1797,20 @@ kendall_trend.env_schema <- function(
     method == "mann_kendall" &&
       censored_method == "cenken"
   ) {
+    x_num <- as.numeric(
+      df[[sample_date_col]]
+    )
+
+    x0 <- min(x_num)
+
+    x_centered <- x_num - x0
+
     fit <- suppressWarnings(
       tryCatch(
         NADA2::cenken(
           y = df[[result_col]],
           ycen = df[[censored_col]],
-          x = as.numeric(df[[sample_date_col]])
+          x = x_centered
         ),
         error = function(e) NULL
       )
@@ -1722,22 +1820,29 @@ kendall_trend.env_schema <- function(
       return(NULL)
     }
 
-    slope <- fit$slope
+    slope <- unname(fit$slope)
 
-    p_value <- fit$p
+    intercept <- unname(fit$intercept)
 
-    x_num <- as.numeric(
-      df[[sample_date_col]]
-    )
+    p_value <- unname(fit$p)
 
-    x0 <- min(x_num)
+    valid_result <- (length(slope) == 1L &&
+      length(intercept) == 1L &&
+      length(p_value) == 1L &&
+      is.finite(slope) &&
+      is.finite(intercept) &&
+      is.finite(p_value) &&
+      p_value >= 0 &&
+      p_value <= 1)
 
-    intercept <- fit$intercept
+    if (!valid_result) {
+      return(NULL)
+    }
 
     trend_df <- df |>
       dplyr::mutate(
         fit = intercept +
-          slope * (x_num - x0)
+          slope * x_centered
       )
 
     return(
@@ -1763,7 +1868,7 @@ kendall_trend.env_schema <- function(
   result_col = NULL,
   censored_col = NULL,
   method = "mann_kendall",
-  censored_method = "cenken",
+  censored_method = "auto",
   conf.level = 0.95
 ) {
   if (is.null(result_col)) {
@@ -1782,7 +1887,8 @@ kendall_trend.env_schema <- function(
     dplyr::group_by(
       dplyr::across(
         dplyr::all_of(group_cols)
-      )
+      ),
+      .add = FALSE
     ) |>
     dplyr::group_modify(
       ~ {
@@ -1835,7 +1941,8 @@ kendall_trend.env_schema <- function(
     dplyr::ungroup()
 }
 
-#' Compute trend labels
+#' Compute Trend Labels
+#'
 #' @keywords internal
 #' @noRd
 .compute_group_labels <- function(
@@ -1844,16 +1951,18 @@ kendall_trend.env_schema <- function(
   trend_label = "compact",
   sample_date_col,
   location_col,
-  analyte_col
+  analyte_col,
+  conf.level = 0.95
 ) {
+  if (!".analysis_unit" %in% names(trend_df)) {
+    trend_df$.analysis_unit <- NA_character_
+  }
+
   trend_df |>
     dplyr::group_by(
       dplyr::across(
         dplyr::all_of(
-          c(
-            location_col,
-            analyte_col
-          )
+          c(location_col, analyte_col)
         )
       )
     ) |>
@@ -1861,34 +1970,43 @@ kendall_trend.env_schema <- function(
       .data[[sample_date_col]],
       .by_group = TRUE
     ) |>
-    dplyr::slice_tail(
-      n = 1
-    ) |>
+    dplyr::slice_tail(n = 1) |>
     dplyr::ungroup() |>
     dplyr::mutate(
       label_x = .data[[sample_date_col]],
-
       label_y = fit,
-
       label = purrr::pmap_chr(
         list(
           .trend_slope,
           .trend_p_value,
           .trend_conf_low,
-          .trend_conf_high
+          .trend_conf_high,
+          .analysis_unit
         ),
-        ~ .format_trend_label(
-          slope = ..1,
-          p_value = ..2,
-          conf_low = ..3,
-          conf_high = ..4,
-          trend_label = trend_label,
-          trend = trend
-        )
+        function(
+          slope,
+          p_value,
+          conf_low,
+          conf_high,
+          unit
+        ) {
+          .format_trend_label(
+            slope = slope,
+            p_value = p_value,
+            conf_low = conf_low,
+            conf_high = conf_high,
+            trend_label = trend_label,
+            trend = trend,
+            unit = unit,
+            conf.level = conf.level
+          )
+        }
       )
     )
 }
 
+#' Format Trend Label
+#'
 #' @keywords internal
 #' @noRd
 .format_trend_label <- function(
@@ -1897,13 +2015,97 @@ kendall_trend.env_schema <- function(
   conf_low,
   conf_high,
   trend_label,
-  trend
+  trend,
+  unit = NULL,
+  conf.level = 0.95
 ) {
   if (
     trend_label == "none" ||
       is.na(p_value)
   ) {
     return("")
+  }
+
+  if (trend == "mann_kendall") {
+    if (is.na(slope)) {
+      return(
+        sprintf(
+          "Mann-Kendall\np = %.3f",
+          p_value
+        )
+      )
+    }
+
+    slope_year <- slope * 365.25
+
+    unit_label <- if (
+      !is.null(unit) &&
+        length(unit) == 1L &&
+        !is.na(unit) &&
+        nzchar(unit)
+    ) {
+      paste0(" ", unit, "/year")
+    } else {
+      " /year"
+    }
+
+    direction <- dplyr::case_when(
+      slope > 0 ~ "Increasing",
+      slope < 0 ~ "Decreasing",
+      TRUE ~ "Stable"
+    )
+
+    if (trend_label == "compact") {
+      return(
+        sprintf(
+          "%s\np = %.3f",
+          direction,
+          p_value
+        )
+      )
+    }
+
+    if (
+      is.na(conf_low) ||
+        is.na(conf_high)
+    ) {
+      return(
+        sprintf(
+          "Mann-Kendall\np = %.3f\nSen = %.2f%s",
+          p_value,
+          slope_year,
+          unit_label
+        )
+      )
+    }
+
+    return(
+      sprintf(
+        paste(
+          "Mann-Kendall",
+          "p = %.3f",
+          "Sen = %.2f%s",
+          "%.0f%% CI = [%.2f, %.2f]%s",
+          sep = "\n"
+        ),
+        p_value,
+        slope_year,
+        unit_label,
+        conf.level * 100,
+        conf_low * 365.25,
+        conf_high * 365.25,
+        unit_label
+      )
+    )
+  }
+
+  if (is.na(slope)) {
+    return(
+      sprintf(
+        "p = %.3f",
+        p_value
+      )
+    )
   }
 
   direction <- dplyr::case_when(
@@ -1915,46 +2117,9 @@ kendall_trend.env_schema <- function(
   if (trend_label == "compact") {
     return(
       sprintf(
-        "%s\np=%.3f",
+        "%s\np = %.3f",
         direction,
         p_value
-      )
-    )
-  }
-
-  if (
-    trend == "mann_kendall" &&
-      (is.na(conf_low) ||
-        is.na(conf_high))
-  ) {
-    return(
-      sprintf(
-        paste(
-          "Mann-Kendall",
-          "p=%.3f",
-          "Sen=%.3g",
-          sep = "\n"
-        ),
-        p_value,
-        slope
-      )
-    )
-  }
-
-  if (trend == "mann_kendall") {
-    return(
-      sprintf(
-        paste(
-          "Mann-Kendall",
-          "p=%.3f",
-          "Sen=%.3g",
-          "CI=[%.3g, %.3g]",
-          sep = "\n"
-        ),
-        p_value,
-        slope,
-        conf_low,
-        conf_high
       )
     )
   }
@@ -1965,11 +2130,7 @@ kendall_trend.env_schema <- function(
   ) {
     return(
       sprintf(
-        paste(
-          "Slope=%.3g",
-          "p=%.3f",
-          sep = "\n"
-        ),
+        "Slope = %.3g\np = %.3f",
         slope,
         p_value
       )
@@ -1978,9 +2139,9 @@ kendall_trend.env_schema <- function(
 
   sprintf(
     paste(
-      "Slope=%.3g",
-      "p=%.3f",
-      "CI=[%.3g, %.3g]",
+      "Slope = %.3g",
+      "p = %.3f",
+      "CI = [%.3g, %.3g]",
       sep = "\n"
     ),
     slope,
@@ -1989,7 +2150,6 @@ kendall_trend.env_schema <- function(
     conf_high
   )
 }
-
 #' @keywords internal
 #' @noRd
 .get_trend_group_cols <- function(df) {
@@ -2036,6 +2196,8 @@ kendall_trend.env_schema <- function(
     tidyr::nest()
 }
 
+#' Extract Hypothesis Test Results
+#'
 #' @keywords internal
 #' @noRd
 .extract_htest_results <- function(
@@ -2044,24 +2206,29 @@ kendall_trend.env_schema <- function(
 ) {
   df |>
     dplyr::mutate(
-      alternative = purrr::map(
+      alternative = purrr::map_chr(
         .data[[test_col]],
         ~ {
-          if (is.null(.x)) {
+          if (
+            is.null(.x) ||
+              is.null(.x$alternative)
+          ) {
             NA_character_
           } else {
-            .x$alternative
+            as.character(.x$alternative[[1L]])
           }
         }
       ),
-
-      p_value = purrr::map(
+      p_value = purrr::map_dbl(
         .data[[test_col]],
         ~ {
-          if (is.null(.x)) {
+          if (
+            is.null(.x) ||
+              is.null(.x$p.value)
+          ) {
             NA_real_
           } else {
-            .x$p.value
+            as.numeric(.x$p.value[[1L]])
           }
         }
       )
@@ -2248,13 +2415,7 @@ dixon_test.env_schema <- function(
       .extract_htest_results(
         test_col = "dixon"
       ) |>
-      dplyr::select(-data, -dixon) |>
-      tidyr::unnest(
-        cols = c(
-          alternative,
-          p_value
-        )
-      )
+      dplyr::select(-data, -dixon)
   }
 
   return(outliers)
@@ -2388,13 +2549,7 @@ grubbs_test.env_schema <- function(
       .extract_htest_results(
         test_col = "grubbs"
       ) |>
-      dplyr::select(-data, -grubbs) |>
-      tidyr::unnest(
-        cols = c(
-          alternative,
-          p_value
-        )
-      )
+      dplyr::select(-data, -grubbs)
   }
 
   return(outliers)
@@ -2695,24 +2850,32 @@ tukey_outlier.env_schema <- function(
     .build_outlier_groups() |>
     dplyr::mutate(
       outlier = purrr::map(
-        .x = data,
-        ~ dplyr::case_when(
-          .x$.analysis_result >
-            .tukey_high_cutoff(
-              .x$.analysis_result,
-              k = k,
-              na.rm = na.rm,
-              type = type
-            ) ~ TRUE,
-          .x$.analysis_result <
-            .tukey_low_cutoff(
-              .x$.analysis_result,
-              k = k,
-              na.rm = na.rm,
-              type = type
-            ) ~ TRUE,
-          TRUE ~ FALSE
-        )
+        data,
+        function(.x) {
+          values <- .x$.analysis_result
+
+          lower <- .tukey_low_cutoff(
+            values,
+            k = k,
+            na.rm = na.rm,
+            type = type
+          )
+
+          upper <- .tukey_high_cutoff(
+            values,
+            k = k,
+            na.rm = na.rm,
+            type = type
+          )
+
+          dplyr::case_when(
+            is.na(values) ~ NA,
+            is.na(lower) | is.na(upper) ~ NA,
+            values < lower ~ TRUE,
+            values > upper ~ TRUE,
+            TRUE ~ FALSE
+          )
+        }
       )
     ) |>
     tidyr::unnest(cols = c(data, outlier))
@@ -2907,7 +3070,15 @@ boxcox_transform.env_schema <- function(
   out
 }
 
+#' Box-Cox Transformation Core
+#'
+#' Estimates Box-Cox lambda independently within groups.
+#'
+#' Invalid or unsupported groups return NA transformation
+#' values while preserving original observations.
+#'
 #' @keywords internal
+#' @noRd
 .boxcox_transform_core <- function(
   df,
   result_col,
@@ -2921,45 +3092,119 @@ boxcox_transform.env_schema <- function(
     dplyr::mutate(
       boxcox = purrr::map(
         data,
-        purrr::possibly(
-          function(.x) {
-            EnvStats::boxcox(
-              .x[[result_col]],
-              optimize = TRUE,
-              objective.name = objective_name
+        function(.x) {
+          values <- .x[[result_col]]
+
+          if (!is.numeric(values)) {
+            rlang::abort(
+              sprintf(
+                "`%s` must be numeric.",
+                result_col
+              )
             )
-          },
-          otherwise = NULL
-        )
+          }
+
+          # Do not treat detection limits as
+          # measured concentrations.
+          if (".censored" %in% names(.x) && any(.x$.censored %in% TRUE)) {
+            return(NULL)
+          }
+
+          valid <- values[
+            is.finite(values)
+          ]
+
+          if (
+            length(valid) < 3L ||
+              any(valid <= 0) ||
+              dplyr::n_distinct(valid) < 2L
+          ) {
+            return(NULL)
+          }
+
+          sd_valid <- stats::sd(valid)
+
+          if (
+            !is.finite(sd_valid) ||
+              sd_valid <= 0
+          ) {
+            return(NULL)
+          }
+
+          # Treat numerical warnings as
+          # unsuccessful estimation.
+          fit <- tryCatch(
+            withCallingHandlers(
+              EnvStats::boxcox(
+                valid,
+                optimize = TRUE,
+                objective.name = objective_name
+              ),
+              warning = function(w) {
+                stop(
+                  conditionMessage(w),
+                  call. = FALSE
+                )
+              }
+            ),
+            error = function(e) NULL
+          )
+
+          fit
+        }
       ),
 
       .boxcox_lambda = purrr::map_dbl(
         boxcox,
-        ~ if (is.null(.x)) {
-          NA_real_
-        } else {
-          .x$lambda
+        function(.x) {
+          if (
+            is.null(.x) ||
+              is.null(.x$lambda)
+          ) {
+            return(NA_real_)
+          }
+
+          lambda <- as.numeric(
+            .x$lambda
+          )
+
+          if (
+            length(lambda) != 1L ||
+              !is.finite(lambda)
+          ) {
+            return(NA_real_)
+          }
+
+          lambda
         }
       ),
 
       data = purrr::map2(
         data,
         .boxcox_lambda,
-        ~ {
-          if (is.na(.y)) {
-            dplyr::mutate(
-              .x,
-              .boxcox_transform = NA_real_
-            )
-          } else {
-            dplyr::mutate(
-              .x,
-              .boxcox_transform = EnvStats::boxcoxTransform(
-                .x[[result_col]],
-                lambda = .y
+        function(.x, lambda) {
+          values <- .x[[result_col]]
+
+          transformed <- rep(
+            NA_real_,
+            length(values)
+          )
+
+          if (is.finite(lambda)) {
+            valid <- is.finite(values) &
+              values > 0
+
+            transformed[valid] <-
+              EnvStats::boxcoxTransform(
+                values[valid],
+                lambda = lambda
               )
-            )
           }
+
+          dplyr::mutate(
+            .x,
+            .boxcox_transform = transformed
+          )
         }
       )
     )
@@ -3088,14 +3333,6 @@ boxcox_transform.env_schema <- function(
 #'
 #' compares locations separately within each analyte.
 #'
-#' \preformatted{
-#' gw |>
-#'   dplyr::group_by(well_class) |>
-#'   compare_groups(compare = "location_id")
-#' }
-#'
-#' compares locations separately within each well classification.
-#'
 #' Under the default EPA-style guidance profile,
 #' `compare_groups()` recommends classical ANOVA for low-censored
 #' datasets and censored-data nonparametric comparison procedures
@@ -3148,12 +3385,6 @@ boxcox_transform.env_schema <- function(
 #'     compare = "location_id"
 #'   )
 #'
-#' gw |>
-#'   dplyr::group_by(well_class) |>
-#'   compare_groups(
-#'     compare = "location_id"
-#'   )
-#'
 #' @export
 compare_groups <- function(df, ...) {
   UseMethod("compare_groups")
@@ -3170,6 +3401,7 @@ compare_groups.data.frame <- function(
   analysis_result = "analysis_result",
   default_unit = "default_unit",
   compare = location_id,
+  censored_col = NULL,
   keep_data_object = FALSE,
   ...
 ) {
@@ -3185,6 +3417,7 @@ compare_groups.data.frame <- function(
   compare_groups(
     df,
     compare = compare,
+    censored_col = censored_col,
     keep_data_object = keep_data_object,
     ...
   )
@@ -3209,6 +3442,7 @@ compare_groups.env_schema <- function(
   compare = NULL,
   result_col = NULL,
   censored_col = NULL,
+  method = "auto",
   keep_data_object = FALSE,
   ...
 ) {
@@ -3230,7 +3464,7 @@ compare_groups.env_schema <- function(
     compare = compare,
     result_col = result_col,
     censored_col = censored_col,
-    method = "auto",
+    method = method,
     keep_data_object = keep_data_object
   )
 }
@@ -3350,6 +3584,7 @@ compare_groups.env_schema <- function(
               c(
                 "cenanova",
                 "cenperm2",
+                "cen2means",
                 "censored_nonparametric"
               )
           ) {
@@ -3831,6 +4066,108 @@ kruskal_test.env_schema <- function(
   result
 }
 
+#' Run Two-Group Censored Means Comparison
+#'
+#' Performs a maximum-likelihood comparison of two
+#' censored groups using NADA2::cen2means().
+#'
+#' @param values Numeric analytical results.
+#' @param censored Logical censoring indicators.
+#' @param groups Two-level comparison factor.
+#' @param log_transform Logical. If TRUE, compare
+#'   geometric means using log-transformed values.
+#' @param printstat Logical. Print test statistics.
+#'
+#' @keywords internal
+#' @noRd
+.run_cen2means <- function(
+  values,
+  censored,
+  groups,
+  log_transform = TRUE,
+  printstat = FALSE
+) {
+  if (!is.numeric(values)) {
+    rlang::abort("`values` must be numeric.")
+  }
+
+  if (!is.logical(censored)) {
+    rlang::abort("`censored` must be logical.")
+  }
+
+  if (
+    length(values) != length(censored) ||
+      length(values) != length(groups)
+  ) {
+    rlang::abort(
+      "`values`, `censored`, and `groups` must have equal lengths."
+    )
+  }
+
+  keep <- is.finite(values) &
+    !is.na(censored) &
+    !is.na(groups)
+
+  values <- values[keep]
+  censored <- censored[keep]
+  groups <- droplevels(
+    factor(groups[keep])
+  )
+
+  if (nlevels(groups) != 2L) {
+    rlang::abort(
+      "`cen2means` requires exactly two comparison groups."
+    )
+  }
+
+  if (!any(censored)) {
+    return(NULL)
+  }
+
+  if (
+    isTRUE(log_transform) &&
+      any(values <= 0)
+  ) {
+    rlang::abort(
+      "Log-transformed censored means require positive values and detection limits."
+    )
+  }
+
+  group_counts <- table(groups)
+
+  if (any(group_counts < 2L)) {
+    return(NULL)
+  }
+
+  detected_by_group <- tapply(
+    !censored,
+    groups,
+    sum
+  )
+
+  if (any(detected_by_group < 1L)) {
+    return(NULL)
+  }
+
+  if (sum(!censored) < 4L) {
+    return(NULL)
+  }
+
+  result <- NULL
+
+  utils::capture.output(
+    result <- NADA2::cen2means(
+      x1 = values,
+      x2 = censored,
+      group = groups,
+      LOG = isTRUE(log_transform),
+      printstat = TRUE
+    )
+  )
+
+  result
+}
+
 #' @keywords internal
 .extract_censored_test_results <- function(test) {
   if (is.null(test)) {
@@ -4249,6 +4586,22 @@ levene_test.grouped_env_schema <- function(
       )
     },
 
+    cen2means = {
+      if (n_groups != 2L) {
+        rlang::abort(
+          "`cen2means` requires exactly two comparison groups."
+        )
+      }
+
+      .run_cen2means(
+        values = values,
+        censored = censored,
+        groups = groups,
+        log_transform = log_transform,
+        printstat = printstat
+      )
+    },
+
     cenanova = .run_cenanova(
       values = values,
       censored = censored,
@@ -4449,6 +4802,82 @@ levene_test.grouped_env_schema <- function(
   )
 }
 
+#' Fit a distribution and retain diagnostics
+#'
+#' @keywords internal
+.fit_distribution_safely <- function(
+  x,
+  censored = NULL,
+  distribution_config,
+  censored_fit = FALSE
+) {
+  warnings <- character()
+
+  fit <- tryCatch(
+    withCallingHandlers(
+      {
+        if (isTRUE(censored_fit)) {
+          .fit_dist_censored(
+            x = x,
+            censored = censored,
+            distribution_config = distribution_config
+          )
+        } else {
+          .fit_dist(
+            x = x,
+            distribution_config = distribution_config
+          )
+        }
+      },
+      warning = function(w) {
+        warnings <<- unique(c(
+          warnings,
+          conditionMessage(w)
+        ))
+
+        invokeRestart("muffleWarning")
+      }
+    ),
+    error = function(e) {
+      structure(
+        list(
+          message = conditionMessage(e)
+        ),
+        class = "distribution_fit_error"
+      )
+    }
+  )
+
+  if (inherits(fit, "distribution_fit_error")) {
+    return(list(
+      result = NULL,
+      status = "estimation_failed",
+      error = fit$message,
+      warnings = warnings
+    ))
+  }
+
+  if (
+    is.null(fit) ||
+      is.null(fit$decision) ||
+      length(fit$decision) == 0L ||
+      all(is.na(fit$decision))
+  ) {
+    return(list(
+      result = fit,
+      status = "estimation_failed",
+      error = "Distribution fitting returned no decision.",
+      warnings = warnings
+    ))
+  }
+
+  list(
+    result = fit,
+    status = "success",
+    error = NA_character_,
+    warnings = warnings
+  )
+}
 #' Construct distribution estimation result
 #'
 #' Internal helper used by est_dist() and est_dist_censored().
@@ -4652,7 +5081,7 @@ levene_test.grouped_env_schema <- function(
   .validate_interval_distribution(df$distribution)
   .validate_est_dist_output(df)
 
-  rlang::arg_match0(
+  pi_type <- rlang::arg_match0(
     pi_type,
     c("upper", "lower", "two-sided")
   )

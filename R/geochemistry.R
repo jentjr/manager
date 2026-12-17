@@ -1371,7 +1371,7 @@ stiff_data.env_schema <- function(
     )
   }
 
-  components <- cbind(left = left, top = top, righ = right)
+  components <- cbind(left = left, top = top, right = right)
 
   valid <- rowSums(
     is.finite(components) & components >= 0

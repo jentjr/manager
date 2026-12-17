@@ -9,13 +9,6 @@
 \arguments{
 \item{alias}{Character vector of analyte names or abbreviations.}
 }
-\value{
-A tibble containing:
-\describe{
-  \item{alias}{Generated alias.}
-  \item{fraction}{Resolved fraction associated with the alias.}
-}
-}
 \description{
 Creates common environmental laboratory reporting variants for
 analyte names by appending fraction descriptors.
@@ -35,15 +28,5 @@ The following suffixes are generated:
 
 This helper is primarily used when constructing
 [analyte_tbl] and [analyte_alias_lookup].
-}
-\examples{
-.add_fraction_aliases(c("ca", "calcium"))
-
-# Returns aliases such as:
-# "ca"
-# "ca dissolved"
-# "ca total"
-# "calcium dissolved"
-
 }
 \keyword{internal}

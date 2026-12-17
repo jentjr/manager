@@ -24,11 +24,9 @@ Imports:
   mgcv,
   NADA2,
   odbc,
-  openxlsx,
   outliers,
   plyr,
   purrr,
-  readr,
   rlang,
   scales,
   stringi,
@@ -41,7 +39,10 @@ Imports:
   DBI,
   Hmisc
 Suggests: 
-    animation,
+    readr,
+    openxlsx,
+    gganimate,
+    gifski,
     lubridate,
     cowplot,
     GGally,

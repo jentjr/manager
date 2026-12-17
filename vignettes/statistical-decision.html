@@ -562,31 +562,31 @@ dataset.</p>
 <span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>decision</span>
 <span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; &lt;statistical_decision&gt;</span></span>
 <span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 × 13</span></span>
-<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt;   n_used n_detect percent_censored censoring_class distribution_method</span></span>
-<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt;    &lt;dbl&gt;    &lt;dbl&gt;            &lt;dbl&gt; &lt;chr&gt;           &lt;chr&gt;              </span></span>
-<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt; 1     20       18               12 low_censoring   parametric         </span></span>
-<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt; # ℹ 8 more variables: trend_method &lt;chr&gt;, trend_guidance &lt;chr&gt;,</span></span>
-<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt; #   censored_method &lt;chr&gt;, distribution_config &lt;list&gt;, interval_config &lt;list&gt;,</span></span>
-<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="co">#&gt; #   interval_method &lt;chr&gt;, comparison_method &lt;chr&gt;, decision_basis &lt;chr&gt;</span></span></code></pre></div>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt;   n_used n_detect percent_censored censoring_class censored_method</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt;    &lt;dbl&gt;    &lt;dbl&gt;            &lt;dbl&gt; &lt;chr&gt;           &lt;chr&gt;          </span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt; 1     20       18               12 low_censoring   standard       </span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt; # ℹ 8 more variables: decision_basis &lt;chr&gt;, distribution_method &lt;chr&gt;,</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt; #   distribution_config &lt;list&gt;, comparison_method &lt;chr&gt;, interval_method &lt;chr&gt;,</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="co">#&gt; #   interval_config &lt;list&gt;, trend_guidance &lt;chr&gt;, trend_method &lt;chr&gt;</span></span></code></pre></div>
 <p>The resulting object contains:</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">names</span>(decision)</span>
 <span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co">#&gt;  [1] &quot;n_used&quot;              &quot;n_detect&quot;            &quot;percent_censored&quot;   </span></span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt;  [4] &quot;censoring_class&quot;     &quot;distribution_method&quot; &quot;trend_method&quot;       </span></span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt;  [7] &quot;trend_guidance&quot;      &quot;censored_method&quot;     &quot;distribution_config&quot;</span></span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt; [10] &quot;interval_config&quot;     &quot;interval_method&quot;     &quot;comparison_method&quot;  </span></span>
-<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; [13] &quot;decision_basis&quot;</span></span></code></pre></div>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt;  [4] &quot;censoring_class&quot;     &quot;censored_method&quot;     &quot;decision_basis&quot;     </span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt;  [7] &quot;distribution_method&quot; &quot;distribution_config&quot; &quot;comparison_method&quot;  </span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt; [10] &quot;interval_method&quot;     &quot;interval_config&quot;     &quot;trend_guidance&quot;     </span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; [13] &quot;trend_method&quot;</span></span></code></pre></div>
 <p>Key recommendation fields include:</p>
 <ul>
 <li><code>censoring_class</code></li>
+<li><code>censored_method</code></li>
 <li><code>decision_basis</code></li>
 <li><code>comparison_method</code></li>
 <li><code>distribution_method</code></li>
-<li><code>trend_method</code></li>
-<li><code>trend_guidance</code></li>
-<li><code>censored_method</code></li>
 <li><code>distribution_config</code></li>
 <li><code>interval_config</code></li>
 <li><code>interval_method</code></li>
+<li><code>trend_method</code></li>
+<li><code>trend_guidance</code></li>
 </ul>
 </div>
 <div id="censoring-classification" class="section level1">
@@ -607,30 +607,20 @@ censoring severity.</p>
 <span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a></span>
 <span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>decisions <span class="sc">|&gt;</span></span>
 <span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>  <span class="fu">select</span>(</span>
-<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>    percent_censored,</span>
-<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>    n_used,</span>
-<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>    n_detect,</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>    n_used,</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>    n_detect,</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>    percent_censored,</span>
 <span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>    censoring_class,</span>
-<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>    distribution_method,</span>
-<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>    trend_method,</span>
-<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>    trend_guidance,</span>
-<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a>    censored_method,</span>
-<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a>    interval_method,</span>
-<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a>    comparison_method,</span>
-<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a>    interval_method,</span>
-<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a>    decision_basis</span>
-<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a>    )</span>
-<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a><span class="co">#&gt; &lt;statistical_decision&gt;</span></span>
-<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 11</span></span>
-<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a><span class="co">#&gt;   percent_censored n_used n_detect censoring_class    distribution_method</span></span>
-<span id="cb6-25"><a href="#cb6-25" tabindex="-1"></a><span class="co">#&gt;              &lt;dbl&gt;  &lt;dbl&gt;    &lt;dbl&gt; &lt;chr&gt;              &lt;chr&gt;              </span></span>
-<span id="cb6-26"><a href="#cb6-26" tabindex="-1"></a><span class="co">#&gt; 1                5     20       19 low_censoring      parametric         </span></span>
-<span id="cb6-27"><a href="#cb6-27" tabindex="-1"></a><span class="co">#&gt; 2               25     20       15 moderate_censoring ros_censored       </span></span>
-<span id="cb6-28"><a href="#cb6-28" tabindex="-1"></a><span class="co">#&gt; 3               75     20        5 high_censoring     nonparametric      </span></span>
-<span id="cb6-29"><a href="#cb6-29" tabindex="-1"></a><span class="co">#&gt; 4               95     20        1 extreme_censoring  descriptive_only   </span></span>
-<span id="cb6-30"><a href="#cb6-30" tabindex="-1"></a><span class="co">#&gt; # ℹ 6 more variables: trend_method &lt;chr&gt;, trend_guidance &lt;chr&gt;,</span></span>
-<span id="cb6-31"><a href="#cb6-31" tabindex="-1"></a><span class="co">#&gt; #   censored_method &lt;chr&gt;, interval_method &lt;chr&gt;, comparison_method &lt;chr&gt;,</span></span>
-<span id="cb6-32"><a href="#cb6-32" tabindex="-1"></a><span class="co">#&gt; #   decision_basis &lt;chr&gt;</span></span></code></pre></div>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>    decision_basis</span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>    )</span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="co">#&gt; &lt;statistical_decision&gt;</span></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 5</span></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="co">#&gt;   n_used n_detect percent_censored censoring_class    decision_basis    </span></span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a><span class="co">#&gt;    &lt;dbl&gt;    &lt;dbl&gt;            &lt;dbl&gt; &lt;chr&gt;              &lt;chr&gt;             </span></span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a><span class="co">#&gt; 1     20       19                5 low_censoring      low_censoring     </span></span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a><span class="co">#&gt; 2     20       15               25 moderate_censoring moderate_censoring</span></span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a><span class="co">#&gt; 3     20        5               75 high_censoring     high_censoring    </span></span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a><span class="co">#&gt; 4     20        1               95 extreme_censoring  extreme_censoring</span></span></code></pre></div>
 <p>Under the default EPA profile:</p>
 <table>
 <thead>
@@ -704,27 +694,23 @@ sample size.</p>
 <span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a></span>
 <span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>decisions <span class="sc">|&gt;</span></span>
 <span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>  <span class="fu">select</span>(</span>
-<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>    percent_censored,</span>
-<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>    n_used,</span>
-<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>    n_detect,</span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>    n_used,</span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>    n_detect,</span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>    percent_censored,</span>
 <span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a>    censoring_class,</span>
-<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>    distribution_method,</span>
-<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a>    trend_method,</span>
-<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a>    trend_guidance,</span>
-<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a>    censored_method,</span>
-<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a>    interval_method,</span>
-<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a>    comparison_method</span>
-<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a>    )</span>
-<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a><span class="co">#&gt; &lt;statistical_decision&gt;</span></span>
-<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 10</span></span>
-<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a><span class="co">#&gt;   percent_censored n_used n_detect censoring_class    distribution_method</span></span>
-<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a><span class="co">#&gt;              &lt;dbl&gt;  &lt;dbl&gt;    &lt;dbl&gt; &lt;chr&gt;              &lt;chr&gt;              </span></span>
-<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a><span class="co">#&gt; 1                5     20       19 low_censoring      parametric         </span></span>
-<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a><span class="co">#&gt; 2               25     20       15 moderate_censoring ros_censored       </span></span>
-<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a><span class="co">#&gt; 3               75     20        5 high_censoring     nonparametric      </span></span>
-<span id="cb7-27"><a href="#cb7-27" tabindex="-1"></a><span class="co">#&gt; 4               95     20        1 extreme_censoring  descriptive_only   </span></span>
-<span id="cb7-28"><a href="#cb7-28" tabindex="-1"></a><span class="co">#&gt; # ℹ 5 more variables: trend_method &lt;chr&gt;, trend_guidance &lt;chr&gt;,</span></span>
-<span id="cb7-29"><a href="#cb7-29" tabindex="-1"></a><span class="co">#&gt; #   censored_method &lt;chr&gt;, interval_method &lt;chr&gt;, comparison_method &lt;chr&gt;</span></span></code></pre></div>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>    decision_basis,</span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a>    distribution_method,</span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a>    distribution_config</span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a>    )</span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a><span class="co">#&gt; &lt;statistical_decision&gt;</span></span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 7</span></span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a><span class="co">#&gt;   n_used n_detect percent_censored censoring_class    decision_basis    </span></span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a><span class="co">#&gt;    &lt;dbl&gt;    &lt;dbl&gt;            &lt;dbl&gt; &lt;chr&gt;              &lt;chr&gt;             </span></span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a><span class="co">#&gt; 1     20       19                5 low_censoring      low_censoring     </span></span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a><span class="co">#&gt; 2     20       15               25 moderate_censoring moderate_censoring</span></span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a><span class="co">#&gt; 3     20        5               75 high_censoring     high_censoring    </span></span>
+<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a><span class="co">#&gt; 4     20        1               95 extreme_censoring  extreme_censoring </span></span>
+<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a><span class="co">#&gt; # ℹ 2 more variables: distribution_method &lt;chr&gt;, distribution_config &lt;list&gt;</span></span></code></pre></div>
 <p>The progression from parametric methods to censored-data methods and
 eventually nonparametric approaches is consistent with recommendations
 described by Helsel <span class="citation">(<a href="#ref-helsel2012">Helsel 2012</a>)</span> and EPA groundwater
@@ -758,7 +744,6 @@ Kowarik 2024</a>)</span>.</p>
 <li>Normal</li>
 <li>Lognormal</li>
 <li>Gamma</li>
-<li>Weibull</li>
 </ul>
 <p>distributions using <code>EnvStats::distChoose()</code>.</p>
 </div>
@@ -866,15 +851,23 @@ evaluation.</p>
 </tr>
 </tbody>
 </table>
-<pre><code>statistical_decision(
-  percent_censored = c(5, 35, 75, 95),
-  n_used = c(20,20,20,20),
-  n_detect = c(18,13,5,1)
-) |&gt;
-  select(
-    censoring_class,
-    comparison_method
-  )</code></pre>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">statistical_decision</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>  <span class="at">percent_censored =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">35</span>, <span class="dv">75</span>, <span class="dv">95</span>),</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  <span class="at">n_used =</span> <span class="fu">c</span>(<span class="dv">20</span>,<span class="dv">20</span>,<span class="dv">20</span>,<span class="dv">20</span>),</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>  <span class="at">n_detect =</span> <span class="fu">c</span>(<span class="dv">18</span>,<span class="dv">13</span>,<span class="dv">5</span>,<span class="dv">1</span>)</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>  <span class="fu">select</span>(</span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>    censoring_class,</span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a>    comparison_method</span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a>  )</span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="co">#&gt; &lt;statistical_decision&gt;</span></span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 2</span></span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a><span class="co">#&gt;   censoring_class    comparison_method     </span></span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;              &lt;chr&gt;                 </span></span>
+<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a><span class="co">#&gt; 1 low_censoring      anova                 </span></span>
+<span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a><span class="co">#&gt; 2 moderate_censoring censored_nonparametric</span></span>
+<span id="cb13-16"><a href="#cb13-16" tabindex="-1"></a><span class="co">#&gt; 3 high_censoring     censored_nonparametric</span></span>
+<span id="cb13-17"><a href="#cb13-17" tabindex="-1"></a><span class="co">#&gt; 4 extreme_censoring  insufficient_data</span></span></code></pre></div>
 </div>
 <div id="trend-recommendations" class="section level1">
 <h1>Trend Recommendations</h1>
@@ -1018,7 +1011,7 @@ as:</p>
 <span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a>  gw,</span>
 <span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a>  <span class="at">censored_method =</span> <span class="st">&quot;auto&quot;</span></span>
 <span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a>)</span>
-<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a><span class="co">#&gt; # A tibble: 387 × 22</span></span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a><span class="co">#&gt; # A tibble: 387 × 23</span></span>
 <span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a><span class="co">#&gt;    location_id param_name                n first_date last_date  date_range_days</span></span>
 <span id="cb22-7"><a href="#cb22-7" tabindex="-1"></a><span class="co">#&gt;    &lt;chr&gt;       &lt;chr&gt;                 &lt;int&gt; &lt;date&gt;     &lt;date&gt;               &lt;dbl&gt;</span></span>
 <span id="cb22-8"><a href="#cb22-8" tabindex="-1"></a><span class="co">#&gt;  1 MW-1        Alkalinity, total (l…    20 2007-12-20 2013-10-02            2113</span></span>
@@ -1032,12 +1025,12 @@ as:</p>
 <span id="cb22-16"><a href="#cb22-16" tabindex="-1"></a><span class="co">#&gt;  9 MW-1        Calcium, dissolved       20 2007-12-20 2013-10-02            2113</span></span>
 <span id="cb22-17"><a href="#cb22-17" tabindex="-1"></a><span class="co">#&gt; 10 MW-1        Chloride, total          20 2007-12-20 2013-10-02            2113</span></span>
 <span id="cb22-18"><a href="#cb22-18" tabindex="-1"></a><span class="co">#&gt; # ℹ 377 more rows</span></span>
-<span id="cb22-19"><a href="#cb22-19" tabindex="-1"></a><span class="co">#&gt; # ℹ 16 more variables: date_range_years &lt;dbl&gt;, sampling_frequency &lt;dbl&gt;,</span></span>
+<span id="cb22-19"><a href="#cb22-19" tabindex="-1"></a><span class="co">#&gt; # ℹ 17 more variables: date_range_years &lt;dbl&gt;, sampling_frequency &lt;dbl&gt;,</span></span>
 <span id="cb22-20"><a href="#cb22-20" tabindex="-1"></a><span class="co">#&gt; #   minimum_concentration &lt;dbl&gt;, median_concentration &lt;dbl&gt;,</span></span>
 <span id="cb22-21"><a href="#cb22-21" tabindex="-1"></a><span class="co">#&gt; #   mean_concentration &lt;dbl&gt;, maximum_concentration &lt;dbl&gt;,</span></span>
 <span id="cb22-22"><a href="#cb22-22" tabindex="-1"></a><span class="co">#&gt; #   standard_deviation &lt;dbl&gt;, coefficient_of_variation &lt;dbl&gt;,</span></span>
 <span id="cb22-23"><a href="#cb22-23" tabindex="-1"></a><span class="co">#&gt; #   trend_method &lt;chr&gt;, censored_method &lt;chr&gt;, slope &lt;dbl&gt;, p_value &lt;dbl&gt;,</span></span>
-<span id="cb22-24"><a href="#cb22-24" tabindex="-1"></a><span class="co">#&gt; #   conf_low &lt;dbl&gt;, conf_high &lt;dbl&gt;, significant &lt;lgl&gt;, trend_direction &lt;chr&gt;</span></span></code></pre></div>
+<span id="cb22-24"><a href="#cb22-24" tabindex="-1"></a><span class="co">#&gt; #   conf_low &lt;dbl&gt;, conf_high &lt;dbl&gt;, significant &lt;lgl&gt;, …</span></span></code></pre></div>
 </div>
 <div id="deriving-decisions-from-data" class="section level1">
 <h1>Deriving Decisions from Data</h1>
@@ -1265,24 +1258,24 @@ usable observations results in <code>insufficient_data</code>.</p>
 <span id="cb29-7"><a href="#cb29-7" tabindex="-1"></a>decision<span class="sc">$</span>distribution_config[[<span class="dv">1</span>]]</span>
 <span id="cb29-8"><a href="#cb29-8" tabindex="-1"></a><span class="co">#&gt; $parametric</span></span>
 <span id="cb29-9"><a href="#cb29-9" tabindex="-1"></a><span class="co">#&gt; $parametric$method</span></span>
-<span id="cb29-10"><a href="#cb29-10" tabindex="-1"></a><span class="co">#&gt; [1] &quot;sf&quot;</span></span>
+<span id="cb29-10"><a href="#cb29-10" tabindex="-1"></a><span class="co">#&gt; [1] &quot;proucl&quot;</span></span>
 <span id="cb29-11"><a href="#cb29-11" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb29-12"><a href="#cb29-12" tabindex="-1"></a><span class="co">#&gt; $parametric$alpha</span></span>
 <span id="cb29-13"><a href="#cb29-13" tabindex="-1"></a><span class="co">#&gt; [1] 0.05</span></span>
 <span id="cb29-14"><a href="#cb29-14" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb29-15"><a href="#cb29-15" tabindex="-1"></a><span class="co">#&gt; $parametric$choices</span></span>
-<span id="cb29-16"><a href="#cb29-16" tabindex="-1"></a><span class="co">#&gt; [1] &quot;norm&quot;    &quot;lnorm&quot;   &quot;gamma&quot;   &quot;weibull&quot;</span></span>
+<span id="cb29-16"><a href="#cb29-16" tabindex="-1"></a><span class="co">#&gt; [1] &quot;norm&quot;  &quot;lnorm&quot; &quot;gamma&quot;</span></span>
 <span id="cb29-17"><a href="#cb29-17" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb29-18"><a href="#cb29-18" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb29-19"><a href="#cb29-19" tabindex="-1"></a><span class="co">#&gt; $censored</span></span>
 <span id="cb29-20"><a href="#cb29-20" tabindex="-1"></a><span class="co">#&gt; $censored$method</span></span>
-<span id="cb29-21"><a href="#cb29-21" tabindex="-1"></a><span class="co">#&gt; [1] &quot;pr_plot&quot;</span></span>
+<span id="cb29-21"><a href="#cb29-21" tabindex="-1"></a><span class="co">#&gt; [1] &quot;proucl&quot;</span></span>
 <span id="cb29-22"><a href="#cb29-22" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb29-23"><a href="#cb29-23" tabindex="-1"></a><span class="co">#&gt; $censored$alpha</span></span>
 <span id="cb29-24"><a href="#cb29-24" tabindex="-1"></a><span class="co">#&gt; [1] 0.05</span></span>
 <span id="cb29-25"><a href="#cb29-25" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb29-26"><a href="#cb29-26" tabindex="-1"></a><span class="co">#&gt; $censored$choices</span></span>
-<span id="cb29-27"><a href="#cb29-27" tabindex="-1"></a><span class="co">#&gt; [1] &quot;lnorm&quot;   &quot;gamma&quot;   &quot;weibull&quot;</span></span>
+<span id="cb29-27"><a href="#cb29-27" tabindex="-1"></a><span class="co">#&gt; [1] &quot;norm&quot;  &quot;lnorm&quot; &quot;gamma&quot;</span></span>
 <span id="cb29-28"><a href="#cb29-28" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb29-29"><a href="#cb29-29" tabindex="-1"></a><span class="co">#&gt; $censored$censoring.side</span></span>
 <span id="cb29-30"><a href="#cb29-30" tabindex="-1"></a><span class="co">#&gt; [1] &quot;left&quot;</span></span></code></pre></div>
@@ -1422,12 +1415,12 @@ approaches directly within summary tables.</p>
 <span id="cb41-6"><a href="#cb41-6" tabindex="-1"></a>)</span>
 <span id="cb41-7"><a href="#cb41-7" tabindex="-1"></a><span class="co">#&gt; &lt;statistical_decision&gt;</span></span>
 <span id="cb41-8"><a href="#cb41-8" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 × 13</span></span>
-<span id="cb41-9"><a href="#cb41-9" tabindex="-1"></a><span class="co">#&gt;   n_used n_detect percent_censored censoring_class distribution_method</span></span>
-<span id="cb41-10"><a href="#cb41-10" tabindex="-1"></a><span class="co">#&gt;    &lt;dbl&gt;    &lt;dbl&gt;            &lt;dbl&gt; &lt;chr&gt;           &lt;chr&gt;              </span></span>
-<span id="cb41-11"><a href="#cb41-11" tabindex="-1"></a><span class="co">#&gt; 1     20       15               25 high_censoring  nonparametric      </span></span>
-<span id="cb41-12"><a href="#cb41-12" tabindex="-1"></a><span class="co">#&gt; # ℹ 8 more variables: trend_method &lt;chr&gt;, trend_guidance &lt;chr&gt;,</span></span>
-<span id="cb41-13"><a href="#cb41-13" tabindex="-1"></a><span class="co">#&gt; #   censored_method &lt;chr&gt;, distribution_config &lt;list&gt;, interval_config &lt;list&gt;,</span></span>
-<span id="cb41-14"><a href="#cb41-14" tabindex="-1"></a><span class="co">#&gt; #   interval_method &lt;chr&gt;, comparison_method &lt;chr&gt;, decision_basis &lt;chr&gt;</span></span></code></pre></div>
+<span id="cb41-9"><a href="#cb41-9" tabindex="-1"></a><span class="co">#&gt;   n_used n_detect percent_censored censoring_class censored_method</span></span>
+<span id="cb41-10"><a href="#cb41-10" tabindex="-1"></a><span class="co">#&gt;    &lt;dbl&gt;    &lt;dbl&gt;            &lt;dbl&gt; &lt;chr&gt;           &lt;chr&gt;          </span></span>
+<span id="cb41-11"><a href="#cb41-11" tabindex="-1"></a><span class="co">#&gt; 1     20       15               25 high_censoring  nonparametric  </span></span>
+<span id="cb41-12"><a href="#cb41-12" tabindex="-1"></a><span class="co">#&gt; # ℹ 8 more variables: decision_basis &lt;chr&gt;, distribution_method &lt;chr&gt;,</span></span>
+<span id="cb41-13"><a href="#cb41-13" tabindex="-1"></a><span class="co">#&gt; #   distribution_config &lt;list&gt;, comparison_method &lt;chr&gt;, interval_method &lt;chr&gt;,</span></span>
+<span id="cb41-14"><a href="#cb41-14" tabindex="-1"></a><span class="co">#&gt; #   interval_config &lt;list&gt;, trend_guidance &lt;chr&gt;, trend_method &lt;chr&gt;</span></span></code></pre></div>
 <p>The active package option can also be changed:</p>
 <div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" tabindex="-1"></a>old_guidance <span class="ot">&lt;-</span> <span class="fu">getOption</span>(<span class="st">&quot;manager.guidance&quot;</span>)</span>
 <span id="cb42-2"><a href="#cb42-2" tabindex="-1"></a></span>

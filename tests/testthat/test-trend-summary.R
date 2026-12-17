@@ -1,102 +1,38 @@
-# ------------------------------------------------------------------
-# Deterministic synthetic trend fixtures
-# ------------------------------------------------------------------
+# tests/testthat/test-trend-summary.R
 
-make_increasing_trend <- function() {
-  x <- tibble::tibble(
-    location = "MW-1",
-    analyte = "Nitrate",
-    sample_date = seq.Date(
-      as.Date("2000-01-01"),
-      by = "year",
-      length.out = 20
-    ),
-    result = seq_len(20)
+# -------------------------------------------------------------------------
+# Deterministic fixtures
+# -------------------------------------------------------------------------
+
+make_trend_fixture <- function(
+  values,
+  censored = rep(FALSE, length(values)),
+  location = "MW-1",
+  analyte = "Nitrate",
+  start_date = as.Date("2020-01-01")
+) {
+  stopifnot(
+    length(values) == length(censored),
+    is.numeric(values),
+    is.logical(censored)
   )
 
-  env_schema(
-    x,
+  n <- length(values)
+
+  # Exactly 365 days between observations.
+  # This makes expected Sen slopes independently calculable.
+  dates <- start_date + 365 * seq.int(0L, length.out = n)
+
+  df <- tibble::tibble(
     location = location,
-    sample_date = sample_date,
     analyte = analyte,
-    result = result
-  )
-}
-
-make_decreasing_trend <- function() {
-  x <- tibble::tibble(
-    location = "MW-1",
-    analyte = "Nitrate",
-    sample_date = seq.Date(
-      as.Date("2000-01-01"),
-      by = "year",
-      length.out = 20
-    ),
-    result = seq(20, 1)
+    sample_date = dates,
+    result = values,
+    qualifier = ifelse(censored, "U", "")
   )
 
   env_schema(
-    x,
-    location = location,
-    sample_date = sample_date,
-    analyte = analyte,
-    result = result
-  )
-}
-
-make_stable_trend <- function() {
-  set.seed(42)
-
-  x <- tibble::tibble(
-    location = "MW-1",
-    analyte = "Nitrate",
-    sample_date = seq.Date(
-      as.Date("2000-01-01"),
-      by = "year",
-      length.out = 30
-    ),
-    result = rnorm(
-      30,
-      mean = 10,
-      sd = 0.25
-    )
-  )
-
-  env_schema(
-    x,
-    location = location,
-    sample_date = sample_date,
-    analyte = analyte,
-    result = result
-  )
-}
-
-make_censored_trend <- function() {
-  x <- tibble::tibble(
-    location = "MW-1",
-    analyte = "Arsenic",
-    sample_date = seq.Date(
-      as.Date("2000-01-01"),
-      by = "year",
-      length.out = 10
-    ),
-    result = seq_len(10),
-    qualifier = c(
-      "U",
-      "U",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      ""
-    )
-  )
-
-  env_schema(
-    x,
+    df,
     location = location,
     sample_date = sample_date,
     analyte = analyte,
@@ -105,340 +41,273 @@ make_censored_trend <- function() {
   )
 }
 
-# ------------------------------------------------------------------
-# trend_summary structure
-# ------------------------------------------------------------------
+
+make_increasing_trend <- function() {
+  make_trend_fixture(
+    values = as.numeric(1:20)
+  )
+}
+
+
+make_decreasing_trend <- function() {
+  make_trend_fixture(
+    values = as.numeric(20:1)
+  )
+}
+
+
+make_nonsignificant_increasing_trend <- function() {
+  make_trend_fixture(
+    values = c(2, 1, 4, 3, 5)
+  )
+}
+
+
+make_nonsignificant_decreasing_trend <- function() {
+  make_trend_fixture(
+    values = c(4, 5, 2, 3, 1)
+  )
+}
+
+
+make_constant_trend <- function() {
+  make_trend_fixture(
+    values = rep(5, 10)
+  )
+}
+
+
+make_censored_trend <- function() {
+  make_trend_fixture(
+    values = as.numeric(1:10),
+    censored = c(
+      TRUE,
+      FALSE,
+      FALSE,
+      FALSE,
+      FALSE,
+      FALSE,
+      FALSE,
+      FALSE,
+      FALSE,
+      FALSE
+    ),
+    analyte = "Nitrate"
+  )
+}
+
+
+make_insufficient_trend <- function() {
+  make_trend_fixture(
+    values = c(1, 2)
+  )
+}
+
+
+# -------------------------------------------------------------------------
+# Known reference values
+# -------------------------------------------------------------------------
+
+expected_trend_results <- list(
+  increasing = list(
+    slope = 1 / 365,
+    tau = 1,
+    direction = "Increasing",
+    classification = "Significant increase"
+  ),
+
+  decreasing = list(
+    slope = -1 / 365,
+    tau = -1,
+    direction = "Decreasing",
+    classification = "Significant decrease"
+  ),
+
+  nonsignificant_increasing = list(
+    slope = 0.875 / 365,
+    S = 6,
+    tau = 0.6,
+    direction = "Increasing",
+    classification = "No significant trend"
+  ),
+
+  nonsignificant_decreasing = list(
+    slope = -0.875 / 365,
+    S = -6,
+    tau = -0.6,
+    direction = "Decreasing",
+    classification = "No significant trend"
+  )
+)
+
+
+# -------------------------------------------------------------------------
+# Structure
+# -------------------------------------------------------------------------
 
 test_that("trend_summary returns expected columns", {
-  out <- trend_summary(gw)
+  out <- trend_summary(
+    make_increasing_trend()
+  )
+
+  required <- c(
+    "n",
+    "first_date",
+    "last_date",
+    "date_range_days",
+    "date_range_years",
+    "sampling_frequency",
+    "minimum_concentration",
+    "median_concentration",
+    "mean_concentration",
+    "maximum_concentration",
+    "standard_deviation",
+    "coefficient_of_variation",
+    "trend_method",
+    "censored_method",
+    "slope",
+    "p_value",
+    "conf_low",
+    "conf_high",
+    "significant",
+    "trend_direction",
+    "trend_classification"
+  )
 
   expect_s3_class(out, "tbl_df")
 
   expect_true(
-    all(
-      c(
-        "n",
-        "first_date",
-        "last_date",
-        "date_range_days",
-        "date_range_years",
-        "sampling_frequency",
-        "minimum_concentration",
-        "median_concentration",
-        "mean_concentration",
-        "maximum_concentration",
-        "standard_deviation",
-        "coefficient_of_variation",
-        "trend_method",
-        "censored_method",
-        "slope",
-        "p_value",
-        "conf_low",
-        "conf_high",
-        "significant",
-        "trend_direction"
-      ) %in%
-        names(out)
-    )
-  )
-})
-
-test_that("trend_summary respects grouping", {
-  out <- gw |>
-    dplyr::group_by(
-      !!rlang::sym(location_var(gw))
-    ) |>
-    trend_summary()
-
-  expect_equal(
-    nrow(out),
-    gw |>
-      dplyr::distinct(
-        !!rlang::sym(location_var(gw))
-      ) |>
-      nrow()
-  )
-})
-
-# ------------------------------------------------------------------
-# Mann-Kendall
-# ------------------------------------------------------------------
-
-test_that("kendall_trend detects increasing trend", {
-  tr <- kendall_trend(
-    make_increasing_trend()
+    all(required %in% names(out))
   )
 
-  expect_lt(
-    tr$p.value,
-    0.05
-  )
-
-  expect_gt(
-    tr$estimate[["slope"]],
-    0
-  )
-})
-
-test_that("kendall_trend detects decreasing trend", {
-  tr <- kendall_trend(
-    make_decreasing_trend()
-  )
-
-  expect_lt(
-    tr$p.value,
-    0.05
-  )
-
-  expect_lt(
-    tr$estimate[["slope"]],
-    0
-  )
-})
-
-test_that("trend_summary reports increasing trend", {
-  out <- trend_summary(
-    make_increasing_trend(),
-    method = "mann_kendall"
-  )
-
-  expect_equal(
+  expect_type(
     out$trend_direction,
-    "Increasing"
+    "character"
   )
 
-  expect_true(
-    out$significant
+  expect_type(
+    out$trend_classification,
+    "character"
+  )
+
+  expect_type(
+    out$significant,
+    "logical"
   )
 })
 
-test_that("trend_summary reports decreasing trend", {
+
+# -------------------------------------------------------------------------
+# Known significant increasing trend
+# -------------------------------------------------------------------------
+
+test_that("Mann-Kendall identifies a significant increasing trend", {
+  df <- make_increasing_trend()
+
   out <- trend_summary(
-    make_decreasing_trend(),
+    df,
     method = "mann_kendall"
   )
+
+  expected <- expected_trend_results$increasing
 
   expect_equal(
-    out$trend_direction,
-    "Decreasing"
+    out$slope,
+    expected$slope,
+    tolerance = 1e-10
   )
 
-  expect_true(
-    out$significant
-  )
-})
-
-test_that("stable trend is not significant", {
-  out <- trend_summary(
-    make_stable_trend(),
-    method = "mann_kendall"
-  )
-
-  expect_gt(
+  expect_lt(
     out$p_value,
     0.05
   )
-})
 
-# ------------------------------------------------------------------
-# Edge cases
-# ------------------------------------------------------------------
-
-test_that("constant data returns NA trend statistics", {
-  x <- tibble::tibble(
-    location = "MW-1",
-    analyte = "Nitrate",
-    sample_date = seq.Date(
-      as.Date("2020-01-01"),
-      by = "year",
-      length.out = 10
-    ),
-    result = rep(5, 10)
-  )
-
-  x <- env_schema(
-    x,
-    location = location,
-    sample_date = sample_date,
-    analyte = analyte,
-    result = result
-  )
-
-  out <- trend_summary(x)
-
-  expect_true(is.na(out$slope))
-  expect_true(is.na(out$p_value))
-})
-
-test_that("fewer than three observations returns NA trend statistics", {
-  x <- tibble::tibble(
-    location = "MW-1",
-    analyte = "Nitrate",
-    sample_date = as.Date(
-      c(
-        "2020-01-01",
-        "2021-01-01"
-      )
-    ),
-    result = c(1, 2)
-  )
-
-  x <- env_schema(
-    x,
-    location = location,
-    sample_date = sample_date,
-    analyte = analyte,
-    result = result
-  )
-
-  out <- trend_summary(x)
-
-  expect_true(is.na(out$slope))
-  expect_true(is.na(out$p_value))
-})
-
-# ------------------------------------------------------------------
-# Censored trends
-# ------------------------------------------------------------------
-
-test_that("cenken detects increasing censored trend", {
-  out <- trend_summary(
-    make_censored_trend(),
-    method = "mann_kendall",
-    censored_method = "cenken"
-  )
-
-  expect_gt(
-    out$slope,
-    0
-  )
-})
-
-test_that("cenken workflow returns expected values", {
-  out <- trend_summary(
-    make_censored_trend(),
-    method = "mann_kendall",
-    censored_method = "cenken"
-  )
-
-  expect_false(is.na(out$slope))
-  expect_false(is.na(out$p_value))
-
-  expect_true(is.na(out$conf_low))
-  expect_true(is.na(out$conf_high))
-})
-
-test_that("cenken identifies increasing censored trend", {
-  out <- trend_summary(
-    make_censored_trend(),
-    method = "mann_kendall",
-    censored_method = "cenken"
-  )
-
-  expect_gt(
-    out$slope,
-    0
+  expect_true(
+    out$significant
   )
 
   expect_equal(
     out$trend_direction,
-    "Increasing"
+    expected$direction
   )
-})
-
-test_that("cenken returns stable when trend is not significant", {
-  set.seed(999)
-
-  x <- tibble::tibble(
-    location = "MW-1",
-    analyte = "Arsenic",
-    sample_date = seq.Date(
-      as.Date("2000-01-01"),
-      by = "year",
-      length.out = 20
-    ),
-    result = rnorm(
-      20,
-      mean = 5,
-      sd = 0.2
-    ),
-    qualifier = c(
-      rep("U", 8),
-      rep("", 12)
-    )
-  )
-
-  x <- env_schema(
-    x,
-    location = location,
-    sample_date = sample_date,
-    analyte = analyte,
-    result = result,
-    reporting_flag = qualifier
-  )
-
-  out <- trend_summary(
-    x,
-    method = "mann_kendall",
-    censored_method = "cenken"
-  )
-
-  if (!is.na(out$p_value)) {
-    expect_false(
-      out$significant
-    )
-
-    expect_equal(
-      out$trend_direction,
-      "Stable"
-    )
-  }
-})
-# ------------------------------------------------------------------
-# Multiple trend groups
-# ------------------------------------------------------------------
-
-test_that("trend_summary calculates separate trends by location", {
-  x <- tibble::tibble(
-    location = rep(
-      c("MW-1", "MW-2"),
-      each = 20
-    ),
-    analyte = "Nitrate",
-    sample_date = rep(
-      seq.Date(
-        as.Date("2000-01-01"),
-        by = "year",
-        length.out = 20
-      ),
-      2
-    ),
-    result = c(
-      1:20,
-      20:1
-    )
-  )
-
-  x <- env_schema(
-    x,
-    location = location,
-    sample_date = sample_date,
-    analyte = analyte,
-    result = result
-  )
-
-  out <- trend_summary(x)
 
   expect_equal(
-    nrow(out),
-    2
+    out$trend_classification,
+    expected$classification
+  )
+
+  expect_equal(
+    out$censored_method,
+    "as_reported"
   )
 })
 
-test_that("trend_summary classifies stable trend correctly", {
+
+# -------------------------------------------------------------------------
+# Known significant decreasing trend
+# -------------------------------------------------------------------------
+
+test_that("Mann-Kendall identifies a significant decreasing trend", {
+  df <- make_decreasing_trend()
+
   out <- trend_summary(
-    make_stable_trend(),
+    df,
     method = "mann_kendall"
+  )
+
+  expected <- expected_trend_results$decreasing
+
+  expect_equal(
+    out$slope,
+    expected$slope,
+    tolerance = 1e-10
+  )
+
+  expect_lt(
+    out$p_value,
+    0.05
+  )
+
+  expect_true(
+    out$significant
+  )
+
+  expect_equal(
+    out$trend_direction,
+    expected$direction
+  )
+
+  expect_equal(
+    out$trend_classification,
+    expected$classification
+  )
+})
+
+
+# -------------------------------------------------------------------------
+# Known nonsignificant increasing trend
+# -------------------------------------------------------------------------
+
+test_that("nonsignificant positive Sen slope preserves increasing direction", {
+  df <- make_nonsignificant_increasing_trend()
+
+  out <- trend_summary(
+    df,
+    method = "mann_kendall"
+  )
+
+  expected <-
+    expected_trend_results$nonsignificant_increasing
+
+  expect_equal(
+    out$slope,
+    expected$slope,
+    tolerance = 1e-10
+  )
+
+  expect_gt(
+    out$slope,
+    0
   )
 
   expect_gt(
@@ -452,130 +321,45 @@ test_that("trend_summary classifies stable trend correctly", {
 
   expect_equal(
     out$trend_direction,
-    "Stable"
-  )
-})
-
-test_that("non-significant positive slope is classified as stable", {
-  set.seed(123)
-
-  x <- tibble::tibble(
-    location = "MW-1",
-    analyte = "Nitrate",
-    sample_date = seq.Date(
-      as.Date("2000-01-01"),
-      by = "year",
-      length.out = 30
-    ),
-    result = 10 + seq(0, 1, length.out = 30) + rnorm(30, sd = 5)
-  )
-
-  x <- env_schema(
-    x,
-    location = location,
-    sample_date = sample_date,
-    analyte = analyte,
-    result = result
-  )
-
-  out <- trend_summary(
-    x,
-    method = "mann_kendall"
-  )
-
-  expect_false(out$significant)
-
-  expect_equal(
-    out$trend_direction,
-    "Stable"
-  )
-})
-
-test_that("non-significant negative slope is classified as stable", {
-  set.seed(456)
-
-  x <- tibble::tibble(
-    location = "MW-1",
-    analyte = "Nitrate",
-    sample_date = seq.Date(
-      as.Date("2000-01-01"),
-      by = "year",
-      length.out = 30
-    ),
-    result = 10 - seq(0, 1, length.out = 30) + rnorm(30, sd = 5)
-  )
-
-  x <- env_schema(
-    x,
-    location = location,
-    sample_date = sample_date,
-    analyte = analyte,
-    result = result
-  )
-
-  out <- trend_summary(
-    x,
-    method = "mann_kendall"
-  )
-
-  expect_false(out$significant)
-
-  expect_equal(
-    out$trend_direction,
-    "Stable"
-  )
-})
-
-test_that("significant increasing trend is classified correctly", {
-  out <- trend_summary(
-    make_increasing_trend(),
-    method = "mann_kendall"
-  )
-
-  expect_true(
-    out$significant
+    expected$direction
   )
 
   expect_equal(
-    out$trend_direction,
-    "Increasing"
+    out$trend_classification,
+    expected$classification
   )
 })
 
-test_that("significant decreasing trend is classified correctly", {
+
+# -------------------------------------------------------------------------
+# Known nonsignificant decreasing trend
+# -------------------------------------------------------------------------
+
+test_that("nonsignificant negative Sen slope preserves decreasing direction", {
+  df <- make_nonsignificant_decreasing_trend()
+
   out <- trend_summary(
-    make_decreasing_trend(),
+    df,
     method = "mann_kendall"
   )
 
-  expect_true(
-    out$significant
-  )
+  expected <-
+    expected_trend_results$nonsignificant_decreasing
 
   expect_equal(
-    out$trend_direction,
-    "Decreasing"
-  )
-})
-
-test_that("significant trend direction matches slope sign", {
-  out <- trend_summary(
-    make_increasing_trend(),
-    method = "mann_kendall"
+    out$slope,
+    expected$slope,
+    tolerance = 1e-10
   )
 
-  expect_true(out$slope > 0)
-
-  expect_equal(
-    out$trend_direction,
-    "Increasing"
+  expect_lt(
+    out$slope,
+    0
   )
-})
 
-test_that("stable trends are not significant", {
-  out <- trend_summary(
-    make_stable_trend(),
-    method = "mann_kendall"
+  expect_gt(
+    out$p_value,
+    0.05
   )
 
   expect_false(
@@ -584,52 +368,431 @@ test_that("stable trends are not significant", {
 
   expect_equal(
     out$trend_direction,
-    "Stable"
+    expected$direction
+  )
+
+  expect_equal(
+    out$trend_classification,
+    expected$classification
   )
 })
 
-test_that("auto uses ordinary Kendall for uncensored data", {
+
+# -------------------------------------------------------------------------
+# Independent Kendall reference statistics
+# -------------------------------------------------------------------------
+
+test_that("kendall_trend reproduces known Kendall statistics", {
+  increasing <- kendall_trend(
+    make_nonsignificant_increasing_trend(),
+    ci.slope = FALSE
+  )
+
+  decreasing <- kendall_trend(
+    make_nonsignificant_decreasing_trend(),
+    ci.slope = FALSE
+  )
+
+  expect_equal(
+    unname(increasing$S),
+    6
+  )
+
+  expect_equal(
+    unname(decreasing$S),
+    -6
+  )
+
+  expect_equal(
+    unname(increasing$estimate[["tau"]]),
+    0.6,
+    tolerance = 1e-10
+  )
+
+  expect_equal(
+    unname(decreasing$estimate[["tau"]]),
+    -0.6,
+    tolerance = 1e-10
+  )
+
+  expect_equal(
+    unname(increasing$estimate[["slope"]]),
+    0.875 / 365,
+    tolerance = 1e-10
+  )
+
+  expect_equal(
+    unname(decreasing$estimate[["slope"]]),
+    -0.875 / 365,
+    tolerance = 1e-10
+  )
+})
+
+
+# -------------------------------------------------------------------------
+# Mann-Kendall confidence intervals
+# -------------------------------------------------------------------------
+
+test_that("Mann-Kendall returns slope confidence intervals", {
   out <- trend_summary(
     make_increasing_trend(),
     method = "mann_kendall",
-    censored_method = "auto"
+    conf.level = 0.95
   )
 
-  expect_equal(out$censored_method, "as_reported")
-  expect_true(out$significant)
-  expect_equal(out$trend_direction, "Increasing")
+  expect_false(
+    is.na(out$conf_low)
+  )
+
+  expect_false(
+    is.na(out$conf_high)
+  )
+
+  expect_lte(
+    out$conf_low,
+    out$slope
+  )
+
+  expect_gte(
+    out$conf_high,
+    out$slope
+  )
 })
 
-test_that("auto uses cenken for censored data", {
+
+test_that("small-sample Mann-Kendall returns unavailable slope CI", {
+  out <- suppressWarnings(
+    trend_summary(
+      make_nonsignificant_increasing_trend(),
+      method = "mann_kendall"
+    )
+  )
+
+  expect_equal(
+    out$trend_direction,
+    "Increasing"
+  )
+
+  expect_gt(
+    out$p_value,
+    0.05
+  )
+
+  expect_false(
+    out$significant
+  )
+
+  expect_true(
+    is.na(out$conf_low)
+  )
+
+  expect_true(
+    is.na(out$conf_high)
+  )
+})
+
+test_that("Mann-Kendall reproduces known slope confidence intervals", {
+  df <- gw |>
+    dplyr::filter(
+      location_id == "MW-1",
+      param_name == "Total Dissolved Solids"
+    )
+
+  out <- trend_summary(
+    df,
+    method = "mann_kendall",
+    conf.level = 0.95
+  )
+
+  expect_equal(
+    unname(out$slope),
+    -0.022229339,
+    tolerance = 1e-7
+  )
+
+  expect_equal(
+    unname(out$p_value),
+    0.28432171,
+    tolerance = 1e-7
+  )
+
+  expect_equal(
+    unname(out$conf_low),
+    -0.053809996,
+    tolerance = 1e-7
+  )
+
+  expect_equal(
+    unname(out$conf_high),
+    0.040591459,
+    tolerance = 1e-7
+  )
+
+  expect_lte(
+    out$conf_low,
+    0
+  )
+
+  expect_gte(
+    out$conf_high,
+    0
+  )
+
+  expect_false(
+    out$significant
+  )
+
+  expect_equal(
+    out$trend_classification,
+    "No significant trend"
+  )
+})
+# -------------------------------------------------------------------------
+# Date-origin invariance
+# -------------------------------------------------------------------------
+
+test_that("Mann-Kendall is invariant to date-origin shifts", {
+  original <- make_nonsignificant_increasing_trend()
+
+  shifted <- original
+
+  shifted$sample_date <-
+    shifted$sample_date + 3650
+
+  out_original <- trend_summary(
+    original,
+    method = "mann_kendall"
+  )
+
+  out_shifted <- trend_summary(
+    shifted,
+    method = "mann_kendall"
+  )
+
+  expect_equal(
+    out_original$slope,
+    out_shifted$slope,
+    tolerance = 1e-10
+  )
+
+  expect_equal(
+    out_original$p_value,
+    out_shifted$p_value,
+    tolerance = 1e-10
+  )
+
+  expect_equal(
+    out_original$trend_direction,
+    out_shifted$trend_direction
+  )
+
+  expect_equal(
+    out_original$trend_classification,
+    out_shifted$trend_classification
+  )
+})
+
+
+# -------------------------------------------------------------------------
+# Insufficient observations
+# -------------------------------------------------------------------------
+
+test_that("fewer than three observations return missing trend statistics", {
+  out <- trend_summary(
+    make_insufficient_trend()
+  )
+
+  expect_true(
+    is.na(out$slope)
+  )
+
+  expect_true(
+    is.na(out$p_value)
+  )
+
+  expect_true(
+    is.na(out$significant)
+  )
+
+  expect_true(
+    is.na(out$trend_direction)
+  )
+
+  expect_equal(
+    out$trend_classification,
+    "Not evaluated"
+  )
+})
+
+
+# -------------------------------------------------------------------------
+# Constant concentrations
+# -------------------------------------------------------------------------
+
+test_that("constant concentrations return missing trend statistics", {
+  out <- trend_summary(
+    make_constant_trend()
+  )
+
+  expect_true(
+    is.na(out$slope)
+  )
+
+  expect_true(
+    is.na(out$p_value)
+  )
+
+  expect_true(
+    is.na(out$significant)
+  )
+
+  expect_true(
+    is.na(out$trend_direction)
+  )
+})
+
+
+# -------------------------------------------------------------------------
+# Censored Kendall
+# -------------------------------------------------------------------------
+
+test_that("automatic selection uses cenken for censored observations", {
   out <- trend_summary(
     make_censored_trend(),
     method = "mann_kendall",
     censored_method = "auto"
   )
 
-  expect_equal(out$censored_method, "cenken")
-  expect_false(is.na(out$slope))
-  expect_false(is.na(out$p_value))
+  expect_equal(
+    out$censored_method,
+    "cenken"
+  )
+
+  expect_true(
+    is.finite(out$slope)
+  )
+
+  expect_true(
+    is.finite(out$p_value)
+  )
+
+  expect_gt(
+    out$slope,
+    0
+  )
+
+  expect_equal(
+    out$trend_direction,
+    "Increasing"
+  )
+
+  expect_true(
+    is.na(out$conf_low)
+  )
+
+  expect_true(
+    is.na(out$conf_high)
+  )
 })
 
-test_that("regression methods reject censored data", {
+
+test_that("as_reported rejects censored observations", {
   expect_error(
     trend_summary(
       make_censored_trend(),
-      method = "lm",
-      censored_method = "auto"
+      censored_method = "as_reported"
+    ),
+    "cannot be used"
+  )
+})
+
+
+test_that("linear regression rejects censored observations", {
+  expect_error(
+    trend_summary(
+      make_censored_trend(),
+      method = "lm"
     ),
     "not supported for censored data"
   )
 })
 
-test_that("as_reported cannot be forced for censored data", {
-  expect_error(
-    trend_summary(
-      make_censored_trend(),
-      method = "mann_kendall",
-      censored_method = "as_reported"
+
+# -------------------------------------------------------------------------
+# Grouped behavior
+# -------------------------------------------------------------------------
+
+test_that("trend_summary respects upstream grouping", {
+  increasing <- make_increasing_trend()
+
+  decreasing <- make_decreasing_trend()
+
+  decreasing$location <- "MW-2"
+
+  combined <- dplyr::bind_rows(
+    increasing,
+    decreasing
+  )
+
+  out <- combined |>
+    dplyr::group_by(location) |>
+    trend_summary()
+
+  expect_equal(
+    nrow(out),
+    2L
+  )
+
+  expect_setequal(
+    out$location,
+    c("MW-1", "MW-2")
+  )
+
+  expect_equal(
+    out$trend_direction[
+      out$location == "MW-1"
+    ],
+    "Increasing"
+  )
+
+  expect_equal(
+    out$trend_direction[
+      out$location == "MW-2"
+    ],
+    "Decreasing"
+  )
+
+  expect_true(
+    all(out$significant)
+  )
+})
+
+
+# -------------------------------------------------------------------------
+# Method consistency
+# -------------------------------------------------------------------------
+
+test_that("trend_summary and kendall_trend agree", {
+  df <- make_nonsignificant_increasing_trend()
+
+  summary_result <- trend_summary(
+    df,
+    method = "mann_kendall"
+  )
+
+  kendall_result <- kendall_trend(df, ci.slope = FALSE)
+
+  expect_equal(
+    summary_result$slope,
+    unname(
+      kendall_result$estimate[["slope"]]
     ),
-    "cannot be used"
+    tolerance = 1e-10
+  )
+
+  expect_equal(
+    unname(summary_result$p_value),
+    unname(kendall_result$p.value),
+    tolerance = 1e-10
   )
 })

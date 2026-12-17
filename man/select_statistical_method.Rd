@@ -2,22 +2,27 @@
 % Please edit documentation in R/analysis_plan.R
 \name{select_statistical_method}
 \alias{select_statistical_method}
-\title{Select a statistical method}
+\title{Select a Statistical Method}
 \usage{
 select_statistical_method(data, plan, allow_override = TRUE)
 }
 \arguments{
-\item{data}{Validated analysis data.}
+\item{data}{Analysis data.}
 
-\item{plan}{A statistical_analysis_plan object.}
+\item{plan}{Statistical analysis plan.}
 
-\item{allow_override}{Whether an explicitly supplied method may override
-the recommendation.}
+\item{allow_override}{Whether explicit method
+overrides are permitted.}
 }
 \value{
-A list with selected method, decision basis, diagnostics, and
-  configuration.
+A list containing method-selection
+  metadata, decision metrics, and configuration.
 }
 \description{
-Select a statistical method
+Selects a statistical method using the active
+analysis plan and statistical decision guidance.
+}
+\details{
+The recommended method is preserved when an
+explicit analyst override is supplied.
 }

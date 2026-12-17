@@ -17,6 +17,7 @@ compare_groups(
   analysis_result = "analysis_result",
   default_unit = "default_unit",
   compare = location_id,
+  censored_col = NULL,
   keep_data_object = FALSE,
   ...
 )
@@ -30,6 +31,7 @@ compare_groups(
   compare = NULL,
   result_col = NULL,
   censored_col = NULL,
+  method = "auto",
   keep_data_object = FALSE,
   ...
 )

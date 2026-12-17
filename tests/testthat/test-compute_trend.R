@@ -300,3 +300,86 @@ test_that("fewer than three observations returns NULL", {
 
   expect_null(tr)
 })
+
+test_that("Mann-Kendall uses calendar-time Sen slope", {
+  test_df <- gw |>
+    dplyr::filter(
+      location_id == "MW-1",
+      param_name == "Total Dissolved Solids"
+    )
+
+  result <- .compute_group_trends(
+    df = test_df,
+    method = "mann_kendall",
+    censored_method = "auto"
+  )
+
+  expect_equal(
+    dplyr::first(result$.trend_slope),
+    -0.022229339,
+    tolerance = 1e-7
+  )
+
+  expect_equal(
+    dplyr::first(result$.trend_slope) * 365.25,
+    -8.119266228,
+    tolerance = 1e-6
+  )
+
+  expect_equal(
+    dplyr::first(result$.trend_p_value),
+    0.284,
+    tolerance = 0.001
+  )
+
+  expect_equal(
+    dplyr::first(result$fit),
+    555,
+    tolerance = 1
+  )
+
+  expect_equal(
+    dplyr::last(result$fit),
+    508,
+    tolerance = 1
+  )
+})
+
+test_that("Mann-Kendall extracts EnvStats slope confidence intervals", {
+  test_df <- gw |>
+    dplyr::filter(
+      location_id == "MW-1",
+      param_name == "Total Dissolved Solids"
+    )
+
+  result <- .compute_group_trends(
+    df = test_df,
+    method = "mann_kendall",
+    censored_method = "auto",
+    conf.level = 0.95
+  )
+
+  expect_equal(
+    dplyr::first(result$.trend_slope),
+    -0.022229339,
+    tolerance = 1e-7
+  )
+
+  expect_equal(
+    dplyr::first(result$.trend_conf_low),
+    -0.053809996,
+    tolerance = 1e-7
+  )
+
+  expect_equal(
+    dplyr::first(result$.trend_conf_high),
+    0.040591459,
+    tolerance = 1e-7
+  )
+
+  expect_equal(
+    dplyr::first(result$.trend_p_value),
+    0.28432171,
+    tolerance = 1e-7
+  )
+})

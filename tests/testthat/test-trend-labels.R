@@ -9,7 +9,7 @@ test_that("compact label reports increasing trend", {
   )
 
   expect_match(lbl, "Increasing")
-  expect_match(lbl, "p=")
+  expect_match(lbl, "p = ")
 })
 
 test_that("compact label reports decreasing trend", {
@@ -75,8 +75,8 @@ test_that("mann kendall full label supports missing confidence interval", {
   )
 
   expect_match(lbl, "Mann-Kendall")
-  expect_match(lbl, "Sen=")
-  expect_no_match(lbl, "CI=")
+  expect_match(lbl, "Sen =")
+  expect_no_match(lbl, "CI =")
 })
 
 test_that("mann kendall full label includes confidence interval", {
@@ -89,7 +89,7 @@ test_that("mann kendall full label includes confidence interval", {
     trend = "mann_kendall"
   )
 
-  expect_match(lbl, "CI=")
+  expect_match(lbl, "CI =")
 })
 
 test_that("lm full label includes confidence interval", {
@@ -102,8 +102,8 @@ test_that("lm full label includes confidence interval", {
     trend = "lm"
   )
 
-  expect_match(lbl, "Slope=")
-  expect_match(lbl, "CI=")
+  expect_match(lbl, "Slope =")
+  expect_match(lbl, "CI =")
 })
 
 test_that("formatted label is scalar character", {

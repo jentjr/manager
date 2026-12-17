@@ -270,3 +270,133 @@ test_that("boxcox_transform works with grouped env_schema data", {
   expect_true(".boxcox_lambda" %in% names(result))
   expect_s3_class(result, "env_schema")
 })
+
+test_that("boxcox_transform handles constant groups", {
+  df <- tibble::tibble(
+    location_id = rep("MW-1", 5),
+    sample_date = seq.Date(
+      as.Date("2020-01-01"),
+      by = "month",
+      length.out = 5
+    ),
+    param_name = "Sulfate",
+    default_unit = "mg/L",
+    analysis_result = rep(1, 5)
+  )
+
+  df <- env_schema(
+    df,
+    location = location_id,
+    sample_date = sample_date,
+    analyte = param_name,
+    result = analysis_result,
+    unit = default_unit
+  )
+
+  expect_no_warning(
+    result <- boxcox_transform(df)
+  )
+
+  expect_true(
+    all(is.na(result$.boxcox_lambda))
+  )
+
+  expect_true(
+    all(is.na(result$.boxcox_transform))
+  )
+
+  expect_equal(
+    nrow(result),
+    nrow(df)
+  )
+})
+
+test_that("Box-Cox handles constant concentrations", {
+  df <- tibble::tibble(
+    group = "A",
+    result = rep(5, 6)
+  ) |>
+    dplyr::group_by(group)
+
+  out <- .boxcox_transform_core(
+    df,
+    result_col = "result"
+  )
+
+  expect_true(
+    all(is.na(out$.boxcox_lambda))
+  )
+
+  expect_true(
+    all(is.na(out$.boxcox_transform))
+  )
+
+  expect_equal(
+    nrow(out),
+    nrow(df)
+  )
+})
+
+test_that("Box-Cox preserves missing observations", {
+  df <- tibble::tibble(
+    group = "A",
+    result = c(
+      1,
+      2,
+      3,
+      4,
+      5,
+      NA_real_
+    )
+  ) |>
+    dplyr::group_by(group)
+
+  out <- .boxcox_transform_core(
+    df,
+    result_col = "result"
+  )
+
+  expect_equal(
+    nrow(out),
+    nrow(df)
+  )
+
+  expect_true(
+    is.na(
+      out$.boxcox_transform[6]
+    )
+  )
+
+  expect_equal(
+    out$result,
+    df$result
+  )
+})
+
+test_that("Box-Cox does not estimate lambda from censored values", {
+  df <- tibble::tibble(
+    group = "A",
+    result = c(1, 2, 3, 4, 5),
+    .censored = c(
+      TRUE,
+      FALSE,
+      FALSE,
+      FALSE,
+      FALSE
+    )
+  ) |>
+    dplyr::group_by(group)
+
+  out <- .boxcox_transform_core(
+    df,
+    result_col = "result"
+  )
+
+  expect_true(
+    all(is.na(out$.boxcox_lambda))
+  )
+
+  expect_true(
+    all(is.na(out$.boxcox_transform))
+  )
+})

@@ -14,6 +14,7 @@ kendall_trend(df, ...)
   param_name = "param_name",
   sample_date = "sample_date",
   analysis_result = "analysis_result",
+  ci.slope = TRUE,
   conf.level = 0.95
 )
 
@@ -21,6 +22,7 @@ kendall_trend(df, ...)
   df,
   result_col = NULL,
   censored_col = NULL,
+  ci.slope = TRUE,
   conf.level = 0.95,
   ...
 )
@@ -37,6 +39,12 @@ kendall_trend(df, ...)
 \item{sample_date}{Sample date column name.}
 
 \item{analysis_result}{Analytical result column name.}
+
+\item{ci.slope}{Logical. If `TRUE`, request a
+confidence interval for the Sen slope.
+Set to `FALSE` when only the trend test
+and slope estimate are needed.
+Defaults to `TRUE`.}
 
 \item{conf.level}{Confidence level for confidence interval
 calculations.}
@@ -81,12 +89,3 @@ For `env_schema` objects, the test is performed using:
 }
 }
 
-\examples{
-kendall_trend(gw)
-
-kendall_trend(
-  gw,
-  conf.level = 0.90
-)
-
-}

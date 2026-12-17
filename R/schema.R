@@ -630,21 +630,17 @@ default_display_options <- function() {
     trim = TRUE
   )
 
-  if (
-    isTRUE(
-      options$trim_trailing_zeros
-    )
-  ) {
-    out <- stringr::str_replace(
-      out,
-      "\\.$",
-      ""
-    )
-
+  if (isTRUE(options$trim_trailing_zeros)) {
     out <- stringr::str_replace(
       out,
       "(\\.[0-9]*?)0+$",
       "\\1"
+    )
+
+    out <- stringr::str_replace(
+      out,
+      "\\.$",
+      ""
     )
   }
 
@@ -681,9 +677,31 @@ default_display_options <- function() {
     rep(NA_real_, nrow(df))
   }
 
-  reporting_limit <- get_limit("reporting_limit")
-  quantitation_limit <- get_limit("quantitation_limit")
-  detection_limit <- get_limit("detection_limit")
+  # --------------------------------------------------------------
+  # Resolve valid reporting thresholds
+  # --------------------------------------------------------------
+
+  valid_threshold <- function(x) {
+    dplyr::if_else(
+      !is.na(x) &
+        is.finite(x) &
+        x > 0,
+      x,
+      NA_real_
+    )
+  }
+
+  reporting_limit <- valid_threshold(
+    get_limit("reporting_limit")
+  )
+
+  quantitation_limit <- valid_threshold(
+    get_limit("quantitation_limit")
+  )
+
+  detection_limit <- valid_threshold(
+    get_limit("detection_limit")
+  )
 
   display_threshold <- dplyr::coalesce(
     reporting_limit,

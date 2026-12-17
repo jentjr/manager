@@ -2,6 +2,136 @@
 # Test fixture
 # ------------------------------------------------------------------------------
 
+# ============================================================
+# Export Fixtures
+# ============================================================
+
+.make_export_fixture <- function() {
+  df <- tibble::tibble(
+    location_id = c(
+      "MW-1",
+      "MW-1",
+      "MW-1",
+      "MW-1",
+      "MW-1",
+      "MW-1",
+      "MW-2",
+      "MW-2"
+    ),
+
+    sample_date = as.Date(c(
+      "2026-01-15",
+      "2026-01-15",
+      "2026-01-15",
+      "2026-04-15",
+      "2026-04-15",
+      "2026-04-15",
+      "2026-01-16",
+      "2026-01-16"
+    )),
+
+    lab_id = c(
+      "0001",
+      "0001",
+      "0001",
+      "0002",
+      "0002",
+      "0002",
+      "0003",
+      "0003"
+    ),
+
+    param_name = c(
+      "Arsenic, dissolved",
+      "Arsenic, total",
+      "Boron, total",
+
+      "Arsenic, dissolved",
+      "Arsenic, total",
+      "Boron, total",
+
+      "Arsenic, dissolved",
+      "Arsenic, total"
+    ),
+
+    analysis_result = c(
+      0.002,
+      0.005,
+      1.2,
+
+      0.003,
+      0.007,
+      1.5,
+
+      0.004,
+      0.006
+    ),
+
+    default_unit = c(
+      "mg/L",
+      "mg/L",
+      "mg/L",
+      "mg/L",
+      "mg/L",
+      "mg/L",
+      "mg/L",
+      "mg/L"
+    ),
+
+    reporting_flag = c(
+      "U",
+      NA,
+      NA,
+
+      NA,
+      "U",
+      NA,
+
+      "U",
+      NA
+    ),
+
+    rl = c(
+      0,
+      0.001,
+      0.1,
+
+      0.001,
+      0,
+      0.1,
+
+      0,
+      0.001
+    ),
+
+    detection_limit = c(
+      0.002,
+      0.001,
+      0.05,
+
+      0.001,
+      0.007,
+      0.05,
+
+      0.004,
+      0.001
+    )
+  )
+
+  env_schema(
+    df,
+    location = location_id,
+    sample_date = sample_date,
+    analyte = param_name,
+    result = analysis_result,
+    unit = default_unit,
+    sample_id = lab_id,
+    reporting_flag = reporting_flag,
+    reporting_limit = rl,
+    detection_limit = detection_limit
+  )
+}
+
 # ------------------------------------------------------------------------------
 # Helpers
 # ------------------------------------------------------------------------------

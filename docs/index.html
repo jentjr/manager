@@ -81,7 +81,7 @@
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"jentjr/manager"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"jentjr/manager"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="quick-start">Quick Start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
@@ -121,7 +121,7 @@
 <p>Datasets in <code>manager</code> use the <code>env_schema</code> class:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gw</span></span>
-<span><span class="co">#&gt; # A tibble: 5,878 × 45</span></span>
+<span><span class="co">#&gt; # A tibble: 5,878 × 49</span></span>
 <span><span class="co">#&gt;    location_id param_name    sample_date analysis_result default_unit lt_measure</span></span>
 <span><span class="co">#&gt;  * &lt;chr&gt;       &lt;chr&gt;         &lt;date&gt;                &lt;dbl&gt; &lt;chr&gt;        &lt;chr&gt;     </span></span>
 <span><span class="co">#&gt;  1 MW-2        Magnesium, d… 2008-10-28            36.3  mg/L         &lt;NA&gt;      </span></span>
@@ -135,7 +135,7 @@
 <span><span class="co">#&gt;  9 MW-2        Beryllium, d… 2008-10-28             0.5  ug/L         &lt;         </span></span>
 <span><span class="co">#&gt; 10 MW-2        Boron, disso… 2008-10-28             2.34 mg/L         &lt;NA&gt;      </span></span>
 <span><span class="co">#&gt; # ℹ 5,868 more rows</span></span>
-<span><span class="co">#&gt; # ℹ 39 more variables: .analysis_result &lt;dbl&gt;, .analysis_unit &lt;chr&gt;,</span></span>
+<span><span class="co">#&gt; # ℹ 43 more variables: .analysis_result &lt;dbl&gt;, .analysis_unit &lt;chr&gt;,</span></span>
 <span><span class="co">#&gt; #   .censored &lt;lgl&gt;, .source_analyte &lt;chr&gt;, .normalized_input &lt;chr&gt;,</span></span>
 <span><span class="co">#&gt; #   .analyte &lt;chr&gt;, .analyte_id &lt;chr&gt;, .normalized_analyte &lt;chr&gt;,</span></span>
 <span><span class="co">#&gt; #   .fraction &lt;chr&gt;, .is_known_analyte &lt;lgl&gt;, .result_type &lt;chr&gt;,</span></span>
@@ -191,13 +191,6 @@
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gw</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="reference/piper_plot.html">piper_plot</a></span><span class="op">(</span></span>
-<span>    x_cation <span class="op">=</span> <span class="st">"Calcium, dissolved"</span>,</span>
-<span>    y_cation <span class="op">=</span> <span class="st">"Magnesium, dissolved"</span>,</span>
-<span>    z_cation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Sodium, dissolved"</span>, <span class="st">"Potassium, dissolved"</span><span class="op">)</span>,</span>
-<span>    x_anion <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Chloride, total"</span>, <span class="st">"Fluoride, total"</span><span class="op">)</span>,</span>
-<span>    x_anion_label <span class="op">=</span> <span class="st">"Cl + F"</span>,</span>
-<span>    y_anion <span class="op">=</span> <span class="st">"Alkalinity, total (lab)"</span>,</span>
-<span>    z_anion <span class="op">=</span> <span class="st">"Sulfate, total"</span>,</span>
 <span>    title <span class="op">=</span> <span class="st">"Example Piper Diagram"</span></span>
 <span>    <span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-piper-plot-1.png"><!-- --></p>

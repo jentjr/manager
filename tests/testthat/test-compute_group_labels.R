@@ -199,7 +199,7 @@ test_that("mann kendall labels are generated", {
 
   expect_match(
     out$label,
-    "Sen="
+    "Sen ="
   )
 })
 

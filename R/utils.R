@@ -7,6 +7,8 @@
   mean(x, na.rm = TRUE)
 }
 
+#' Resolve analytical result and censoring columns
+#'
 #' @keywords internal
 .resolve_analysis_columns <- function(
   df,
@@ -29,14 +31,55 @@
     }
   }
 
-  required_cols <- c(result_col, censored_col)
-  missing_cols <- setdiff(required_cols, names(df))
+  validate_name <- function(x, arg) {
+    if (
+      !is.character(x) ||
+        length(x) != 1L ||
+        is.na(x) ||
+        !nzchar(x)
+    ) {
+      rlang::abort(
+        sprintf(
+          "`%s` must be a single column name.",
+          arg
+        )
+      )
+    }
+  }
+
+  validate_name(result_col, "result_col")
+  validate_name(censored_col, "censored_col")
+
+  required <- c(result_col, censored_col)
+
+  missing_cols <- setdiff(
+    required,
+    names(df)
+  )
 
   if (length(missing_cols) > 0L) {
     rlang::abort(
-      paste0(
-        "Missing required columns: ",
+      paste(
+        "Missing required columns:",
         paste(missing_cols, collapse = ", ")
+      )
+    )
+  }
+
+  if (!is.numeric(df[[result_col]])) {
+    rlang::abort(
+      sprintf(
+        "`%s` must be numeric.",
+        result_col
+      )
+    )
+  }
+
+  if (!is.logical(df[[censored_col]])) {
+    rlang::abort(
+      sprintf(
+        "`%s` must be logical.",
+        censored_col
       )
     )
   }
@@ -87,40 +130,31 @@ name_units <- function(
 
 #' Convert Long Data to Wide Format
 #'
-#' Converts environmental monitoring data from long format to
-#' wide format using analytes as columns.
+#' Converts environmental monitoring data from long format
+#' to wide format using analytes as columns.
 #'
-#' `to_wide()` is an S3 generic supporting both `data.frame`
-#' and `env_schema` objects.
+#' Duplicate analytical results are rejected by default.
 #'
-#' @param df A data frame or `env_schema` object.
-#' @param ... Additional information.
-
-#' @returns
-#' A data frame in wide format.
+#' @param df A data frame or env_schema object.
+#' @param ... Additional arguments.
 #'
-#' @details
-#' When `result = "display"`, analyte columns contain
-#' display-ready character values derived from
-#' `.display_result`, making them suitable for reporting
-#' tables and exports.
-#'
-#' When `result = "analysis"`, analyte columns contain
-#' standardized numeric values from `.analysis_result`
-#' suitable for statistical and geochemical calculations.
+#' @return A tibble in wide format.
 #'
 #' @export
 to_wide <- function(df, ...) {
   UseMethod("to_wide")
 }
 
+
 #' @rdname to_wide
 #'
-#' @param location_id Location column name.
-#' @param sample_date Sample date column name.
-#' @param param_name Analyte column name.
-#' @param analysis_result Analytical result column name.
-#' @param lab_id Optional laboratory identifier column.
+#' @param location_id Location column.
+#' @param sample_date Sample date column.
+#' @param param_name Analyte column.
+#' @param analysis_result Result column.
+#' @param lab_id Optional sample identifier column.
+#' @param duplicate Duplicate handling strategy.
+#'    Options include: "error", "first", or "last".
 #'
 #' @export
 to_wide.data.frame <- function(
@@ -129,119 +163,229 @@ to_wide.data.frame <- function(
   sample_date = "sample_date",
   param_name = "param_name",
   analysis_result = "analysis_result",
-  lab_id = NULL
+  lab_id = NULL,
+  duplicate = "error"
 ) {
   id_cols <- c(
     location_id,
-    sample_date
+    sample_date,
+    lab_id
   )
 
-  if (!is.null(lab_id)) {
+  id_cols <- id_cols[
+    !is.na(id_cols) &
+      nzchar(id_cols)
+  ]
+
+  .to_wide_core(
+    df = df,
+    id_cols = id_cols,
+    names_from = param_name,
+    values_from = analysis_result,
+    duplicate = duplicate
+  )
+}
+
+
+#' @rdname to_wide
+#'
+#' @param label Use analyte display labels.
+#' @param short_name Use abbreviated analyte labels.
+#' @param result Result representation.
+#' @param result_col Optional result column override.
+#' @param include_sample_id Include mapped sample identifier.
+#'
+#' @export
+to_wide.env_schema <- function(
+  df,
+  label = TRUE,
+  short_name = FALSE,
+  result = c("analysis", "display"),
+  result_col = NULL,
+  include_sample_id = FALSE,
+  duplicate = "error"
+) {
+  validate_env_schema(df)
+
+  result <- rlang::arg_match(result)
+
+  .check_flag(label, "label")
+  .check_flag(short_name, "short_name")
+  .check_flag(
+    include_sample_id,
+    "include_sample_id"
+  )
+
+  names_from <- analyte_var(df)
+
+  if (label) {
+    names_from <- if (
+      short_name &&
+        ".short_analyte_label" %in% names(df)
+    ) {
+      ".short_analyte_label"
+    } else {
+      ".analyte_label"
+    }
+  }
+
+  if (is.null(result_col)) {
+    values_from <- switch(
+      result,
+      analysis = analysis_result_var(df),
+      display = ".display_result"
+    )
+  } else {
+    values_from <- result_col
+  }
+
+  id_cols <- c(
+    location_var(df),
+    sample_date_var(df)
+  )
+
+  if (include_sample_id) {
+    sample_col <- sample_id_var(df)
+
+    if (is.null(sample_col)) {
+      rlang::abort(
+        "No sample identifier is mapped in env_schema."
+      )
+    }
+
     id_cols <- c(
       id_cols,
-      lab_id
+      sample_col
     )
   }
 
   .to_wide_core(
     df = df,
     id_cols = id_cols,
-    names_from = param_name,
-    values_from = analysis_result
-  )
-}
-
-#' @rdname to_wide
-#'
-#' @param label Use analyte display labels as column names.
-#' @param result Result representation to use.
-#' Defaults to `"analysis"`.
-#'
-#' \describe{
-#'   \item{"analysis"}{
-#'     Uses standardized analytical values stored in
-#'     `.analysis_result`.
-#'   }
-#'
-#'   \item{"display"}{
-#'     Uses display-ready reporting values stored in
-#'     `.display_result`.
-#'   }
-#' }
-#'
-#' @section env_schema Method:
-#'
-#' For `env_schema` objects, location, sample_date, analyte,
-#' and result fields are obtained automatically from
-#' schema mappings.
-#'
-#' @export
-to_wide.env_schema <- function(
-  df,
-  label = TRUE,
-  result = c(
-    "analysis",
-    "display"
-  )
-) {
-  validate_env_schema(df)
-
-  result <- rlang::arg_match(
-    result
-  )
-
-  names_from <- if (
-    label &&
-      ".analyte_label" %in% names(df)
-  ) {
-    ".analyte_label"
-  } else {
-    analyte_var(df)
-  }
-
-  values_from <- switch(
-    result,
-
-    analysis = ".analysis_result",
-
-    display = ".display_result"
-  )
-
-  .to_wide_core(
-    df = df,
-    id_cols = c(
-      location_var(df),
-      sample_date_var(df)
-    ),
     names_from = names_from,
-    values_from = values_from
+    values_from = values_from,
+    duplicate = duplicate
   )
 }
 
+
+#' Internal long-to-wide conversion
+#'
 #' @keywords internal
 .to_wide_core <- function(
   df,
   id_cols,
   names_from,
-  values_from
+  values_from,
+  duplicate = "error"
 ) {
-  df |>
-    dplyr::group_by(
-      dplyr::across(
-        dplyr::all_of(
-          c(id_cols, names_from)
+  .validate_choice(
+    duplicate,
+    c("error", "first", "last"),
+    "duplicate"
+  )
+
+  required <- unique(
+    c(
+      id_cols,
+      names_from,
+      values_from
+    )
+  )
+
+  .validate_required_cols(
+    df,
+    required
+  )
+
+  if (
+    anyNA(df[[names_from]]) ||
+      any(!nzchar(as.character(df[[names_from]])))
+  ) {
+    rlang::abort(
+      "Analyte column names cannot be missing or empty."
+    )
+  }
+
+  data <- tibble::as_tibble(df) |>
+    dplyr::ungroup() |>
+    dplyr::select(
+      dplyr::all_of(required)
+    )
+
+  keys <- c(
+    id_cols,
+    names_from
+  )
+
+  duplicate_rows <- duplicated(
+    data[keys]
+  )
+
+  if (
+    duplicate == "error" &&
+      any(duplicate_rows)
+  ) {
+    examples <- data |>
+      dplyr::count(
+        dplyr::across(
+          dplyr::all_of(keys)
+        ),
+        name = ".n"
+      ) |>
+      dplyr::filter(.n > 1L) |>
+      utils::head(5L)
+
+    cli::cli_abort(
+      c(
+        "Duplicate analytical results prevent wide conversion.",
+        "i" = "Each combination of identifier columns and analyte must be unique.",
+        "i" = "Include a sample identifier or resolve duplicates upstream.",
+        "i" = "Example duplicate combinations:",
+        "i" = paste(
+          utils::capture.output(
+            print(examples)
+          ),
+          collapse = "\n"
         )
       )
-    ) |>
-    dplyr::summarise(
-      value = dplyr::first(
-        .data[[values_from]]
-      ),
-      .groups = "drop"
-    ) |>
+    )
+  }
+
+  if (duplicate == "first") {
+    data <- data |>
+      dplyr::distinct(
+        dplyr::across(
+          dplyr::all_of(keys)
+        ),
+        .keep_all = TRUE
+      )
+  }
+
+  if (duplicate == "last") {
+    data <- data |>
+      dplyr::slice(
+        rev(seq_len(dplyr::n()))
+      ) |>
+      dplyr::distinct(
+        dplyr::across(
+          dplyr::all_of(keys)
+        ),
+        .keep_all = TRUE
+      )
+  }
+
+  data |>
     tidyr::pivot_wider(
+      id_cols = dplyr::all_of(id_cols),
       names_from = dplyr::all_of(names_from),
-      values_from = value
+      values_from = dplyr::all_of(values_from),
+      names_repair = "check_unique"
+    ) |>
+    dplyr::arrange(
+      dplyr::across(
+        dplyr::all_of(id_cols)
+      )
     )
 }
 

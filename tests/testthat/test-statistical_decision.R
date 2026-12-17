@@ -388,3 +388,144 @@ test_that("statistical_decision handles NA methods", {
   expect_type(result$interval_config[[1]], "list")
   expect_length(result$interval_config[[1]], 0L)
 })
+
+test_that("inconsistent censoring metrics are rejected", {
+  expect_error(
+    statistical_decision(
+      percent_censored = 80,
+      n_used = 20,
+      n_detect = 18,
+      validate_consistency = TRUE
+    ),
+    "inconsistent"
+  )
+})
+
+test_that("statistical_decision supports hypothetical metrics", {
+  decision <- statistical_decision(
+    percent_censored = 25,
+    n_used = 20,
+    n_detect = 18
+  )
+
+  expect_equal(
+    decision$censoring_class,
+    "moderate_censoring"
+  )
+
+  expect_equal(
+    decision$distribution_method,
+    "ros_censored"
+  )
+})
+
+test_that("zero usable observations are classified", {
+  decision <- statistical_decision(
+    percent_censored = NA_real_,
+    n_used = 0,
+    n_detect = 0
+  )
+
+  expect_equal(
+    decision$distribution_method,
+    "insufficient_data"
+  )
+
+  expect_equal(
+    decision$decision_basis,
+    "no_usable_observations"
+  )
+})
+
+
+test_that("valid vectorized metrics are accepted", {
+  decision <- statistical_decision(
+    percent_censored = c(0, 20, 50, 100),
+    n_used = c(10, 10, 10, 10),
+    n_detect = c(10, 8, 5, 0)
+  )
+
+  expect_equal(nrow(decision), 4L)
+
+  expect_equal(
+    decision$censoring_class,
+    c(
+      "low_censoring",
+      "moderate_censoring",
+      "high_censoring",
+      "all_nondetect"
+    )
+  )
+})
+
+
+test_that("eligibility detects insufficient observations", {
+  metrics <- list(
+    n_used = 3L,
+    n_detect = 3L,
+    n_censored = 0L
+  )
+
+  eligibility <- .evaluate_method_eligibility(
+    method = "parametric_distribution",
+    metrics = metrics
+  )
+
+  expect_false(
+    eligibility$eligible
+  )
+
+  expect_match(
+    eligibility$reasons[[1L]],
+    "Fewer than four"
+  )
+})
+
+
+test_that("ordinary comparisons reject censored data", {
+  metrics <- list(
+    n_used = 20L,
+    n_detect = 18L,
+    n_censored = 2L
+  )
+
+  eligibility <- .evaluate_method_eligibility(
+    method = "anova",
+    metrics = metrics
+  )
+
+  expect_false(
+    eligibility$eligible
+  )
+
+  expect_true(
+    any(grepl(
+      "censored observations",
+      eligibility$reasons
+    ))
+  )
+})
+
+test_that("strict validation accepts consistent metrics", {
+  decision <- statistical_decision(
+    percent_censored = 25,
+    n_used = 20,
+    n_detect = 15,
+    validate_consistency = TRUE
+  )
+
+  expect_equal(
+    decision$n_used,
+    20
+  )
+
+  expect_equal(
+    decision$n_detect,
+    15
+  )
+
+  expect_equal(
+    decision$censoring_class,
+    "moderate_censoring"
+  )
+})

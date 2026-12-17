@@ -2131,3 +2131,52 @@ validate_multivariate_analysis <- function(x) {
 
   invisible(TRUE)
 }
+
+#' @keywords internal
+.validate_distribution_config <- function(config) {
+  if (!is.list(config)) {
+    rlang::abort(
+      "`distribution_config` must be a named list."
+    )
+  }
+
+  required <- c(
+    "parametric",
+    "censored"
+  )
+
+  missing <- setdiff(
+    required,
+    names(config)
+  )
+
+  if (length(missing) > 0L) {
+    rlang::abort(
+      paste(
+        "`distribution_config` must contain:",
+        paste(missing, collapse = ", ")
+      )
+    )
+  }
+
+  for (name in required) {
+    entry <- config[[name]]
+
+    if (
+      !is.list(entry) ||
+        is.null(names(entry)) ||
+        anyNA(names(entry)) ||
+        any(!nzchar(names(entry))) ||
+        anyDuplicated(names(entry))
+    ) {
+      rlang::abort(
+        sprintf(
+          "`distribution_config$%s` must be a named list with unique argument names.",
+          name
+        )
+      )
+    }
+  }
+
+  invisible(TRUE)
+}

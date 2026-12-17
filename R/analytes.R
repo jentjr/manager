@@ -472,6 +472,9 @@
 
 #' Build analyte display labels
 #'
+#' Constructs full and abbreviated analyte labels,
+#' preserving analytical fractions and standardized units.
+#'
 #' @keywords internal
 .build_analyte_labels <- function(df) {
   required_cols <- c(
@@ -483,6 +486,10 @@
   if (!all(required_cols %in% names(df))) {
     return(df)
   }
+
+  # --------------------------------------------------
+  # Resolve analyte names
+  # --------------------------------------------------
 
   analyte_name <- if (".analyte" %in% names(df)) {
     dplyr::coalesce(
@@ -502,29 +509,75 @@
     analyte_name
   }
 
+  # --------------------------------------------------
+  # Resolve analytical fractions
+  # --------------------------------------------------
+
+  fraction <- if (".fraction" %in% names(df)) {
+    df$.fraction
+  } else {
+    rep(
+      NA_character_,
+      nrow(df)
+    )
+  }
+
+  append_fraction <- function(
+    name,
+    fraction
+  ) {
+    has_fraction <- !is.na(fraction) &
+      nzchar(fraction)
+
+    existing_fraction <- .extract_fraction(
+      name
+    )
+
+    needs_fraction <- has_fraction &
+      is.na(existing_fraction)
+
+    name[needs_fraction] <- paste0(
+      name[needs_fraction],
+      ", ",
+      fraction[needs_fraction]
+    )
+
+    name
+  }
+
+  analyte_name <- append_fraction(
+    analyte_name,
+    fraction
+  )
+
+  short_name <- append_fraction(
+    short_name,
+    fraction
+  )
+
+  # --------------------------------------------------
+  # Append standardized units
+  # --------------------------------------------------
+
   has_unit <- !is.na(df$.analysis_unit) &
     trimws(df$.analysis_unit) != ""
 
-  analyte_label <- dplyr::if_else(
-    has_unit,
-    paste0(
-      analyte_name,
-      " (",
-      df$.analysis_unit,
-      ")"
-    ),
-    analyte_name
+  analyte_label <- analyte_name
+
+  short_analyte_label <- short_name
+
+  analyte_label[has_unit] <- paste0(
+    analyte_name[has_unit],
+    " (",
+    df$.analysis_unit[has_unit],
+    ")"
   )
 
-  short_analyte_label <- dplyr::if_else(
-    has_unit,
-    paste0(
-      short_name,
-      " (",
-      df$.analysis_unit,
-      ")"
-    ),
-    short_name
+  short_analyte_label[has_unit] <- paste0(
+    short_name[has_unit],
+    " (",
+    df$.analysis_unit[has_unit],
+    ")"
   )
 
   df |>
@@ -628,12 +681,6 @@
 #'
 #' @param alias Character vector of analyte names or abbreviations.
 #'
-#' @returns A tibble containing:
-#' \describe{
-#'   \item{alias}{Generated alias.}
-#'   \item{fraction}{Resolved fraction associated with the alias.}
-#' }
-#'
 #' @details
 #' The following suffixes are generated:
 #'
@@ -649,15 +696,6 @@
 #'
 #' This helper is primarily used when constructing
 #' [analyte_tbl] and [analyte_alias_lookup].
-#'
-#' @examples
-#' .add_fraction_aliases(c("ca", "calcium"))
-#'
-#' # Returns aliases such as:
-#' # "ca"
-#' # "ca dissolved"
-#' # "ca total"
-#' # "calcium dissolved"
 #'
 #' @keywords internal
 .add_fraction_aliases <- function(

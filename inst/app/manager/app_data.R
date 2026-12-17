@@ -50,6 +50,7 @@ create_query <- function(tbls) {
       LAB_ID,
       LOCATION_ID,
       PARAM_NAME,
+      STORET_CODE,
       SAMPLE_DATE,
       LT_MEASURE,
       FLAGS,

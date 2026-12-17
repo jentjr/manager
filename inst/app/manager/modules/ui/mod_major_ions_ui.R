@@ -10,6 +10,7 @@ majorIonsUI <- function(id) {
       pickerInput(
         ns("locations"),
         "Locations",
+        choices = character(0),
         multiple = TRUE
       ),
 

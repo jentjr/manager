@@ -8,7 +8,8 @@ statistical_decision(
   percent_censored,
   n_used,
   n_detect,
-  profile = guidance_options()
+  profile = guidance_options(),
+  validate_consistency = FALSE
 )
 }
 \arguments{
@@ -135,7 +136,7 @@ nondetection or insufficient observations.
 }
 \examples{
 statistical_decision(
-  percent_censored = 12,
+  percent_censored = 10,
   n_used = 20,
   n_detect = 18
 )

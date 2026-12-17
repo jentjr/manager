@@ -634,3 +634,320 @@ test_that("cenanova works when NADA2 printstat is false", {
 
   expect_false(is.null(result))
 })
+
+test_that("cen2means reproduces NADA2 PbHeron results", {
+  data(
+    "PbHeron",
+    package = "NADA2"
+  )
+
+  fit <- .run_cen2means(
+    values = PbHeron$Liver,
+    censored = PbHeron$LiverCen,
+    groups = PbHeron$DosageGroup,
+    log_transform = TRUE,
+    printstat = FALSE
+  )
+
+  result <- .extract_test_results(fit)
+
+  expect_equal(
+    result$statistic,
+    9.6958519,
+    tolerance = 1e-6
+  )
+
+  expect_equal(
+    result$p_value,
+    0.0018468444,
+    tolerance = 1e-7
+  )
+
+  expect_equal(
+    fit$df[[1L]],
+    1
+  )
+
+  expect_equal(
+    fit$dist[[1L]],
+    "Lognormal Dist"
+  )
+})
+
+test_that("compare_groups dispatches cen2means", {
+  data(
+    "PbHeron",
+    package = "NADA2"
+  )
+
+  test_df <- tibble::tibble(
+    location_id = as.character(
+      PbHeron$DosageGroup
+    ),
+    param_name = "Liver",
+    analysis_result = PbHeron$Liver,
+    censored = as.logical(
+      PbHeron$LiverCen
+    )
+  )
+
+  result <- .compare_groups_core(
+    df = test_df,
+    compare = "location_id",
+    result_col = "analysis_result",
+    censored_col = "censored",
+    method = "cen2means",
+    keep_data_object = TRUE
+  )
+
+  expect_equal(
+    result$comparison_method[[1L]],
+    "cen2means"
+  )
+
+  expect_equal(
+    result$statistic[[1L]],
+    9.6958519,
+    tolerance = 1e-6
+  )
+
+  expect_equal(
+    result$p_value[[1L]],
+    0.0018468444,
+    tolerance = 1e-7
+  )
+})
+
+test_that("compare_groups exposes cen2means through public API", {
+  data(
+    "PbHeron",
+    package = "NADA2"
+  )
+
+  df <- tibble::tibble(
+    location_id = as.character(
+      PbHeron$DosageGroup
+    ),
+    sample_date = as.Date("2020-01-01"),
+    param_name = "Liver",
+    default_unit = "mg/L",
+    analysis_result = PbHeron$Liver,
+    censored = as.logical(
+      PbHeron$LiverCen
+    )
+  )
+
+  result <- suppressWarnings(
+    df |>
+      dplyr::group_by(param_name) |>
+      compare_groups(
+        compare = "location_id",
+        method = "cen2means",
+        censored_col = "censored",
+        keep_data_object = TRUE
+      )
+  )
+
+  expect_equal(
+    result$comparison_method,
+    "cen2means"
+  )
+
+  expect_equal(
+    result$statistic,
+    9.6958519,
+    tolerance = 1e-6
+  )
+
+  expect_equal(
+    result$p_value,
+    0.0018468444,
+    tolerance = 1e-7
+  )
+
+  expect_true(
+    "test" %in% names(result)
+  )
+})
+
+test_that("cen2means rejects more than two groups", {
+  df <- tibble::tibble(
+    value = c(
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ),
+    censored = c(
+      TRUE,
+      FALSE,
+      FALSE,
+      TRUE,
+      FALSE,
+      FALSE,
+      TRUE,
+      FALSE,
+      FALSE
+    ),
+    group = rep(
+      c("A", "B", "C"),
+      each = 3
+    )
+  )
+
+  expect_error(
+    .run_cen2means(
+      values = df$value,
+      censored = df$censored,
+      groups = df$group
+    ),
+    "exactly two"
+  )
+})
+
+test_that("cen2means validates positive values for log-scale fitting", {
+  expect_error(
+    .run_cen2means(
+      values = c(
+        0,
+        2,
+        3,
+        1,
+        4,
+        5
+      ),
+      censored = c(
+        TRUE,
+        FALSE,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE
+      ),
+      groups = rep(
+        c("A", "B"),
+        each = 3
+      ),
+      log_transform = TRUE
+    ),
+    "positive"
+  )
+})
+
+test_that("cen2means returns NULL with insufficient detects", {
+  result <- .run_cen2means(
+    values = c(
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ),
+    censored = c(
+      TRUE,
+      TRUE,
+      FALSE,
+      TRUE,
+      TRUE,
+      FALSE
+    ),
+    groups = rep(
+      c("A", "B"),
+      each = 3
+    )
+  )
+
+  expect_null(result)
+})
+
+test_that("cenperm2 matches direct NADA2 results", {
+  df <- tibble::tibble(
+    value = c(
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ),
+    censored = c(
+      FALSE,
+      FALSE,
+      TRUE,
+      FALSE,
+      FALSE,
+      TRUE,
+      FALSE,
+      FALSE
+    ),
+    group = rep(
+      c("A", "B"),
+      each = 4
+    )
+  )
+
+  expected <- NADA2::cenperm2(
+    y1 = df$value,
+    y2 = df$censored,
+    grp = df$group,
+    printstat = FALSE
+  )
+
+  actual <- .run_censored_comparison_test(
+    df = df,
+    method = "cenperm2",
+    compare = "group",
+    result_col = "value",
+    censored_col = "censored"
+  )
+
+  expect_equal(
+    .extract_test_results(actual),
+    .extract_test_results(expected)
+  )
+})
+
+test_that("grouped comparisons calculate independent statistics", {
+  sulfate <- build_comparison_fixture()
+
+  chloride <- sulfate |>
+    dplyr::mutate(
+      param_name = "Chloride",
+      analysis_result = analysis_result * 2
+    )
+
+  combined <- dplyr::bind_rows(
+    sulfate,
+    chloride
+  )
+
+  result <- combined |>
+    dplyr::group_by(param_name) |>
+    compare_groups(
+      compare = "location_id"
+    )
+
+  expect_equal(
+    nrow(result),
+    2L
+  )
+
+  expect_setequal(
+    result$param_name,
+    c("Sulfate", "Chloride")
+  )
+
+  expect_equal(
+    result$statistic,
+    rep(200, 2),
+    tolerance = 1e-8
+  )
+})

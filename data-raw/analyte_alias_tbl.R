@@ -1,15 +1,14 @@
-#' Analyte Alias Lookup Table
+#' Environmental Analyte Alias Reference Table
 #'
-#' Lookup table mapping alternate analyte names to standardized
-#' analyte definitions contained in [analyte_tbl].
+#' Reference alias metadata used to identify, normalize,
+#' and classify environmental analytes.
 #'
-#' @format A tibble containing analyte aliases.
+#' @format A data frame containing analyte alias metadata.
 #'
-#' @examples
-#' data(analyte_alias_tbl)
+#' @usage data(analyte_alias_tbl)
 #'
-#' head(analyte_alias_tbl)
-"analyte_alias_tbl"
+#' @name analyte_tbl
+NULL
 
 analyte_alias_tbl <- tibble::tribble(
   ~analyte_id       , ~alias                               ,
