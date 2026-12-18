@@ -1,6 +1,7 @@
-# Select a statistical method
+# Select a Statistical Method
 
-Select a statistical method
+Selects a statistical method using the active analysis plan and
+statistical decision guidance.
 
 ## Usage
 
@@ -12,17 +13,22 @@ select_statistical_method(data, plan, allow_override = TRUE)
 
 - data:
 
-  Validated analysis data.
+  Analysis data.
 
 - plan:
 
-  A statistical_analysis_plan object.
+  Statistical analysis plan.
 
 - allow_override:
 
-  Whether an explicitly supplied method may override the recommendation.
+  Whether explicit method overrides are permitted.
 
 ## Value
 
-A list with selected method, decision basis, diagnostics, and
+A list containing method-selection metadata, decision metrics, and
 configuration.
+
+## Details
+
+The recommended method is preserved when an explicit analyst override is
+supplied.

@@ -229,12 +229,6 @@ For example:
 
 compares locations separately within each analyte.
 
-    gw |>
-      dplyr::group_by(well_class) |>
-      compare_groups(compare = "location_id")
-
-compares locations separately within each well classification.
-
 Under the default EPA-style guidance profile, \`compare_groups()\`
 recommends classical ANOVA for low-censored datasets and censored-data
 nonparametric comparison procedures for datasets with moderate or high
@@ -436,12 +430,4 @@ gw |>
 #>  9 Beryllium, dissolved insufficient_data           NA   NA       
 #> 10 Boron, dissolved     anova                      119.   9.03e-56
 #> # ℹ 39 more rows
-
-gw |>
-  dplyr::group_by(well_class) |>
-  compare_groups(
-    compare = "location_id"
-  )
-#> Error in dplyr::group_by(tibble::as_tibble(.data), ..., .add = .add, .drop = .drop): Must group by variables found in `.data`.
-#> ✖ Column `well_class` is not found.
 ```

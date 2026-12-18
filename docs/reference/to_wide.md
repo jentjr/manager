@@ -15,77 +15,81 @@ to_wide(
   sample_date = "sample_date",
   param_name = "param_name",
   analysis_result = "analysis_result",
-  lab_id = NULL
+  lab_id = NULL,
+  duplicate = "error"
 )
 
 # S3 method for class 'env_schema'
-to_wide(df, label = TRUE, result = c("analysis", "display"))
+to_wide(
+  df,
+  label = TRUE,
+  short_name = FALSE,
+  result = c("analysis", "display"),
+  result_col = NULL,
+  include_sample_id = FALSE,
+  duplicate = "error"
+)
 ```
 
 ## Arguments
 
 - df:
 
-  A data frame or \`env_schema\` object.
+  A data frame or env_schema object.
 
 - ...:
 
-  Additional information.
+  Additional arguments.
 
 - location_id:
 
-  Location column name.
+  Location column.
 
 - sample_date:
 
-  Sample date column name.
+  Sample date column.
 
 - param_name:
 
-  Analyte column name.
+  Analyte column.
 
 - analysis_result:
 
-  Analytical result column name.
+  Result column.
 
 - lab_id:
 
-  Optional laboratory identifier column.
+  Optional sample identifier column.
+
+- duplicate:
+
+  Duplicate handling strategy. Options include: "error", "first", or
+  "last".
 
 - label:
 
-  Use analyte display labels as column names.
+  Use analyte display labels.
+
+- short_name:
+
+  Use abbreviated analyte labels.
 
 - result:
 
-  Result representation to use. Defaults to \`"analysis"\`.
+  Result representation.
 
-  "analysis"
+- result_col:
 
-  : Uses standardized analytical values stored in \`.analysis_result\`.
+  Optional result column override.
 
-  "display"
+- include_sample_id:
 
-  : Uses display-ready reporting values stored in \`.display_result\`.
+  Include mapped sample identifier.
 
 ## Value
 
-A data frame in wide format.
+A tibble in wide format.
 
 ## Details
 
-\`to_wide()\` is an S3 generic supporting both \`data.frame\` and
-\`env_schema\` objects.
-
-When \`result = "display"\`, analyte columns contain display-ready
-character values derived from \`.display_result\`, making them suitable
-for reporting tables and exports.
-
-When \`result = "analysis"\`, analyte columns contain standardized
-numeric values from \`.analysis_result\` suitable for statistical and
-geochemical calculations.
-
-## env_schema Method
-
-For \`env_schema\` objects, location, sample_date, analyte, and result
-fields are obtained automatically from schema mappings.
+Duplicate analytical results are rejected by default.

@@ -237,10 +237,10 @@ stats_summary(gw)
 #> # ℹ 377 more rows
 #> # ℹ 21 more variables: mean <dbl>, median <dbl>, sd <dbl>, var <dbl>,
 #> #   min <dbl>, max <dbl>, cv <dbl>, `25%` <dbl>, `75%` <dbl>, IQR <dbl>,
-#> #   mad <dbl>, censoring_class <chr>, distribution_method <chr>,
-#> #   trend_method <chr>, trend_guidance <chr>, censored_method <chr>,
-#> #   distribution_config <list>, interval_config <list>, interval_method <chr>,
-#> #   comparison_method <chr>, decision_basis <chr>
+#> #   mad <dbl>, censoring_class <chr>, censored_method <chr>,
+#> #   decision_basis <chr>, distribution_method <chr>,
+#> #   distribution_config <list>, comparison_method <chr>, interval_method <chr>,
+#> #   interval_config <list>, trend_guidance <chr>, trend_method <chr>
 
 gw |>
   dplyr::group_by(location_id) |>
@@ -258,9 +258,9 @@ gw |>
 #> 8 MW-8          715    715      459             35.8  165.   9     511.   2.61e5
 #> # ℹ 17 more variables: min <dbl>, max <dbl>, cv <dbl>, `25%` <dbl>,
 #> #   `75%` <dbl>, IQR <dbl>, mad <dbl>, censoring_class <chr>,
-#> #   distribution_method <chr>, trend_method <chr>, trend_guidance <chr>,
-#> #   censored_method <chr>, distribution_config <list>, interval_config <list>,
-#> #   interval_method <chr>, comparison_method <chr>, decision_basis <chr>
+#> #   censored_method <chr>, decision_basis <chr>, distribution_method <chr>,
+#> #   distribution_config <list>, comparison_method <chr>, interval_method <chr>,
+#> #   interval_config <list>, trend_guidance <chr>, trend_method <chr>
 
 x <- env_schema(
   raw_data,

@@ -15,18 +15,6 @@ names by appending fraction descriptors.
 
   Character vector of analyte names or abbreviations.
 
-## Value
-
-A tibble containing:
-
-- alias:
-
-  Generated alias.
-
-- fraction:
-
-  Resolved fraction associated with the alias.
-
 ## Details
 
 The following suffixes are generated:
@@ -36,16 +24,3 @@ The following suffixes are generated:
 
 This helper is primarily used when constructing \[analyte_tbl\] and
 \[analyte_alias_lookup\].
-
-## Examples
-
-``` r
-.add_fraction_aliases(c("ca", "calcium"))
-#> Error in .add_fraction_aliases(c("ca", "calcium")): could not find function ".add_fraction_aliases"
-
-# Returns aliases such as:
-# "ca"
-# "ca dissolved"
-# "ca total"
-# "calcium dissolved"
-```

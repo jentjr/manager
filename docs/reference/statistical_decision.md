@@ -10,7 +10,8 @@ statistical_decision(
   percent_censored,
   n_used,
   n_detect,
-  profile = guidance_options()
+  profile = guidance_options(),
+  validate_consistency = FALSE
 )
 ```
 
@@ -145,18 +146,18 @@ complete nondetection or insufficient observations.
 
 ``` r
 statistical_decision(
-  percent_censored = 12,
+  percent_censored = 10,
   n_used = 20,
   n_detect = 18
 )
 #> <statistical_decision>
 #> # A tibble: 1 × 13
-#>   n_used n_detect percent_censored censoring_class    distribution_method
-#>    <dbl>    <dbl>            <dbl> <chr>              <chr>              
-#> 1     20       18               12 moderate_censoring ros_censored       
-#> # ℹ 8 more variables: trend_method <chr>, trend_guidance <chr>,
-#> #   censored_method <chr>, distribution_config <list>, interval_config <list>,
-#> #   interval_method <chr>, comparison_method <chr>, decision_basis <chr>
+#>   n_used n_detect percent_censored censoring_class    censored_method
+#>    <dbl>    <dbl>            <dbl> <chr>              <chr>          
+#> 1     20       18               10 moderate_censoring ros            
+#> # ℹ 8 more variables: decision_basis <chr>, distribution_method <chr>,
+#> #   distribution_config <list>, comparison_method <chr>, interval_method <chr>,
+#> #   interval_config <list>, trend_guidance <chr>, trend_method <chr>
 
 statistical_decision(
   percent_censored = 75,
@@ -165,12 +166,12 @@ statistical_decision(
 )
 #> <statistical_decision>
 #> # A tibble: 1 × 13
-#>   n_used n_detect percent_censored censoring_class   distribution_method
-#>    <dbl>    <dbl>            <dbl> <chr>             <chr>              
-#> 1     16        4               75 extreme_censoring descriptive_only   
-#> # ℹ 8 more variables: trend_method <chr>, trend_guidance <chr>,
-#> #   censored_method <chr>, distribution_config <list>, interval_config <list>,
-#> #   interval_method <chr>, comparison_method <chr>, decision_basis <chr>
+#>   n_used n_detect percent_censored censoring_class   censored_method 
+#>    <dbl>    <dbl>            <dbl> <chr>             <chr>           
+#> 1     16        4               75 extreme_censoring descriptive_only
+#> # ℹ 8 more variables: decision_basis <chr>, distribution_method <chr>,
+#> #   distribution_config <list>, comparison_method <chr>, interval_method <chr>,
+#> #   interval_config <list>, trend_guidance <chr>, trend_method <chr>
 
 statistical_decision(
   percent_censored = c(5, 25, 80),
@@ -179,12 +180,12 @@ statistical_decision(
 )
 #> <statistical_decision>
 #> # A tibble: 3 × 13
-#>   n_used n_detect percent_censored censoring_class   distribution_method
-#>    <dbl>    <dbl>            <dbl> <chr>             <chr>              
-#> 1     10        9                5 low_censoring     parametric         
-#> 2     10        7               25 high_censoring    nonparametric      
-#> 3     10        2               80 extreme_censoring descriptive_only   
-#> # ℹ 8 more variables: trend_method <chr>, trend_guidance <chr>,
-#> #   censored_method <chr>, distribution_config <list>, interval_config <list>,
-#> #   interval_method <chr>, comparison_method <chr>, decision_basis <chr>
+#>   n_used n_detect percent_censored censoring_class   censored_method 
+#>    <dbl>    <dbl>            <dbl> <chr>             <chr>           
+#> 1     10        9                5 low_censoring     standard        
+#> 2     10        7               25 high_censoring    nonparametric   
+#> 3     10        2               80 extreme_censoring descriptive_only
+#> # ℹ 8 more variables: decision_basis <chr>, distribution_method <chr>,
+#> #   distribution_config <list>, comparison_method <chr>, interval_method <chr>,
+#> #   interval_config <list>, trend_guidance <chr>, trend_method <chr>
 ```

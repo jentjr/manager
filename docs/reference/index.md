@@ -97,6 +97,12 @@
   : Return estimation flags
 - [`estimate_distribution()`](https://jentjr.github.io/manager/reference/estimate_distribution.md)
   : Estimate Distributions Using Statistical Decision Guidance
+- [`export_data()`](https://jentjr.github.io/manager/reference/export_data.md)
+  : Export Environmental Data
+- [`export_event()`](https://jentjr.github.io/manager/reference/export_event.md)
+  : Export Sampling Event Summary
+- [`export_wells()`](https://jentjr.github.io/manager/reference/export_wells.md)
+  : Export Groundwater Monitoring Wells
 - [`factor_analysis()`](https://jentjr.github.io/manager/reference/factor_analysis.md)
   : Factor Analysis
 - [`geochemistry_summary()`](https://jentjr.github.io/manager/reference/geochemistry_summary.md)
@@ -153,6 +159,8 @@
   : Calculate prediction intervals
 - [`pred_int_sim()`](https://jentjr.github.io/manager/reference/pred_int_sim.md)
   : Calculate simultaneous prediction intervals
+- [`prepare_export()`](https://jentjr.github.io/manager/reference/prepare_export.md)
+  : Prepare Environmental Data for Export
 - [`prepare_hydrochemical_data()`](https://jentjr.github.io/manager/reference/prepare_hydrochemical_data.md)
   : Prepare Hydrochemistry Data
 - [`print(`*`<environmental_analysis_result>`*`)`](https://jentjr.github.io/manager/reference/print.environmental_analysis_result.md)
@@ -202,7 +210,7 @@
 - [`scree_plot()`](https://jentjr.github.io/manager/reference/scree_plot.md)
   : Scree Plot
 - [`select_statistical_method()`](https://jentjr.github.io/manager/reference/select_statistical_method.md)
-  : Select a statistical method
+  : Select a Statistical Method
 - [`series_plot()`](https://jentjr.github.io/manager/reference/series_plot.md)
   : Environmental Time Series Plot
 - [`set_background()`](https://jentjr.github.io/manager/reference/set_background.md)
@@ -257,8 +265,3 @@
   : Validate a statistical analysis plan
 - [`validate_env_schema()`](https://jentjr.github.io/manager/reference/validate_env_schema.md)
   : Validate an environmental schema
-- [`write_event_summary()`](https://jentjr.github.io/manager/reference/write_event_summary.md)
-  : Function to export summary table for a sampling event
-- [`write_excel()`](https://jentjr.github.io/manager/reference/write_excel.md)
-  : Function to export data from manages to excel. Each sampling
-  location is saved to a tab.

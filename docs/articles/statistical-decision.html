@@ -204,32 +204,32 @@ dataset.</p>
 <span><span class="va">decision</span></span>
 <span><span class="co">#&gt; &lt;statistical_decision&gt;</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 13</span></span></span>
-<span><span class="co">#&gt;   n_used n_detect percent_censored censoring_class distribution_method</span></span>
-<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     20       18               12 low_censoring   parametric         </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 8 more variables: trend_method &lt;chr&gt;, trend_guidance &lt;chr&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   censored_method &lt;chr&gt;, distribution_config &lt;list&gt;, interval_config &lt;list&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   interval_method &lt;chr&gt;, comparison_method &lt;chr&gt;, decision_basis &lt;chr&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt;   n_used n_detect percent_censored censoring_class censored_method</span></span>
+<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     20       18               12 low_censoring   standard       </span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 8 more variables: decision_basis &lt;chr&gt;, distribution_method &lt;chr&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   distribution_config &lt;list&gt;, comparison_method &lt;chr&gt;, interval_method &lt;chr&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   interval_config &lt;list&gt;, trend_guidance &lt;chr&gt;, trend_method &lt;chr&gt;</span></span></span></code></pre></div>
 <p>The resulting object contains:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">decision</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  [1] "n_used"              "n_detect"            "percent_censored"   </span></span>
-<span><span class="co">#&gt;  [4] "censoring_class"     "distribution_method" "trend_method"       </span></span>
-<span><span class="co">#&gt;  [7] "trend_guidance"      "censored_method"     "distribution_config"</span></span>
-<span><span class="co">#&gt; [10] "interval_config"     "interval_method"     "comparison_method"  </span></span>
-<span><span class="co">#&gt; [13] "decision_basis"</span></span></code></pre></div>
+<span><span class="co">#&gt;  [4] "censoring_class"     "censored_method"     "decision_basis"     </span></span>
+<span><span class="co">#&gt;  [7] "distribution_method" "distribution_config" "comparison_method"  </span></span>
+<span><span class="co">#&gt; [10] "interval_method"     "interval_config"     "trend_guidance"     </span></span>
+<span><span class="co">#&gt; [13] "trend_method"</span></span></code></pre></div>
 <p>Key recommendation fields include:</p>
 <ul>
 <li><code>censoring_class</code></li>
+<li><code>censored_method</code></li>
 <li><code>decision_basis</code></li>
 <li><code>comparison_method</code></li>
 <li><code>distribution_method</code></li>
-<li><code>trend_method</code></li>
-<li><code>trend_guidance</code></li>
-<li><code>censored_method</code></li>
 <li><code>distribution_config</code></li>
 <li><code>interval_config</code></li>
 <li><code>interval_method</code></li>
+<li><code>trend_method</code></li>
+<li><code>trend_guidance</code></li>
 </ul>
 </div>
 <div class="section level2">
@@ -252,30 +252,20 @@ censoring severity.</p>
 <span></span>
 <span><span class="va">decisions</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span></span>
-<span>    <span class="va">percent_censored</span>,</span>
 <span>    <span class="va">n_used</span>,</span>
 <span>    <span class="va">n_detect</span>,</span>
+<span>    <span class="va">percent_censored</span>,</span>
 <span>    <span class="va">censoring_class</span>,</span>
-<span>    <span class="va">distribution_method</span>,</span>
-<span>    <span class="va">trend_method</span>,</span>
-<span>    <span class="va">trend_guidance</span>,</span>
-<span>    <span class="va">censored_method</span>,</span>
-<span>    <span class="va">interval_method</span>,</span>
-<span>    <span class="va">comparison_method</span>,</span>
-<span>    <span class="va">interval_method</span>,</span>
 <span>    <span class="va">decision_basis</span></span>
 <span>    <span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;statistical_decision&gt;</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 11</span></span></span>
-<span><span class="co">#&gt;   percent_censored n_used n_detect censoring_class    distribution_method</span></span>
-<span><span class="co">#&gt;              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>                5     20       19 low_censoring      parametric         </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>               25     20       15 moderate_censoring ros_censored       </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>               75     20        5 high_censoring     nonparametric      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>               95     20        1 extreme_censoring  descriptive_only   </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 6 more variables: trend_method &lt;chr&gt;, trend_guidance &lt;chr&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   censored_method &lt;chr&gt;, interval_method &lt;chr&gt;, comparison_method &lt;chr&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   decision_basis &lt;chr&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 5</span></span></span>
+<span><span class="co">#&gt;   n_used n_detect percent_censored censoring_class    decision_basis    </span></span>
+<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>             </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     20       19                5 low_censoring      low_censoring     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     20       15               25 moderate_censoring moderate_censoring</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     20        5               75 high_censoring     high_censoring    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     20        1               95 extreme_censoring  extreme_censoring</span></span></code></pre></div>
 <p>Under the default EPA profile:</p>
 <table class="table">
 <thead><tr class="header">
@@ -348,27 +338,23 @@ sample size.</p>
 <span></span>
 <span><span class="va">decisions</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span></span>
-<span>    <span class="va">percent_censored</span>,</span>
 <span>    <span class="va">n_used</span>,</span>
 <span>    <span class="va">n_detect</span>,</span>
+<span>    <span class="va">percent_censored</span>,</span>
 <span>    <span class="va">censoring_class</span>,</span>
+<span>    <span class="va">decision_basis</span>,</span>
 <span>    <span class="va">distribution_method</span>,</span>
-<span>    <span class="va">trend_method</span>,</span>
-<span>    <span class="va">trend_guidance</span>,</span>
-<span>    <span class="va">censored_method</span>,</span>
-<span>    <span class="va">interval_method</span>,</span>
-<span>    <span class="va">comparison_method</span></span>
+<span>    <span class="va">distribution_config</span></span>
 <span>    <span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;statistical_decision&gt;</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 10</span></span></span>
-<span><span class="co">#&gt;   percent_censored n_used n_detect censoring_class    distribution_method</span></span>
-<span><span class="co">#&gt;              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>                5     20       19 low_censoring      parametric         </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>               25     20       15 moderate_censoring ros_censored       </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>               75     20        5 high_censoring     nonparametric      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>               95     20        1 extreme_censoring  descriptive_only   </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 5 more variables: trend_method &lt;chr&gt;, trend_guidance &lt;chr&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   censored_method &lt;chr&gt;, interval_method &lt;chr&gt;, comparison_method &lt;chr&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 7</span></span></span>
+<span><span class="co">#&gt;   n_used n_detect percent_censored censoring_class    decision_basis    </span></span>
+<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>             </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     20       19                5 low_censoring      low_censoring     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     20       15               25 moderate_censoring moderate_censoring</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     20        5               75 high_censoring     high_censoring    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     20        1               95 extreme_censoring  extreme_censoring </span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: distribution_method &lt;chr&gt;, distribution_config &lt;list&gt;</span></span></span></code></pre></div>
 <p>The progression from parametric methods to censored-data methods and
 eventually nonparametric approaches is consistent with recommendations
 described by Helsel <span class="citation">(<a href="#ref-helsel2012">Helsel 2012</a>)</span> and EPA groundwater
@@ -404,7 +390,6 @@ Kowarik 2024</a>)</span>.</p>
 <li>Normal</li>
 <li>Lognormal</li>
 <li>Gamma</li>
-<li>Weibull</li>
 </ul>
 <p>distributions using <code><a href="https://alexkowa.github.io/EnvStats/reference/distChoose.html" class="external-link">EnvStats::distChoose()</a></code>.</p>
 </div>
@@ -518,7 +503,8 @@ evaluation.</p>
 </tr>
 </tbody>
 </table>
-<pre><code><span><span class="fu"><a href="../reference/statistical_decision.html">statistical_decision</a></span><span class="op">(</span></span>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/statistical_decision.html">statistical_decision</a></span><span class="op">(</span></span>
 <span>  percent_censored <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">35</span>, <span class="fl">75</span>, <span class="fl">95</span><span class="op">)</span>,</span>
 <span>  n_used <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>,<span class="fl">20</span>,<span class="fl">20</span>,<span class="fl">20</span><span class="op">)</span>,</span>
 <span>  n_detect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">18</span>,<span class="fl">13</span>,<span class="fl">5</span>,<span class="fl">1</span><span class="op">)</span></span>
@@ -526,7 +512,15 @@ evaluation.</p>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span></span>
 <span>    <span class="va">censoring_class</span>,</span>
 <span>    <span class="va">comparison_method</span></span>
-<span>  <span class="op">)</span></span></code></pre>
+<span>  <span class="op">)</span></span>
+<span><span class="co">#&gt; &lt;statistical_decision&gt;</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 2</span></span></span>
+<span><span class="co">#&gt;   censoring_class    comparison_method     </span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> low_censoring      anova                 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> moderate_censoring censored_nonparametric</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> high_censoring     censored_nonparametric</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> extreme_censoring  insufficient_data</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="trend-recommendations">Trend Recommendations<a class="anchor" aria-label="anchor" href="#trend-recommendations"></a>
@@ -678,7 +672,7 @@ as:</p>
 <span>  <span class="va">gw</span>,</span>
 <span>  censored_method <span class="op">=</span> <span class="st">"auto"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 387 × 22</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 387 × 23</span></span></span>
 <span><span class="co">#&gt;    location_id param_name                n first_date last_date  date_range_days</span></span>
 <span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> MW-1        Alkalinity, total (l…    20 2007-12-20 2013-10-02            <span style="text-decoration: underline;">2</span>113</span></span>
@@ -692,12 +686,12 @@ as:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> MW-1        Calcium, dissolved       20 2007-12-20 2013-10-02            <span style="text-decoration: underline;">2</span>113</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> MW-1        Chloride, total          20 2007-12-20 2013-10-02            <span style="text-decoration: underline;">2</span>113</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 377 more rows</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 16 more variables: date_range_years &lt;dbl&gt;, sampling_frequency &lt;dbl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 17 more variables: date_range_years &lt;dbl&gt;, sampling_frequency &lt;dbl&gt;,</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;">#   minimum_concentration &lt;dbl&gt;, median_concentration &lt;dbl&gt;,</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;">#   mean_concentration &lt;dbl&gt;, maximum_concentration &lt;dbl&gt;,</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;">#   standard_deviation &lt;dbl&gt;, coefficient_of_variation &lt;dbl&gt;,</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;">#   trend_method &lt;chr&gt;, censored_method &lt;chr&gt;, slope &lt;dbl&gt;, p_value &lt;dbl&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   conf_low &lt;dbl&gt;, conf_high &lt;dbl&gt;, significant &lt;lgl&gt;, trend_direction &lt;chr&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;">#   conf_low &lt;dbl&gt;, conf_high &lt;dbl&gt;, significant &lt;lgl&gt;, …</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="deriving-decisions-from-data">Deriving Decisions from Data<a class="anchor" aria-label="anchor" href="#deriving-decisions-from-data"></a>
@@ -1114,12 +1108,12 @@ approaches directly within summary tables.</p>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;statistical_decision&gt;</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 13</span></span></span>
-<span><span class="co">#&gt;   n_used n_detect percent_censored censoring_class distribution_method</span></span>
-<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     20       15               25 high_censoring  nonparametric      </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 8 more variables: trend_method &lt;chr&gt;, trend_guidance &lt;chr&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   censored_method &lt;chr&gt;, distribution_config &lt;list&gt;, interval_config &lt;list&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   interval_method &lt;chr&gt;, comparison_method &lt;chr&gt;, decision_basis &lt;chr&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt;   n_used n_detect percent_censored censoring_class censored_method</span></span>
+<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     20       15               25 high_censoring  nonparametric  </span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 8 more variables: decision_basis &lt;chr&gt;, distribution_method &lt;chr&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   distribution_config &lt;list&gt;, comparison_method &lt;chr&gt;, interval_method &lt;chr&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   interval_config &lt;list&gt;, trend_guidance &lt;chr&gt;, trend_method &lt;chr&gt;</span></span></span></code></pre></div>
 <p>The active package option can also be changed:</p>
 <div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">old_guidance</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"manager.guidance"</span><span class="op">)</span></span>

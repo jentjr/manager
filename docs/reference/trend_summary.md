@@ -224,7 +224,7 @@ original source column names or schema mappings used by the input data.
 
 ``` r
 trend_summary(gw)
-#> # A tibble: 387 × 22
+#> # A tibble: 387 × 23
 #>    location_id param_name                n first_date last_date  date_range_days
 #>    <chr>       <chr>                 <int> <date>     <date>               <dbl>
 #>  1 MW-1        Alkalinity, total (l…    20 2007-12-20 2013-10-02            2113
@@ -238,17 +238,17 @@ trend_summary(gw)
 #>  9 MW-1        Calcium, dissolved       20 2007-12-20 2013-10-02            2113
 #> 10 MW-1        Chloride, total          20 2007-12-20 2013-10-02            2113
 #> # ℹ 377 more rows
-#> # ℹ 16 more variables: date_range_years <dbl>, sampling_frequency <dbl>,
+#> # ℹ 17 more variables: date_range_years <dbl>, sampling_frequency <dbl>,
 #> #   minimum_concentration <dbl>, median_concentration <dbl>,
 #> #   mean_concentration <dbl>, maximum_concentration <dbl>,
 #> #   standard_deviation <dbl>, coefficient_of_variation <dbl>,
 #> #   trend_method <chr>, censored_method <chr>, slope <dbl>, p_value <dbl>,
-#> #   conf_low <dbl>, conf_high <dbl>, significant <lgl>, trend_direction <chr>
+#> #   conf_low <dbl>, conf_high <dbl>, significant <lgl>, …
 
 gw |>
   dplyr::group_by(location_id) |>
   trend_summary()
-#> # A tibble: 8 × 21
+#> # A tibble: 8 × 22
 #>   location_id     n first_date last_date  date_range_days date_range_years
 #>   <chr>       <int> <date>     <date>               <dbl>            <dbl>
 #> 1 MW-1          791 2007-12-20 2013-10-02            2113             5.79
@@ -259,19 +259,19 @@ gw |>
 #> 6 MW-6          715 2007-12-20 2013-10-02            2113             5.79
 #> 7 MW-7          646 2008-04-24 2013-10-02            1987             5.44
 #> 8 MW-8          715 2007-12-20 2013-10-02            2113             5.79
-#> # ℹ 15 more variables: sampling_frequency <dbl>, minimum_concentration <dbl>,
+#> # ℹ 16 more variables: sampling_frequency <dbl>, minimum_concentration <dbl>,
 #> #   median_concentration <dbl>, mean_concentration <dbl>,
 #> #   maximum_concentration <dbl>, standard_deviation <dbl>,
 #> #   coefficient_of_variation <dbl>, trend_method <chr>, censored_method <chr>,
 #> #   slope <dbl>, p_value <dbl>, conf_low <dbl>, conf_high <dbl>,
-#> #   significant <lgl>, trend_direction <chr>
+#> #   significant <lgl>, trend_direction <chr>, trend_classification <chr>
 
 trend_summary(
   gw,
   method = "mann_kendall",
   censored_method = "cenken"
 )
-#> # A tibble: 387 × 22
+#> # A tibble: 387 × 23
 #>    location_id param_name                n first_date last_date  date_range_days
 #>    <chr>       <chr>                 <int> <date>     <date>               <dbl>
 #>  1 MW-1        Alkalinity, total (l…    20 2007-12-20 2013-10-02            2113
@@ -285,10 +285,10 @@ trend_summary(
 #>  9 MW-1        Calcium, dissolved       20 2007-12-20 2013-10-02            2113
 #> 10 MW-1        Chloride, total          20 2007-12-20 2013-10-02            2113
 #> # ℹ 377 more rows
-#> # ℹ 16 more variables: date_range_years <dbl>, sampling_frequency <dbl>,
+#> # ℹ 17 more variables: date_range_years <dbl>, sampling_frequency <dbl>,
 #> #   minimum_concentration <dbl>, median_concentration <dbl>,
 #> #   mean_concentration <dbl>, maximum_concentration <dbl>,
 #> #   standard_deviation <dbl>, coefficient_of_variation <dbl>,
 #> #   trend_method <chr>, censored_method <chr>, slope <dbl>, p_value <dbl>,
-#> #   conf_low <dbl>, conf_high <dbl>, significant <lgl>, trend_direction <chr>
+#> #   conf_low <dbl>, conf_high <dbl>, significant <lgl>, …
 ```

@@ -527,7 +527,7 @@ plots <- series_plot(
   standards = TRUE
 )
 
-plots[[7]]
+plots[[4]]
 ```
 
 ![](plotting_files/figure-html/standards-series-1.png)
@@ -541,7 +541,7 @@ plots <- boxplot(
   standards = TRUE
 )
 
-plots[[7]]
+plots[[4]]
 ```
 
 ![](plotting_files/figure-html/standards-boxplot-1.png)

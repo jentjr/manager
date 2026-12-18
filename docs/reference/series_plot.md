@@ -340,7 +340,7 @@ series_plot(
 )
 #> Error in map2(.x, vec_index(.x), .f, ...): ℹ In index: 2.
 #> ℹ With name: Aluminum, dissolved.
-#> Caused by error in `.compute_trend()` at manager/R/stats.R:1789:9:
+#> Caused by error in `.compute_trend()` at manager/R/stats.R:1903:9:
 #> ! `method = "lm"` is not supported for censored data.
 #> ℹ Use `method = "mann_kendall"` with `censored_method = "cenken"`.
 
@@ -380,21 +380,15 @@ series_plot(
 
 #> 
 #> $`Chromium, dissolved`
-#> Warning: Removed 34 rows containing missing values or values outside the scale range
-#> (`geom_line()`).
 
 #> 
 #> $`Chromium, hexavalent`
 
 #> 
 #> $`Cobalt, Dis`
-#> Warning: Removed 16 rows containing missing values or values outside the scale range
-#> (`geom_line()`).
 
 #> 
 #> $`Copper, dissolved`
-#> Warning: Removed 36 rows containing missing values or values outside the scale range
-#> (`geom_line()`).
 
 #> 
 #> $`Dissolved Oxygen`
@@ -459,8 +453,6 @@ series_plot(
 
 #> 
 #> $`Nitrite nitrogen, total`
-#> Warning: Removed 12 rows containing missing values or values outside the scale range
-#> (`geom_line()`).
 
 #> 
 #> $`Oxidation Reduction Potential`
@@ -489,8 +481,6 @@ series_plot(
 
 #> 
 #> $`Selenium, dissolved`
-#> Warning: Removed 20 rows containing missing values or values outside the scale range
-#> (`geom_line()`).
 
 #> 
 #> $SiO2
@@ -515,8 +505,6 @@ series_plot(
 
 #> 
 #> $`Thallium, dissolved`
-#> Warning: Removed 18 rows containing missing values or values outside the scale range
-#> (`geom_line()`).
 
 #> 
 #> $`Tin, dissolved`

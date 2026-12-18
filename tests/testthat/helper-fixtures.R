@@ -217,7 +217,7 @@ piper_plot_schema <- function(df = gw_piper, ...) {
 }
 
 piper_scale_df <- function() {
-  bind_rows(
+  dplyr::bind_rows(
     gw_piper,
 
     tibble::tribble(

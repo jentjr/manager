@@ -250,12 +250,6 @@ are performed.</p>
 <span>  <span class="fu"><a href="../reference/compare_groups.html">compare_groups</a></span><span class="op">(</span>compare <span class="op">=</span> <span class="st">"location_id"</span><span class="op">)</span></span></code></pre></div>
 
 <p>compares locations separately within each analyte.</p>
-<div class="sourceCode"><pre><code><span></span>
-<span><span class="va">gw</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">well_class</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/compare_groups.html">compare_groups</a></span><span class="op">(</span>compare <span class="op">=</span> <span class="st">"location_id"</span><span class="op">)</span></span></code></pre></div>
-
-<p>compares locations separately within each well classification.</p>
 <p>Under the default EPA-style guidance profile,
 `compare_groups()` recommends classical ANOVA for low-censored
 datasets and censored-data nonparametric comparison procedures
@@ -456,14 +450,6 @@ performs a Kruskal-Wallis comparison.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> Beryllium, dissolved insufficient_data           <span style="color: #BB0000;">NA</span>   <span style="color: #BB0000;">NA</span>   <span style="color: #949494;"> </span>   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> Boron, dissolved     anova                      119.   9.03<span style="color: #949494;">e</span><span style="color: #BB0000;">-56</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 39 more rows</span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">gw</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">well_class</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu">compare_groups</span><span class="op">(</span></span></span>
-<span class="r-in"><span>    compare <span class="op">=</span> <span class="st">"location_id"</span></span></span>
-<span class="r-in"><span>  <span class="op">)</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in dplyr::group_by(tibble::as_tibble(.data), ..., .add = .add, .drop = .drop):</span> Must group by variables found in `.data`.</span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span style="color: #BB0000;">✖</span> Column `well_class` is not found.</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

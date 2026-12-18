@@ -118,13 +118,6 @@ gw |>
     param_name
   ) |>
   boxcox_transform()
-#> Warning: There were 86 warnings in `dplyr::mutate()`.
-#> The first warning was:
-#> ℹ In argument: `boxcox = purrr::map(...)`.
-#> ℹ In group 12: `location_id = "MW-1"`, `param_name = "Chromium, hexavalent"`.
-#> Caused by warning in `cor()`:
-#> ! the standard deviation is zero
-#> ℹ Run dplyr::last_dplyr_warnings() to see the 85 remaining warnings.
 #> # A tibble: 5,878 × 51
 #> # Groups:   location_id, param_name [387]
 #>    location_id param_name    sample_date analysis_result default_unit lt_measure
@@ -149,14 +142,6 @@ gw |>
 
 gw |>
   boxcox_transform()
-#> Warning: There were 86 warnings in `dplyr::mutate()`.
-#> The first warning was:
-#> ℹ In argument: `boxcox = purrr::map(...)`.
-#> ℹ In group 12: `location_id = "MW-1"`, `param_name = "Chromium, hexavalent"`,
-#>   `.analysis_unit = "ug/L"`.
-#> Caused by warning in `cor()`:
-#> ! the standard deviation is zero
-#> ℹ Run dplyr::last_dplyr_warnings() to see the 85 remaining warnings.
 #> # A tibble: 5,878 × 51
 #>    location_id param_name           .analysis_unit sample_date analysis_result
 #>  * <chr>       <chr>                <chr>          <date>                <dbl>

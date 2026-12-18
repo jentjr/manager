@@ -291,9 +291,12 @@ test_that("Mann-Kendall identifies a significant decreasing trend", {
 test_that("nonsignificant positive Sen slope preserves increasing direction", {
   df <- make_nonsignificant_increasing_trend()
 
-  out <- trend_summary(
-    df,
-    method = "mann_kendall"
+  expect_warning(
+    out <- trend_summary(
+      df,
+      method = "mann_kendall"
+    ),
+    "Sample size too small"
   )
 
   expected <-
@@ -338,9 +341,12 @@ test_that("nonsignificant positive Sen slope preserves increasing direction", {
 test_that("nonsignificant negative Sen slope preserves decreasing direction", {
   df <- make_nonsignificant_decreasing_trend()
 
-  out <- trend_summary(
-    df,
-    method = "mann_kendall"
+  expect_warning(
+    out <- trend_summary(
+      df,
+      method = "mann_kendall"
+    ),
+    "Sample size too small"
   )
 
   expected <-
@@ -559,14 +565,20 @@ test_that("Mann-Kendall is invariant to date-origin shifts", {
   shifted$sample_date <-
     shifted$sample_date + 3650
 
-  out_original <- trend_summary(
-    original,
-    method = "mann_kendall"
+  expect_warning(
+    out_original <- trend_summary(
+      original,
+      method = "mann_kendall"
+    ),
+    "Sample size too small"
   )
 
-  out_shifted <- trend_summary(
-    shifted,
-    method = "mann_kendall"
+  expect_warning(
+    out_shifted <- trend_summary(
+      shifted,
+      method = "mann_kendall"
+    ),
+    "Sample size too small"
   )
 
   expect_equal(
@@ -775,9 +787,12 @@ test_that("trend_summary respects upstream grouping", {
 test_that("trend_summary and kendall_trend agree", {
   df <- make_nonsignificant_increasing_trend()
 
-  summary_result <- trend_summary(
-    df,
-    method = "mann_kendall"
+  expect_warning(
+    summary_result <- trend_summary(
+      df,
+      method = "mann_kendall"
+    ),
+    "Sample size too small"
   )
 
   kendall_result <- kendall_trend(df, ci.slope = FALSE)

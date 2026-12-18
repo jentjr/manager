@@ -124,15 +124,26 @@ calculations and visualizations, including:
 ## Examples
 
 ``` r
-gw_data |>
+gw |>
   convert_analytes_to_meq()
-#> Error in .validate_required_cols(df, c(analyte_col, value_col, unit_col)): Missing required column(s): .analyte_id, .analysis_result, .analysis_unit
-
-gw_data |>
-  convert_analytes_to_meq(
-    analyte_col = "analyte",
-    value_col = "result_std",
-    unit_col = "unit_std"
-  )
-#> Error in .validate_required_cols(df, c(analyte_col, value_col, unit_col)): Missing required column(s): analyte, result_std, unit_std
+#> # A tibble: 5,878 × 51
+#>    location_id param_name    sample_date analysis_result default_unit lt_measure
+#>  * <chr>       <chr>         <date>                <dbl> <chr>        <chr>     
+#>  1 MW-2        Magnesium, d… 2008-10-28            36.3  mg/L         NA        
+#>  2 MW-2        Sodium, diss… 2008-10-28            18.9  mg/L         NA        
+#>  3 MW-2        Potassium, d… 2008-10-28             0.5  mg/L         NA        
+#>  4 MW-2        Chloride, to… 2008-10-28            24.9  mg/L         NA        
+#>  5 MW-2        Sulfate, tot… 2008-10-28           170    mg/L         NA        
+#>  6 MW-2        Fluoride, to… 2008-10-28             0.29 mg/L         NA        
+#>  7 MW-2        Arsenic, dis… 2008-10-28             1.9  ug/L         NA        
+#>  8 MW-2        Barium, diss… 2008-10-28           107    ug/L         NA        
+#>  9 MW-2        Beryllium, d… 2008-10-28             0.5  ug/L         <         
+#> 10 MW-2        Boron, disso… 2008-10-28             2.34 mg/L         NA        
+#> # ℹ 5,868 more rows
+#> # ℹ 45 more variables: .analysis_result <dbl>, .analysis_unit <chr>,
+#> #   .censored <lgl>, .source_analyte <chr>, .normalized_input <chr>,
+#> #   .analyte <chr>, .analyte_id <chr>, .normalized_analyte <chr>,
+#> #   .fraction <chr>, .is_known_analyte <lgl>, .result_type <chr>,
+#> #   .detected <lgl>, .estimated <lgl>, .rejected <lgl>, .usable <lgl>,
+#> #   .original_lab_result <dbl>, .analysis_method <chr>, …
 ```

@@ -150,13 +150,6 @@ standardized analytical results stored in `.analysis_result`.</p>
 <span class="r-in"><span>    <span class="va">param_name</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu">boxcox_transform</span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>There were 86 warnings in `dplyr::mutate()`.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> The first warning was:</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> In argument: `boxcox = purrr::map(...)`.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> In group 12: `location_id = "MW-1"`, `param_name = "Chromium, hexavalent"`.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Caused by warning in `cor()`:</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">!</span> the standard deviation is zero</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Run <a href="x-r-run:dplyr::last_dplyr_warnings()">dplyr::last_dplyr_warnings()</a> to see the 85 remaining warnings.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 5,878 × 51</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># Groups:   location_id, param_name [387]</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    location_id param_name    sample_date analysis_result default_unit lt_measure</span>
@@ -181,14 +174,6 @@ standardized analytical results stored in `.analysis_result`.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">gw</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu">boxcox_transform</span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>There were 86 warnings in `dplyr::mutate()`.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> The first warning was:</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> In argument: `boxcox = purrr::map(...)`.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> In group 12: `location_id = "MW-1"`, `param_name = "Chromium, hexavalent"`,</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   `.analysis_unit = "ug/L"`.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Caused by warning in `cor()`:</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">!</span> the standard deviation is zero</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Run <a href="x-r-run:dplyr::last_dplyr_warnings()">dplyr::last_dplyr_warnings()</a> to see the 85 remaining warnings.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 5,878 × 51</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    location_id param_name           .analysis_unit sample_date analysis_result</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>

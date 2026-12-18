@@ -124,12 +124,12 @@ decision <- statistical_decision(
 decision
 #> <statistical_decision>
 #> # A tibble: 1 × 13
-#>   n_used n_detect percent_censored censoring_class distribution_method
-#>    <dbl>    <dbl>            <dbl> <chr>           <chr>              
-#> 1     20       18               12 low_censoring   parametric         
-#> # ℹ 8 more variables: trend_method <chr>, trend_guidance <chr>,
-#> #   censored_method <chr>, distribution_config <list>, interval_config <list>,
-#> #   interval_method <chr>, comparison_method <chr>, decision_basis <chr>
+#>   n_used n_detect percent_censored censoring_class censored_method
+#>    <dbl>    <dbl>            <dbl> <chr>           <chr>          
+#> 1     20       18               12 low_censoring   standard       
+#> # ℹ 8 more variables: decision_basis <chr>, distribution_method <chr>,
+#> #   distribution_config <list>, comparison_method <chr>, interval_method <chr>,
+#> #   interval_config <list>, trend_guidance <chr>, trend_method <chr>
 ```
 
 The resulting object contains:
@@ -138,24 +138,24 @@ The resulting object contains:
 
 names(decision)
 #>  [1] "n_used"              "n_detect"            "percent_censored"   
-#>  [4] "censoring_class"     "distribution_method" "trend_method"       
-#>  [7] "trend_guidance"      "censored_method"     "distribution_config"
-#> [10] "interval_config"     "interval_method"     "comparison_method"  
-#> [13] "decision_basis"
+#>  [4] "censoring_class"     "censored_method"     "decision_basis"     
+#>  [7] "distribution_method" "distribution_config" "comparison_method"  
+#> [10] "interval_method"     "interval_config"     "trend_guidance"     
+#> [13] "trend_method"
 ```
 
 Key recommendation fields include:
 
 - `censoring_class`
+- `censored_method`
 - `decision_basis`
 - `comparison_method`
 - `distribution_method`
-- `trend_method`
-- `trend_guidance`
-- `censored_method`
 - `distribution_config`
 - `interval_config`
 - `interval_method`
+- `trend_method`
+- `trend_guidance`
 
 ## Censoring Classification
 
@@ -178,30 +178,20 @@ decisions <- statistical_decision(
 
 decisions |>
   select(
-    percent_censored,
     n_used,
     n_detect,
+    percent_censored,
     censoring_class,
-    distribution_method,
-    trend_method,
-    trend_guidance,
-    censored_method,
-    interval_method,
-    comparison_method,
-    interval_method,
     decision_basis
     )
 #> <statistical_decision>
-#> # A tibble: 4 × 11
-#>   percent_censored n_used n_detect censoring_class    distribution_method
-#>              <dbl>  <dbl>    <dbl> <chr>              <chr>              
-#> 1                5     20       19 low_censoring      parametric         
-#> 2               25     20       15 moderate_censoring ros_censored       
-#> 3               75     20        5 high_censoring     nonparametric      
-#> 4               95     20        1 extreme_censoring  descriptive_only   
-#> # ℹ 6 more variables: trend_method <chr>, trend_guidance <chr>,
-#> #   censored_method <chr>, interval_method <chr>, comparison_method <chr>,
-#> #   decision_basis <chr>
+#> # A tibble: 4 × 5
+#>   n_used n_detect percent_censored censoring_class    decision_basis    
+#>    <dbl>    <dbl>            <dbl> <chr>              <chr>             
+#> 1     20       19                5 low_censoring      low_censoring     
+#> 2     20       15               25 moderate_censoring moderate_censoring
+#> 3     20        5               75 high_censoring     high_censoring    
+#> 4     20        1               95 extreme_censoring  extreme_censoring
 ```
 
 Under the default EPA profile:
@@ -240,27 +230,23 @@ decisions <- statistical_decision(
 
 decisions |>
   select(
-    percent_censored,
     n_used,
     n_detect,
+    percent_censored,
     censoring_class,
+    decision_basis,
     distribution_method,
-    trend_method,
-    trend_guidance,
-    censored_method,
-    interval_method,
-    comparison_method
+    distribution_config
     )
 #> <statistical_decision>
-#> # A tibble: 4 × 10
-#>   percent_censored n_used n_detect censoring_class    distribution_method
-#>              <dbl>  <dbl>    <dbl> <chr>              <chr>              
-#> 1                5     20       19 low_censoring      parametric         
-#> 2               25     20       15 moderate_censoring ros_censored       
-#> 3               75     20        5 high_censoring     nonparametric      
-#> 4               95     20        1 extreme_censoring  descriptive_only   
-#> # ℹ 5 more variables: trend_method <chr>, trend_guidance <chr>,
-#> #   censored_method <chr>, interval_method <chr>, comparison_method <chr>
+#> # A tibble: 4 × 7
+#>   n_used n_detect percent_censored censoring_class    decision_basis    
+#>    <dbl>    <dbl>            <dbl> <chr>              <chr>             
+#> 1     20       19                5 low_censoring      low_censoring     
+#> 2     20       15               25 moderate_censoring moderate_censoring
+#> 3     20        5               75 high_censoring     high_censoring    
+#> 4     20        1               95 extreme_censoring  extreme_censoring 
+#> # ℹ 2 more variables: distribution_method <chr>, distribution_config <list>
 ```
 
 The progression from parametric methods to censored-data methods and
@@ -301,7 +287,6 @@ The default configuration evaluates:
 - Normal
 - Lognormal
 - Gamma
-- Weibull
 
 distributions using
 [`EnvStats::distChoose()`](https://alexkowa.github.io/EnvStats/reference/distChoose.html).
@@ -399,15 +384,26 @@ statistical_decision(
 | extreme_censoring  | insufficient_data      |
 | all_nondetect      | insufficient_data      |
 
-    statistical_decision(
-      percent_censored = c(5, 35, 75, 95),
-      n_used = c(20,20,20,20),
-      n_detect = c(18,13,5,1)
-    ) |>
-      select(
-        censoring_class,
-        comparison_method
-      )
+``` r
+
+statistical_decision(
+  percent_censored = c(5, 35, 75, 95),
+  n_used = c(20,20,20,20),
+  n_detect = c(18,13,5,1)
+) |>
+  select(
+    censoring_class,
+    comparison_method
+  )
+#> <statistical_decision>
+#> # A tibble: 4 × 2
+#>   censoring_class    comparison_method     
+#>   <chr>              <chr>                 
+#> 1 low_censoring      anova                 
+#> 2 moderate_censoring censored_nonparametric
+#> 3 high_censoring     censored_nonparametric
+#> 4 extreme_censoring  insufficient_data
+```
 
 ## Trend Recommendations
 
@@ -568,7 +564,7 @@ trend_summary(
   gw,
   censored_method = "auto"
 )
-#> # A tibble: 387 × 22
+#> # A tibble: 387 × 23
 #>    location_id param_name                n first_date last_date  date_range_days
 #>    <chr>       <chr>                 <int> <date>     <date>               <dbl>
 #>  1 MW-1        Alkalinity, total (l…    20 2007-12-20 2013-10-02            2113
@@ -582,12 +578,12 @@ trend_summary(
 #>  9 MW-1        Calcium, dissolved       20 2007-12-20 2013-10-02            2113
 #> 10 MW-1        Chloride, total          20 2007-12-20 2013-10-02            2113
 #> # ℹ 377 more rows
-#> # ℹ 16 more variables: date_range_years <dbl>, sampling_frequency <dbl>,
+#> # ℹ 17 more variables: date_range_years <dbl>, sampling_frequency <dbl>,
 #> #   minimum_concentration <dbl>, median_concentration <dbl>,
 #> #   mean_concentration <dbl>, maximum_concentration <dbl>,
 #> #   standard_deviation <dbl>, coefficient_of_variation <dbl>,
 #> #   trend_method <chr>, censored_method <chr>, slope <dbl>, p_value <dbl>,
-#> #   conf_low <dbl>, conf_high <dbl>, significant <lgl>, trend_direction <chr>
+#> #   conf_low <dbl>, conf_high <dbl>, significant <lgl>, …
 ```
 
 ## Deriving Decisions from Data
@@ -1055,12 +1051,12 @@ statistical_decision(
 )
 #> <statistical_decision>
 #> # A tibble: 1 × 13
-#>   n_used n_detect percent_censored censoring_class distribution_method
-#>    <dbl>    <dbl>            <dbl> <chr>           <chr>              
-#> 1     20       15               25 high_censoring  nonparametric      
-#> # ℹ 8 more variables: trend_method <chr>, trend_guidance <chr>,
-#> #   censored_method <chr>, distribution_config <list>, interval_config <list>,
-#> #   interval_method <chr>, comparison_method <chr>, decision_basis <chr>
+#>   n_used n_detect percent_censored censoring_class censored_method
+#>    <dbl>    <dbl>            <dbl> <chr>           <chr>          
+#> 1     20       15               25 high_censoring  nonparametric  
+#> # ℹ 8 more variables: decision_basis <chr>, distribution_method <chr>,
+#> #   distribution_config <list>, comparison_method <chr>, interval_method <chr>,
+#> #   interval_config <list>, trend_guidance <chr>, trend_method <chr>
 ```
 
 The active package option can also be changed:

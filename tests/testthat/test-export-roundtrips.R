@@ -65,6 +65,29 @@
   invisible(TRUE)
 }
 
+# ============================================================
+# Restore canonical column names from Excel display names
+# ============================================================
+
+.restore_excel_column_names <- function(data) {
+  name_map <- c(
+    "Location ID" = "location_id",
+    "Sample Date" = "sample_date",
+    "Lab ID" = "lab_id"
+  )
+
+  nms <- names(data)
+
+  matched <- nms %in% names(name_map)
+
+  nms[matched] <- unname(
+    name_map[nms[matched]]
+  )
+
+  names(data) <- nms
+
+  data
+}
 
 # ============================================================
 # Tests
@@ -241,6 +264,23 @@ test_that("Excel display export survives complete round trip", {
       detectDates = TRUE,
       check.names = FALSE,
       sep.names = " "
+    )
+
+    # Verify Excel display headers before normalization.
+    expect_true(
+      all(
+        c(
+          "Location ID",
+          "Sample Date",
+          "Lab ID"
+        ) %in%
+          names(actual_well)
+      )
+    )
+
+    # Restore canonical names for round-trip comparison.
+    actual_well <- .restore_excel_column_names(
+      actual_well
     )
 
     .expect_export_tables_equal(
